@@ -3,7 +3,8 @@
 Capstone project, B.Sc. Computer Science (online), BITS Pilani, 2026 to 2027.
 Team: Shlok Pathak, Amirah Almashharawi, Hafsa Harmain, Umna Resham. Supervisor: Dr. Vamsi Bandi.
 
-**Live:** https://neuraflow.vercel.app (the lab) and https://neuraflow.vercel.app/studio/ (NeuraFlow Studio).
+**Live:** https://neuraflow-studio.vercel.app (the lab) and https://neuraflow-studio.vercel.app/studio/ (NeuraFlow
+Studio).
 The lab needs a browser with WebGPU, such as a recent Chrome or Edge.
 
 ## What it is
