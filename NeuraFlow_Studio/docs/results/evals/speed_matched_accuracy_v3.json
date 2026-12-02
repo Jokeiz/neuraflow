@@ -1,0 +1,364 @@
+{
+ "field_model_v2": {
+  "source": "verified24_ft-wall-e100_last_sp32k.json",
+  "seconds_per_design": 28.6,
+  "error": {
+   "median": 0.030601365079614085,
+   "mean": 0.03477843549402052,
+   "min": 0.005559003947739782,
+   "max": 0.08570262514356575,
+   "n": 22
+  },
+  "cfd_seconds_to_match": {
+   "median": 258.33,
+   "mean": 252.4068181818182,
+   "min": 51.22,
+   "max": 496.67,
+   "n": 22
+  },
+  "speedup": {
+   "median": 9.03251748251748,
+   "mean": 8.825413223140494,
+   "min": 1.7909090909090908,
+   "max": 17.366083916083916,
+   "n": 22
+  },
+  "rows": [
+   {
+    "study": "maxLD_Re3e6_t12_cl05",
+    "name": "airFoil2D_SST_46.494_5.426_1.14_3.545_12.919",
+    "error": 0.007264010257689746,
+    "cfd_seconds": 255.78,
+    "speedup": 8.943356643356642
+   },
+   {
+    "study": "maxLD_Re3e6_t12_cl05",
+    "name": "airFoil2D_SST_46.494_5.541_5.738_5.636_13.553",
+    "error": 0.023013299771754703,
+    "cfd_seconds": 301.56,
+    "speedup": 10.544055944055943
+   },
+   {
+    "study": "maxLD_Re3e6_t12_cl05",
+    "name": "airFoil2D_SST_46.494_7.389_3.958_5.627_12.897",
+    "error": 0.04299141515599336,
+    "cfd_seconds": 260.88,
+    "speedup": 9.12167832167832
+   },
+   {
+    "study": "maxLD_Re3e6_t12_cl05",
+    "name": "airFoil2D_SST_46.494_7.505_5.892_5.612_12.799",
+    "error": 0.016291291034954747,
+    "cfd_seconds": 416.77,
+    "speedup": 14.572377622377621
+   },
+   {
+    "study": "maxLD_Re3e6_t12_cl05",
+    "name": "airFoil2D_SST_46.494_7.72_5.972_5.618_13.797",
+    "error": 0.03328940009245529,
+    "cfd_seconds": 467.32,
+    "speedup": 16.33986013986014
+   },
+   {
+    "study": "maxLD_Re3e6_t12_cl05",
+    "name": "airFoil2D_SST_46.494_7.988_5.513_5.501_12.127",
+    "error": 0.02791333006677288,
+    "cfd_seconds": 371.56,
+    "speedup": 12.991608391608391
+   },
+   {
+    "study": "maxLD_Re3e6_t12_cl05_emulator",
+    "name": "airFoil2D_SST_46.494_7.696_5.147_3.066_12.029",
+    "error": 0.0517672147661955,
+    "cfd_seconds": 142.77,
+    "speedup": 4.991958041958042
+   },
+   {
+    "study": "maxLD_Re3e6_t12_cl05_emulator",
+    "name": "airFoil2D_SST_46.494_7.914_4.245_3.813_12.066",
+    "error": 0.04342918805455365,
+    "cfd_seconds": 315.0,
+    "speedup": 11.013986013986013
+   },
+   {
+    "study": "maxLD_Re5e6_t12_cl05_emulator",
+    "name": "airFoil2D_SST_77.491_6.728_5.936_3.442_11.989",
+    "error": 0.0656692782245949,
+    "cfd_seconds": 64.43,
+    "speedup": 2.2527972027972027
+   },
+   {
+    "study": "maxLD_Re5e6_t12_cl05_emulator",
+    "name": "airFoil2D_SST_77.491_6.736_5.938_3.126_12.021",
+    "error": 0.07559377365794151,
+    "cfd_seconds": 78.58,
+    "speedup": 2.7475524475524473
+   },
+   {
+    "study": "minCd_Re3e6_t12_cl09_5digit_emulator",
+    "name": "airFoil2D_SST_46.494_4.373_3.967_7.997_0.0_12.313",
+    "error": 0.014287599475871438,
+    "cfd_seconds": 277.31,
+    "speedup": 9.696153846153846
+   },
+   {
+    "study": "minCd_Re3e6_t12_cl09_5digit_emulator",
+    "name": "airFoil2D_SST_46.494_4.797_3.768_7.274_0.0_12.078",
+    "error": 0.02325212478939198,
+    "cfd_seconds": 248.26,
+    "speedup": 8.68041958041958
+   },
+   {
+    "study": "minCd_Re3e6_t12_cl09_chance",
+    "name": "airFoil2D_SST_46.494_2.485_5.885_5.927_13.249",
+    "error": 0.04468771696952312,
+    "cfd_seconds": 99.94,
+    "speedup": 3.494405594405594
+   },
+   {
+    "study": "minCd_Re3e6_t12_cl09_chance",
+    "name": "airFoil2D_SST_46.494_3.337_5.907_5.851_12.519",
+    "error": 0.043546699806609634,
+    "cfd_seconds": 142.27,
+    "speedup": 4.974475524475524
+   },
+   {
+    "study": "minCd_Re3e6_t12_cl09_chance",
+    "name": "airFoil2D_SST_46.494_4.965_3.661_4.043_13.436",
+    "error": 0.023221026913191833,
+    "cfd_seconds": 180.37,
+    "speedup": 6.306643356643357
+   },
+   {
+    "study": "minCd_Re3e6_t12_cl09_chance",
+    "name": "airFoil2D_SST_46.494_6.204_3.087_3.479_12.131",
+    "error": 0.005559003947739782,
+    "cfd_seconds": 210.53,
+    "speedup": 7.361188811188811
+   },
+   {
+    "study": "minCd_Re3e6_t12_cl09_emulator",
+    "name": "airFoil2D_SST_46.494_3.147_5.757_2.85_12.219",
+    "error": 0.011221049218387291,
+    "cfd_seconds": 496.67,
+    "speedup": 17.366083916083916
+   },
+   {
+    "study": "minCd_Re3e6_t12_cl09_emulator",
+    "name": "airFoil2D_SST_46.494_3.638_5.099_3.294_12.226",
+    "error": 0.08570262514356575,
+    "cfd_seconds": 51.22,
+    "speedup": 1.7909090909090908
+   },
+   {
+    "study": "minCd_Re3e6_t12_cl12_chance",
+    "name": "airFoil2D_SST_46.494_7.353_5.29_2.958_12.642",
+    "error": 0.06449055031991258,
+    "cfd_seconds": 101.71,
+    "speedup": 3.556293706293706
+   },
+   {
+    "study": "minCd_Re3e6_t12_cl12_chance",
+    "name": "airFoil2D_SST_46.494_7.48_5.349_3.404_12.498",
+    "error": 0.017244378823621176,
+    "cfd_seconds": 326.18,
+    "speedup": 11.404895104895104
+   },
+   {
+    "study": "minCd_Re3e6_t12_cl12_chance",
+    "name": "airFoil2D_SST_46.494_7.895_4.525_3.374_14.171",
+    "error": 0.01129230034682771,
+    "cfd_seconds": 427.82,
+    "speedup": 14.958741258741258
+   },
+   {
+    "study": "minCd_Re3e6_t12_cl12_emulator",
+    "name": "airFoil2D_SST_46.494_7.877_3.776_3.235_12.125",
+    "error": 0.03339830403090294,
+    "cfd_seconds": 316.02,
+    "speedup": 11.04965034965035
+   }
+  ]
+ },
+ "field_model_v3": {
+  "source": "verified_ft-mix-e100_last_sp32k.json",
+  "seconds_per_design": 28.6,
+  "error": {
+   "median": 0.033181498543114474,
+   "mean": 0.030902138853065444,
+   "min": 0.00338417944821523,
+   "max": 0.06484150197521266,
+   "n": 22
+  },
+  "cfd_seconds_to_match": {
+   "median": 221.325,
+   "mean": 288.92954545454546,
+   "min": 56.68,
+   "max": 853.19,
+   "n": 22
+  },
+  "speedup": {
+   "median": 7.738636363636362,
+   "mean": 10.102431659249843,
+   "min": 1.9818181818181817,
+   "max": 29.831818181818182,
+   "n": 22
+  },
+  "rows": [
+   {
+    "study": "maxLD_Re3e6_t12_cl05",
+    "name": "airFoil2D_SST_46.494_5.426_1.14_3.545_12.919",
+    "error": 0.0350134720483789,
+    "cfd_seconds": 195.92,
+    "speedup": 6.850349650349649
+   },
+   {
+    "study": "maxLD_Re3e6_t12_cl05",
+    "name": "airFoil2D_SST_46.494_5.541_5.738_5.636_13.553",
+    "error": 0.006729685092263793,
+    "cfd_seconds": 641.94,
+    "speedup": 22.445454545454545
+   },
+   {
+    "study": "maxLD_Re3e6_t12_cl05",
+    "name": "airFoil2D_SST_46.494_7.389_3.958_5.627_12.897",
+    "error": 0.06484150197521266,
+    "cfd_seconds": 246.73,
+    "speedup": 8.626923076923076
+   },
+   {
+    "study": "maxLD_Re3e6_t12_cl05",
+    "name": "airFoil2D_SST_46.494_7.505_5.892_5.612_12.799",
+    "error": 0.007074071270383064,
+    "cfd_seconds": 578.49,
+    "speedup": 20.226923076923075
+   },
+   {
+    "study": "maxLD_Re3e6_t12_cl05",
+    "name": "airFoil2D_SST_46.494_7.72_5.972_5.618_13.797",
+    "error": 0.029063643878538215,
+    "cfd_seconds": 469.67,
+    "speedup": 16.422027972027973
+   },
+   {
+    "study": "maxLD_Re3e6_t12_cl05",
+    "name": "airFoil2D_SST_46.494_7.988_5.513_5.501_12.127",
+    "error": 0.02262436725076744,
+    "cfd_seconds": 383.15,
+    "speedup": 13.396853146853145
+   },
+   {
+    "study": "maxLD_Re3e6_t12_cl05_emulator",
+    "name": "airFoil2D_SST_46.494_7.696_5.147_3.066_12.029",
+    "error": 0.0322924284546493,
+    "cfd_seconds": 176.3,
+    "speedup": 6.164335664335664
+   },
+   {
+    "study": "maxLD_Re3e6_t12_cl05_emulator",
+    "name": "airFoil2D_SST_46.494_7.914_4.245_3.813_12.066",
+    "error": 0.02963980322080817,
+    "cfd_seconds": 351.77,
+    "speedup": 12.299650349650348
+   },
+   {
+    "study": "maxLD_Re5e6_t12_cl05_emulator",
+    "name": "airFoil2D_SST_77.491_6.728_5.936_3.442_11.989",
+    "error": 0.04810269426019764,
+    "cfd_seconds": 94.2,
+    "speedup": 3.2937062937062938
+   },
+   {
+    "study": "maxLD_Re5e6_t12_cl05_emulator",
+    "name": "airFoil2D_SST_77.491_6.736_5.938_3.126_12.021",
+    "error": 0.045424624894667476,
+    "cfd_seconds": 89.29,
+    "speedup": 3.122027972027972
+   },
+   {
+    "study": "minCd_Re3e6_t12_cl09_5digit_emulator",
+    "name": "airFoil2D_SST_46.494_4.373_3.967_7.997_0.0_12.313",
+    "error": 0.051701832127817426,
+    "cfd_seconds": 65.9,
+    "speedup": 2.304195804195804
+   },
+   {
+    "study": "minCd_Re3e6_t12_cl09_5digit_emulator",
+    "name": "airFoil2D_SST_46.494_4.797_3.768_7.274_0.0_12.078",
+    "error": 0.03605543377793319,
+    "cfd_seconds": 167.12,
+    "speedup": 5.8433566433566435
+   },
+   {
+    "study": "minCd_Re3e6_t12_cl09_chance",
+    "name": "airFoil2D_SST_46.494_2.485_5.885_5.927_13.249",
+    "error": 0.03549089441519626,
+    "cfd_seconds": 139.83,
+    "speedup": 4.889160839160839
+   },
+   {
+    "study": "minCd_Re3e6_t12_cl09_chance",
+    "name": "airFoil2D_SST_46.494_3.337_5.907_5.851_12.519",
+    "error": 0.011363572388399579,
+    "cfd_seconds": 349.65,
+    "speedup": 12.225524475524475
+   },
+   {
+    "study": "minCd_Re3e6_t12_cl09_chance",
+    "name": "airFoil2D_SST_46.494_4.965_3.661_4.043_13.436",
+    "error": 0.012185330589461474,
+    "cfd_seconds": 271.15,
+    "speedup": 9.48076923076923
+   },
+   {
+    "study": "minCd_Re3e6_t12_cl09_chance",
+    "name": "airFoil2D_SST_46.494_6.204_3.087_3.479_12.131",
+    "error": 0.02440827225493003,
+    "cfd_seconds": 187.66,
+    "speedup": 6.561538461538461
+   },
+   {
+    "study": "minCd_Re3e6_t12_cl09_emulator",
+    "name": "airFoil2D_SST_46.494_3.147_5.757_2.85_12.219",
+    "error": 0.043177128950721566,
+    "cfd_seconds": 68.7,
+    "speedup": 2.402097902097902
+   },
+   {
+    "study": "minCd_Re3e6_t12_cl09_emulator",
+    "name": "airFoil2D_SST_46.494_3.638_5.099_3.294_12.226",
+    "error": 0.054741974462740206,
+    "cfd_seconds": 56.68,
+    "speedup": 1.9818181818181817
+   },
+   {
+    "study": "minCd_Re3e6_t12_cl12_chance",
+    "name": "airFoil2D_SST_46.494_7.353_5.29_2.958_12.642",
+    "error": 0.046828742837178416,
+    "cfd_seconds": 184.75,
+    "speedup": 6.459790209790209
+   },
+   {
+    "study": "minCd_Re3e6_t12_cl12_chance",
+    "name": "airFoil2D_SST_46.494_7.48_5.349_3.404_12.498",
+    "error": 0.00338417944821523,
+    "cfd_seconds": 853.19,
+    "speedup": 29.831818181818182
+   },
+   {
+    "study": "minCd_Re3e6_t12_cl12_chance",
+    "name": "airFoil2D_SST_46.494_7.895_4.525_3.374_14.171",
+    "error": 0.005632832537400101,
+    "cfd_seconds": 468.34,
+    "speedup": 16.375524475524475
+   },
+   {
+    "study": "minCd_Re3e6_t12_cl12_emulator",
+    "name": "airFoil2D_SST_46.494_7.877_3.776_3.235_12.125",
+    "error": 0.034070568631579645,
+    "cfd_seconds": 316.02,
+    "speedup": 11.04965034965035
+   }
+  ]
+ }
+}

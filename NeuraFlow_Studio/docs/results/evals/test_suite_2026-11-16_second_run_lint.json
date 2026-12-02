@@ -1,0 +1,1266 @@
+{
+ "python": "3.11.12",
+ "versions": {
+  "numpy": "2.2.6",
+  "torch": "2.5.1+cpu",
+  "scipy": "1.17.1"
+ },
+ "cpu": {
+  "model": "unknown",
+  "avx2": true,
+  "avx512f": false,
+  "numpy_features": [
+   "AVX",
+   "AVX2",
+   "F16C",
+   "FMA3",
+   "MMX",
+   "POPCNT",
+   "SSE",
+   "SSE2",
+   "SSE3",
+   "SSE41",
+   "SSE42",
+   "SSSE3"
+  ]
+ },
+ "parity": {
+  "default": {
+   "returncode": 0,
+   "tail": "....                                                                     [100%]\n4 passed, 12 deselected in 0.44s"
+  },
+  "avx512_off": {
+   "skipped": "this processor has no AVX512"
+  },
+  "cases": {
+   "airFoil2D_SST_85.752_6.341_0.382_6.715_8.448": {
+    "blockMeshDict_hash_matches": true
+   },
+   "airFoil2D_SST_31.812_1.334_0.371_3.287_0.0_19.548": {
+    "blockMeshDict_hash_matches": true
+   },
+   "airFoil2D_SST_39.741_14.642_3.175_3.316_1.0_10.583": {
+    "blockMeshDict_hash_matches": true
+   },
+   "airFoil2D_SST_65.202_-3.411_1.499_5.063_12.467": {
+    "blockMeshDict_hash_matches": true
+   }
+  }
+ },
+ "studio_seconds": 66.3,
+ "studio_tail": "ng_and_bounds_interfaces\n  /usr/local/lib/python3.11/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 1 of parameter k1__k2__length_scale is close to the specified upper bound 1000.0. Increasing the bound and calling fit again may find a better value.\n    warnings.warn(\n\ntests/test_emulator.py::test_fit_predict_save_load\ntests/test_emulator.py::test_screening_and_bounds_interfaces\n  /usr/local/lib/python3.11/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 3 of parameter k1__k2__length_scale is close to the specified upper bound 1000.0. Increasing the bound and calling fit again may find a better value.\n    warnings.warn(\n\ntests/test_emulator.py::test_fit_predict_save_load\ntests/test_emulator.py::test_fit_predict_save_load\ntests/test_emulator.py::test_screening_and_bounds_interfaces\ntests/test_emulator.py::test_screening_and_bounds_interfaces\n  /usr/local/lib/python3.11/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 4 of parameter k1__k2__length_scale is close to the specified upper bound 1000.0. Increasing the bound and calling fit again may find a better value.\n    warnings.warn(\n\ntests/test_emulator.py::test_fit_predict_save_load\ntests/test_emulator.py::test_screening_and_bounds_interfaces\n  /usr/local/lib/python3.11/site-packages/sklearn/gaussian_process/_gpr.py:667: ConvergenceWarning: lbfgs failed to converge after 21 iteration(s) (status=2):\n  ABNORMAL: \n  \n  You might also want to scale the data as shown in:\n      https://scikit-learn.org/stable/modules/preprocessing.html\n    _check_optimize_result(\"lbfgs\", opt_res)\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n================================ tests coverage ================================\n_______________ coverage: platform linux, python 3.11.12-final-0 _______________\n\nName                                         Stmts   Miss  Cover\n----------------------------------------------------------------\nservices/api/__init__.py                         0      0   100%\nservices/api/app.py                            168     11    93%\nsrc/neuraflow/__init__.py                        1      0   100%\nsrc/neuraflow/aero/__init__.py                   0      0   100%\nsrc/neuraflow/aero/coefficients.py              30     30     0%\nsrc/neuraflow/cars/__init__.py                   0      0   100%\nsrc/neuraflow/cars/parametric.py                96     96     0%\nsrc/neuraflow/cars/parametric_v2.py            129    129     0%\nsrc/neuraflow/cfd/__init__.py                    0      0   100%\nsrc/neuraflow/cfd/case.py                      147      6    96%\nsrc/neuraflow/cfd/checkpoint.py                109      5    95%\nsrc/neuraflow/cfd/export.py                    106     42    60%\nsrc/neuraflow/cfd/foam.py                      203     81    60%\nsrc/neuraflow/cfd/grading.py                   112      9    92%\nsrc/neuraflow/cfd/pipeline.py                   68     53    22%\nsrc/neuraflow/geometry/__init__.py               0      0   100%\nsrc/neuraflow/geometry/design_space.py         104      2    98%\nsrc/neuraflow/geometry/naca.py                 133     10    92%\nsrc/neuraflow/optimize/__init__.py               0      0   100%\nsrc/neuraflow/optimize/study.py                258     13    95%\nsrc/neuraflow/physics.py                        48      6    88%\nsrc/neuraflow/platform/__init__.py               0      0   100%\nsrc/neuraflow/platform/costs.py                 24      0   100%\nsrc/neuraflow/platform/db.py                   154      0   100%\nsrc/neuraflow/platform/jobs.py                  51     21    59%\nsrc/neuraflow/platform/security.py              21      1    95%\nsrc/neuraflow/platform/services.py             161     19    88%\nsrc/neuraflow/surrogate/__init__.py              0      0   100%\nsrc/neuraflow/surrogate/calibration.py         108      1    99%\nsrc/neuraflow/surrogate/calibration_fit.py     177     32    82%\nsrc/neuraflow/surrogate/emulator.py            109      4    96%\nsrc/neuraflow/surrogate/emulator_fit.py        106     39    63%\nsrc/neuraflow/surrogate/evaluation.py           52     11    79%\nsrc/neuraflow/surrogate/training.py            139     18    87%\nsrc/neuraflow/surrogate/transolver.py          148     49    67%\nsrc/neuraflow/verification/__init__.py           0      0   100%\nsrc/neuraflow/verification/report.py           106      8    92%\nsrc/neuraflow/wing3d/__init__.py                 3      0   100%\nsrc/neuraflow/wing3d/coupled.py                122      5    96%\nsrc/neuraflow/wing3d/geometry.py               153     14    91%\nsrc/neuraflow/wing3d/vlm.py                    121     11    91%\n----------------------------------------------------------------\nTOTAL                                         3467    726    79%\nCoverage JSON written to file /tmp/cov_studio.json\n116 passed, 42 warnings in 64.42s (0:01:04)\n",
+ "studio_returncode": 0,
+ "cars_seconds": 2.3,
+ "cars_tail": "......                                                                   [100%]\n================================ tests coverage ================================\n_______________ coverage: platform linux, python 3.11.12-final-0 _______________\n\nCoverage JSON written to file /tmp/cov_cars.json\n6 passed in 1.55s\n",
+ "cars_returncode": 0,
+ "ruff_returncode": 1,
+ "ruff_tail": "20, washout 5\", dict(span=12, cr=1.6, ct=0.48, sweep=20, twist=-5, digits=(6, 4, 9)))]\n   |\n\nE501 Line too long (129 > 120)\n  --> scripts/wing3d_validate.py:85:121\n   |\n83 |              (\"NACA 2412, taper 0.5, sweep 5, washout 3\", dict(span=10, cr=1.333, ct=0.667, sweep=5, twist=-3, digits=(2, 4, 12))),\n84 |              (\"NACA 4415, rectangular, AR 8\", dict(span=8, cr=1, ct=1, sweep=0, twist=0, digits=(4, 4, 15))),\n85 |              (\"NACA 6409, taper 0.3, sweep 20, washout 5\", dict(span=12, cr=1.6, ct=0.48, sweep=20, twist=-5, digits=(6, 4, 9)))]\n   |                                                                                                                         ^^^^^^^^^\n86 |     asb_rows = []\n87 |     try:\n   |\n\nE501 Line too long (123 > 120)\n   --> scripts/wing3d_validate.py:116:121\n    |\n114 |     fw = FiniteWing(w, polars=ThinPolars(), speed=50.0)\n115 |     r, s = fw.solve(4.0), fw.vlm.solve(4.0)\n116 |     res[\"coupling_thin_consistency\"] = {\"CL_coupled\": r.CL, \"CL_lattice\": s.CL, \"CDi_coupled\": r.CDi, \"CDi_lattice\": s.CDi}\n    |                                                                                                                         ^^^\n117 |     pol = SectionPolars()\n118 |     # lifting line: 1 / a = 1 / a0 + (1 + tau) / (pi AR), and the planform term is the same for any section, so\n    |\n\nE501 Line too long (126 > 120)\n   --> scripts/wing3d_validate.py:183:121\n    |\n181 |         lim = [min(cl_a + cl_o) - 0.05, max(cl_a + cl_o) + 0.05]\n182 |         a.plot(lim, lim, c=\"k\", lw=0.7)\n183 |         a.set_xlabel(\"AeroSandbox\"); a.set_ylabel(\"this work\"); a.set_title(\"Against AeroSandbox's lattice: lift\", fontsize=9)\n    |                                                                                                                         ^^^^^^\n184 |         ins = a.inset_axes([0.58, 0.1, 0.38, 0.38])\n185 |         ins.scatter(cd_a, cd_o, s=10, c=\"#e0a12b\"); m = max(cd_a + cd_o) * 1.05\n    |\n\nFound 18 errors.\n[*] 2 fixable with `--fix`.\n",
+ "tests": [
+  {
+   "suite": "studio",
+   "file": "tests.test_api",
+   "name": "test_auth_required",
+   "time_s": 0.241,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_api",
+   "name": "test_full_study_flow",
+   "time_s": 2.238,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_api",
+   "name": "test_projects_are_private",
+   "time_s": 0.149,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_api",
+   "name": "test_budget_is_enforced",
+   "time_s": 0.122,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_api",
+   "name": "test_invalid_spec_rejected",
+   "time_s": 0.105,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_api",
+   "name": "test_model_registry_gates",
+   "time_s": 0.211,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_api",
+   "name": "test_cancel",
+   "time_s": 0.666,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_api",
+   "name": "test_evaluate_with_the_emulator",
+   "time_s": 0.432,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_calibration",
+   "name": "test_conformal_quantiles_follow_the_finite_sample_rule",
+   "time_s": 0.002,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_calibration",
+   "name": "test_gp_interpolates_and_widens_away_from_data",
+   "time_s": 0.002,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_calibration",
+   "name": "test_gp_matches_scikit_learn",
+   "time_s": 0.642,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_calibration",
+   "name": "test_fit_builds_a_valid_calibrator_and_reports_on_it",
+   "time_s": 33.607,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_calibration",
+   "name": "test_mondrian_groups_pick_their_own_quantiles",
+   "time_s": 0.001,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_calibration",
+   "name": "test_max_camber_of_both_families",
+   "time_s": 0.002,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_calibration",
+   "name": "test_shipped_calibrator_corrects_high_lift_drag_upwards",
+   "time_s": 0.016,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_calibration",
+   "name": "test_a_calibrator_is_refused_for_another_model",
+   "time_s": 0.027,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_calibration",
+   "name": "test_the_field_model_in_production_has_a_valid_calibrator",
+   "time_s": 0.019,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_case_builder",
+   "name": "test_numeric_difference_sees_only_numbers",
+   "time_s": 0.001,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_case_builder",
+   "name": "test_name_round_trip[airFoil2D_SST_85.752_6.341_0.382_6.715_8.448]",
+   "time_s": 0.001,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_case_builder",
+   "name": "test_name_round_trip[airFoil2D_SST_31.812_1.334_0.371_3.287_0.0_19.548]",
+   "time_s": 0.002,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_case_builder",
+   "name": "test_name_round_trip[airFoil2D_SST_39.741_14.642_3.175_3.316_1.0_10.583]",
+   "time_s": 0.001,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_case_builder",
+   "name": "test_name_round_trip[airFoil2D_SST_65.202_-3.411_1.499_5.063_12.467]",
+   "time_s": 0.001,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_case_builder",
+   "name": "test_expected_cells[airFoil2D_SST_85.752_6.341_0.382_6.715_8.448]",
+   "time_s": 0.082,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_case_builder",
+   "name": "test_expected_cells[airFoil2D_SST_31.812_1.334_0.371_3.287_0.0_19.548]",
+   "time_s": 0.072,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_case_builder",
+   "name": "test_expected_cells[airFoil2D_SST_39.741_14.642_3.175_3.316_1.0_10.583]",
+   "time_s": 0.063,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_case_builder",
+   "name": "test_expected_cells[airFoil2D_SST_65.202_-3.411_1.499_5.063_12.467]",
+   "time_s": 0.067,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_case_builder",
+   "name": "test_files_byte_identical_to_benchmark_generator[airFoil2D_SST_85.752_6.341_0.382_6.715_8.448]",
+   "time_s": 0.073,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_case_builder",
+   "name": "test_files_byte_identical_to_benchmark_generator[airFoil2D_SST_31.812_1.334_0.371_3.287_0.0_19.548]",
+   "time_s": 0.079,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_case_builder",
+   "name": "test_files_byte_identical_to_benchmark_generator[airFoil2D_SST_39.741_14.642_3.175_3.316_1.0_10.583]",
+   "time_s": 0.076,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_case_builder",
+   "name": "test_files_byte_identical_to_benchmark_generator[airFoil2D_SST_65.202_-3.411_1.499_5.063_12.467]",
+   "time_s": 0.072,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_case_builder",
+   "name": "test_sst_and_sa_initial_fields",
+   "time_s": 0.129,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_case_builder",
+   "name": "test_iterations_rule",
+   "time_s": 0.001,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_case_builder",
+   "name": "test_grading_cell_count_consistent",
+   "time_s": 0.005,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_checkpoint",
+   "name": "test_controldict_edits_only_touch_top_level_entries",
+   "time_s": 0.074,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_checkpoint",
+   "name": "test_save_and_restore_round_trip",
+   "time_s": 0.034,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_checkpoint",
+   "name": "test_cut_short_copy_is_ignored_and_old_ones_retired",
+   "time_s": 0.023,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_checkpoint",
+   "name": "test_last_logged_iteration",
+   "time_s": 0.003,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_design_space",
+   "name": "test_in_distribution_four_digit",
+   "time_s": 0.001,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_design_space",
+   "name": "test_in_distribution_five_digit",
+   "time_s": 0.001,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_design_space",
+   "name": "test_design_flags_flow_envelope",
+   "time_s": 0.001,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_design_space",
+   "name": "test_design_dict_round_trip",
+   "time_s": 0.001,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_design_space",
+   "name": "test_search_space_validation_and_sampling",
+   "time_s": 0.003,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_design_space",
+   "name": "test_search_space_rejects_bad_ranges[bad0]",
+   "time_s": 0.001,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_design_space",
+   "name": "test_search_space_rejects_bad_ranges[bad1]",
+   "time_s": 0.001,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_design_space",
+   "name": "test_search_space_rejects_bad_ranges[bad2]",
+   "time_s": 0.001,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_design_space",
+   "name": "test_search_space_rejects_bad_ranges[bad3]",
+   "time_s": 0.002,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_design_space",
+   "name": "test_constraint_violation_convention",
+   "time_s": 0.002,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_design_space",
+   "name": "test_lift_to_drag",
+   "time_s": 0.001,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_emulator",
+   "name": "test_features_of_a_four_digit_section",
+   "time_s": 0.002,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_emulator",
+   "name": "test_numpy_posterior_matches_scikit_learn",
+   "time_s": 0.106,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_emulator",
+   "name": "test_fit_predict_save_load",
+   "time_s": 0.188,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_emulator",
+   "name": "test_screening_and_bounds_interfaces",
+   "time_s": 0.158,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_emulator",
+   "name": "test_shipped_artefact_loads_and_answers",
+   "time_s": 0.23,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_emulator",
+   "name": "test_v2_bounds_are_selection_aware",
+   "time_s": 0.43,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_export",
+   "name": "test_fast_equals_clip_then_slice",
+   "time_s": 0.046,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_export",
+   "name": "test_layers_that_differ_in_the_last_digits_still_pair",
+   "time_s": 0.009,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_export",
+   "name": "test_rejects_multi_layer_meshes",
+   "time_s": 0.003,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_foam_parsing",
+   "name": "test_force_coefficients_and_convergence",
+   "time_s": 0.042,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_foam_parsing",
+   "name": "test_not_converged",
+   "time_s": 0.011,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_foam_parsing",
+   "name": "test_resumed_history_is_merged_in_time_order",
+   "time_s": 0.145,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_foam_parsing",
+   "name": "test_low_lift_case_uses_absolute_floor",
+   "time_s": 0.001,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_foam_parsing",
+   "name": "test_solver_log",
+   "time_s": 0.002,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_foam_parsing",
+   "name": "test_check_mesh_report",
+   "time_s": 0.003,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_foam_parsing",
+   "name": "test_mesh_quality_classification",
+   "time_s": 0.002,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_geometry_physics",
+   "name": "test_air_properties_match_benchmark",
+   "time_s": 0.001,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_geometry_physics",
+   "name": "test_reynolds_from_benchmark_name",
+   "time_s": 0.001,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_geometry_physics",
+   "name": "test_flow_condition_rounds_like_the_benchmark",
+   "time_s": 0.001,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_geometry_physics",
+   "name": "test_naca_0012_is_symmetric_and_closed",
+   "time_s": 0.002,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_geometry_physics",
+   "name": "test_parse[2412-digits0]",
+   "time_s": 0.002,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_geometry_physics",
+   "name": "test_parse[NACA 23012-digits1]",
+   "time_s": 0.001,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_geometry_physics",
+   "name": "test_parse[spec2-digits2]",
+   "time_s": 0.001,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_geometry_physics",
+   "name": "test_parse[0.382 6.715 8.448-digits3]",
+   "time_s": 0.001,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_geometry_physics",
+   "name": "test_five_digit_q_digit_has_no_effect_in_benchmark_generator",
+   "time_s": 0.002,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_geometry_physics",
+   "name": "test_thickness_ratio",
+   "time_s": 0.002,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_report",
+   "name": "test_recommendation_is_best_verified_and_regret_is_measured",
+   "time_s": 0.001,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_report",
+   "name": "test_min_drag_recommendation_needs_the_requirement_met_in_cfd",
+   "time_s": 0.001,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_report",
+   "name": "test_calibrated_rows_check_their_bounds",
+   "time_s": 0.001,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_report",
+   "name": "test_report_names_every_robust_mode",
+   "time_s": 0.001,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_report",
+   "name": "test_report_renders",
+   "time_s": 0.001,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_study",
+   "name": "test_parameter_ranges_skip_fixed",
+   "time_s": 0.001,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_study",
+   "name": "test_study_finds_feasible_optimum_and_respects_thickness",
+   "time_s": 1.232,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_study",
+   "name": "test_shortlist_is_diverse_and_sized",
+   "time_s": 0.913,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_study",
+   "name": "test_lcb_mode_stays_out_of_the_unreliable_region",
+   "time_s": 2.516,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_study",
+   "name": "test_chance_mode_meets_the_requirement_at_its_lower_bound",
+   "time_s": 3.269,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_study",
+   "name": "test_calibrated_mode_ranks_by_the_corrected_value",
+   "time_s": 1.87,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_study",
+   "name": "test_robust_mode_needs_a_calibrator",
+   "time_s": 0.001,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_study",
+   "name": "test_failures_are_recorded_not_fatal",
+   "time_s": 0.285,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_study",
+   "name": "test_two_objectives_give_a_pareto_set",
+   "time_s": 0.084,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_study",
+   "name": "test_spec_round_trip_and_validation",
+   "time_s": 0.001,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_study",
+   "name": "test_shortlist_skips_designs_whose_mesh_fails_checks",
+   "time_s": 1.284,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_study",
+   "name": "test_a_study_run_in_the_web_app_can_be_verified",
+   "time_s": 0.002,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_training",
+   "name": "test_split_reproducible_and_disjoint",
+   "time_s": 0.001,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_training",
+   "name": "test_config_rejects_unknown_options",
+   "time_s": 0.001,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_training",
+   "name": "test_lr_schedule_warms_up_then_decays_to_floor",
+   "time_s": 0.004,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_training",
+   "name": "test_standardise_inputs_adds_log_distance",
+   "time_s": 0.002,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_training",
+   "name": "test_summary_keeps_phase3_keys_and_detects_bias",
+   "time_s": 0.012,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_training",
+   "name": "test_gates",
+   "time_s": 0.012,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_training",
+   "name": "test_near_wall_bands",
+   "time_s": 0.001,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_training",
+   "name": "test_expanded_model_starts_exactly_at_v1",
+   "time_s": 2.822,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_training",
+   "name": "test_added_blocks_start_at_zero",
+   "time_s": 0.039,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_training",
+   "name": "test_mixed_selection_draws_the_surface_share",
+   "time_s": 0.092,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_training",
+   "name": "test_two_scale_head_keeps_no_slip",
+   "time_s": 0.016,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_training",
+   "name": "test_band_error",
+   "time_s": 0.003,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_training",
+   "name": "test_surface_error_uses_only_wall_nodes",
+   "time_s": 0.002,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_training",
+   "name": "test_surface_node_weights_match_the_cell_integral",
+   "time_s": 0.002,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_training",
+   "name": "test_coefficient_weights_rotate_into_drag_and_lift",
+   "time_s": 0.002,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_training",
+   "name": "test_force_batch_puts_every_surface_node_first",
+   "time_s": 0.003,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_training",
+   "name": "test_train_seed_varies_training_and_keeps_the_split",
+   "time_s": 0.002,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_wing3d",
+   "name": "test_planform_area_aspect_ratio_and_mac",
+   "time_s": 0.002,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_wing3d",
+   "name": "test_thin_aerofoil_zero_lift_angle_of_naca_2412",
+   "time_s": 0.002,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_wing3d",
+   "name": "test_textbook_swept_wing_of_bertin_and_cummings",
+   "time_s": 0.006,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_wing3d",
+   "name": "test_elliptic_wing_has_elliptic_loading",
+   "time_s": 0.036,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_wing3d",
+   "name": "test_planar_lattice_stays_well_conditioned_with_camber",
+   "time_s": 0.343,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_wing3d",
+   "name": "test_coupling_with_thin_aerofoil_polars_gives_back_the_lattice",
+   "time_s": 0.025,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_wing3d",
+   "name": "test_coupled_wing_with_the_emulators_polars",
+   "time_s": 0.816,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "studio",
+   "file": "tests.test_wing3d",
+   "name": "test_strips_outside_the_benchmarks_range_are_flagged",
+   "time_s": 0.68,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "cars3d",
+   "file": "cars3d.test_prep_core",
+   "name": "test_outward_unchanged",
+   "time_s": 0.428,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "cars3d",
+   "file": "cars3d.test_prep_core",
+   "name": "test_inward_full_car",
+   "time_s": 0.023,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "cars3d",
+   "file": "cars3d.test_prep_core",
+   "name": "test_mirrored_half_car",
+   "time_s": 0.032,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "cars3d",
+   "file": "cars3d.test_prep_core",
+   "name": "test_two_parts_wheel_inward",
+   "time_s": 0.02,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "cars3d",
+   "file": "cars3d.test_prep_core",
+   "name": "test_vertex_normals_outward_after_orient",
+   "time_s": 0.019,
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "suite": "cars3d",
+   "file": "cars3d.test_prep_core",
+   "name": "test_process_and_full_resolution_from_vtk_file",
+   "time_s": 0.559,
+   "outcome": "passed",
+   "message": ""
+  }
+ ],
+ "counts": {
+  "passed": 122
+ },
+ "coverage": {
+  "studio": {
+   "statements": 3467,
+   "covered": 2741,
+   "percent": 79.1,
+   "files": {
+    "services/api/__init__.py": {
+     "statements": 0,
+     "covered": 0,
+     "percent": 100.0
+    },
+    "services/api/app.py": {
+     "statements": 168,
+     "covered": 157,
+     "percent": 93.5
+    },
+    "src/neuraflow/__init__.py": {
+     "statements": 1,
+     "covered": 1,
+     "percent": 100.0
+    },
+    "src/neuraflow/aero/__init__.py": {
+     "statements": 0,
+     "covered": 0,
+     "percent": 100.0
+    },
+    "src/neuraflow/aero/coefficients.py": {
+     "statements": 30,
+     "covered": 0,
+     "percent": 0.0
+    },
+    "src/neuraflow/cars/__init__.py": {
+     "statements": 0,
+     "covered": 0,
+     "percent": 100.0
+    },
+    "src/neuraflow/cars/parametric.py": {
+     "statements": 96,
+     "covered": 0,
+     "percent": 0.0
+    },
+    "src/neuraflow/cars/parametric_v2.py": {
+     "statements": 129,
+     "covered": 0,
+     "percent": 0.0
+    },
+    "src/neuraflow/cfd/__init__.py": {
+     "statements": 0,
+     "covered": 0,
+     "percent": 100.0
+    },
+    "src/neuraflow/cfd/case.py": {
+     "statements": 147,
+     "covered": 141,
+     "percent": 95.9
+    },
+    "src/neuraflow/cfd/checkpoint.py": {
+     "statements": 109,
+     "covered": 104,
+     "percent": 95.4
+    },
+    "src/neuraflow/cfd/export.py": {
+     "statements": 106,
+     "covered": 64,
+     "percent": 60.4
+    },
+    "src/neuraflow/cfd/foam.py": {
+     "statements": 203,
+     "covered": 122,
+     "percent": 60.1
+    },
+    "src/neuraflow/cfd/grading.py": {
+     "statements": 112,
+     "covered": 103,
+     "percent": 92.0
+    },
+    "src/neuraflow/cfd/pipeline.py": {
+     "statements": 68,
+     "covered": 15,
+     "percent": 22.1
+    },
+    "src/neuraflow/geometry/__init__.py": {
+     "statements": 0,
+     "covered": 0,
+     "percent": 100.0
+    },
+    "src/neuraflow/geometry/design_space.py": {
+     "statements": 104,
+     "covered": 102,
+     "percent": 98.1
+    },
+    "src/neuraflow/geometry/naca.py": {
+     "statements": 133,
+     "covered": 123,
+     "percent": 92.5
+    },
+    "src/neuraflow/optimize/__init__.py": {
+     "statements": 0,
+     "covered": 0,
+     "percent": 100.0
+    },
+    "src/neuraflow/optimize/study.py": {
+     "statements": 258,
+     "covered": 245,
+     "percent": 95.0
+    },
+    "src/neuraflow/physics.py": {
+     "statements": 48,
+     "covered": 42,
+     "percent": 87.5
+    },
+    "src/neuraflow/platform/__init__.py": {
+     "statements": 0,
+     "covered": 0,
+     "percent": 100.0
+    },
+    "src/neuraflow/platform/costs.py": {
+     "statements": 24,
+     "covered": 24,
+     "percent": 100.0
+    },
+    "src/neuraflow/platform/db.py": {
+     "statements": 154,
+     "covered": 154,
+     "percent": 100.0
+    },
+    "src/neuraflow/platform/jobs.py": {
+     "statements": 51,
+     "covered": 30,
+     "percent": 58.8
+    },
+    "src/neuraflow/platform/security.py": {
+     "statements": 21,
+     "covered": 20,
+     "percent": 95.2
+    },
+    "src/neuraflow/platform/services.py": {
+     "statements": 161,
+     "covered": 142,
+     "percent": 88.2
+    },
+    "src/neuraflow/surrogate/__init__.py": {
+     "statements": 0,
+     "covered": 0,
+     "percent": 100.0
+    },
+    "src/neuraflow/surrogate/calibration.py": {
+     "statements": 108,
+     "covered": 107,
+     "percent": 99.1
+    },
+    "src/neuraflow/surrogate/calibration_fit.py": {
+     "statements": 177,
+     "covered": 145,
+     "percent": 81.9
+    },
+    "src/neuraflow/surrogate/emulator.py": {
+     "statements": 109,
+     "covered": 105,
+     "percent": 96.3
+    },
+    "src/neuraflow/surrogate/emulator_fit.py": {
+     "statements": 106,
+     "covered": 67,
+     "percent": 63.2
+    },
+    "src/neuraflow/surrogate/evaluation.py": {
+     "statements": 52,
+     "covered": 41,
+     "percent": 78.8
+    },
+    "src/neuraflow/surrogate/training.py": {
+     "statements": 139,
+     "covered": 121,
+     "percent": 87.1
+    },
+    "src/neuraflow/surrogate/transolver.py": {
+     "statements": 148,
+     "covered": 99,
+     "percent": 66.9
+    },
+    "src/neuraflow/verification/__init__.py": {
+     "statements": 0,
+     "covered": 0,
+     "percent": 100.0
+    },
+    "src/neuraflow/verification/report.py": {
+     "statements": 106,
+     "covered": 98,
+     "percent": 92.5
+    },
+    "src/neuraflow/wing3d/__init__.py": {
+     "statements": 3,
+     "covered": 3,
+     "percent": 100.0
+    },
+    "src/neuraflow/wing3d/coupled.py": {
+     "statements": 122,
+     "covered": 117,
+     "percent": 95.9
+    },
+    "src/neuraflow/wing3d/geometry.py": {
+     "statements": 153,
+     "covered": 139,
+     "percent": 90.8
+    },
+    "src/neuraflow/wing3d/vlm.py": {
+     "statements": 121,
+     "covered": 110,
+     "percent": 90.9
+    }
+   }
+  },
+  "cars3d": {
+   "statements": 126,
+   "covered": 101,
+   "percent": 80.2,
+   "files": {
+    "prep_core.py": {
+     "statements": 126,
+     "covered": 101,
+     "percent": 80.2
+    }
+   }
+  }
+ },
+ "date": "2026-11-16"
+}

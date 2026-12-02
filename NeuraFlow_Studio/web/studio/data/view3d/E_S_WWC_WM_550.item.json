@@ -1,0 +1,1 @@
+{"id": "E_S_WWC_WM_550", "kind": "car", "label": "E S WWC WM 550", "up": "z", "fields": ["cfd", "ai", "err"], "lazy": "data/view3d/E_S_WWC_WM_550.js", "lo": [-0.834057, -1.06452, 0.0], "hi": [3.619197, 1.06452, 1.38365], "stats": {"n_full": 489186, "n_tri_full": 978208, "n_tri": 450000, "rel_l2": 0.1353}, "source": "render", "source_mtime": 1793567675.784174}

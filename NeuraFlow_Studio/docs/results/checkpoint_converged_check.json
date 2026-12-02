@@ -1,0 +1,35 @@
+{
+ "name": "airFoil2D_SST_46.494_7.72_5.972_5.618_13.797",
+ "crash_at": 2500,
+ "reference": {
+  "iterations": 20000,
+  "Cd": 0.018244,
+  "Cd_range_last_1000_rel": 0.00021048015786019958,
+  "Cl": 1.408497,
+  "Cl_range_last_1000_rel": 0.00011004638277533086,
+  "CmPitch": -0.5026524,
+  "CmPitch_range_last_1000_rel": 0.00013369079705984692
+ },
+ "killed": {
+  "killed": "killed after the checkpoint at 2500",
+  "seconds": 312.636785263
+ },
+ "resumed": {
+  "coefficients": {
+   "iterations": 20000,
+   "Cd": 0.018244,
+   "Cd_range_last_1000_rel": 0.00020993203244901369,
+   "Cl": 1.408497,
+   "Cl_range_last_1000_rel": 0.00011004638277533086,
+   "CmPitch": -0.5026524,
+   "CmPitch_range_last_1000_rel": 0.00013369079705984692
+  },
+  "resumed_from": 2500,
+  "iterations": 20000,
+  "seconds": 1047.690426431
+ },
+ "rel_diff": {
+  "Cl": 0.0,
+  "Cd": 0.0
+ }
+}

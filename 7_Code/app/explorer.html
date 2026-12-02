@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NeuraFlow Design Explorer</title>
+<style>
+:root{--bg:#0f1419;--pan:#161c24;--ln:#2a3441;--tx:#e6edf3;--dim:#8b949e;--ac:#58a6ff;--warn:#d29922;--ok:#3fb950}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--tx);font:13px/1.5 ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+header{padding:10px 16px;border-bottom:1px solid var(--ln);display:flex;align-items:baseline;gap:14px;flex:0 0 auto}
+header h1{font-size:15px;font-weight:600;letter-spacing:.2px}
+header .sub{color:var(--dim);font-size:11.5px}
+#banner{margin-left:auto;font-size:11.5px;padding:3px 10px;border-radius:99px;border:1px solid var(--warn);color:var(--warn)}
+main{flex:1;display:grid;grid-template-columns:250px 1fr 300px;min-height:0}
+aside{background:var(--pan);border-right:1px solid var(--ln);padding:14px;overflow-y:auto}
+aside.right{border-right:none;border-left:1px solid var(--ln)}
+h2{font-size:11px;text-transform:uppercase;letter-spacing:.9px;color:var(--dim);margin:16px 0 9px;font-weight:600}
+h2:first-child{margin-top:0}
+.ctl{margin-bottom:12px}
+.ctl label{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px}
+.ctl label b{color:var(--ac);font-weight:600;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:3px;-webkit-appearance:none;background:var(--ln);border-radius:2px;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--ac);cursor:pointer}
+button{width:100%;padding:8px;background:var(--ac);color:#0b1117;border:0;border-radius:5px;font-weight:600;font-size:12.5px;cursor:pointer;margin-bottom:7px}
+button.sec{background:transparent;color:var(--tx);border:1px solid var(--ln)}
+button:disabled{opacity:.4;cursor:not-allowed}
+#cv{width:100%;height:100%;display:block}
+section.canvas{position:relative;min-width:0;background:#0b0e13}
+#legend{position:absolute;left:14px;bottom:14px;font-size:11px;color:var(--dim);background:rgba(11,14,19,.85);padding:8px 10px;border:1px solid var(--ln);border-radius:5px}
+#hud{position:absolute;right:14px;top:14px;font-size:11px;color:var(--dim);text-align:right;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:11.5px;font-variant-numeric:tabular-nums}
+th{text-align:right;color:var(--dim);font-weight:600;padding:5px 4px;border-bottom:1px solid var(--ln);font-size:10.5px;text-transform:uppercase;letter-spacing:.5px}
+th:first-child,td:first-child{text-align:left}
+td{padding:4px;border-bottom:1px solid #1d242e}
+tr.sel td{background:#1d2733}
+tr:hover td{background:#1a212b;cursor:pointer}
+.note{font-size:11px;color:var(--dim);line-height:1.5;margin-top:10px;padding:9px;background:#12171e;border-left:2px solid var(--ln);border-radius:0 4px 4px 0}
+.stat{display:flex;justify-content:space-between;font-size:11.5px;padding:3px 0;color:var(--dim)}
+.stat b{color:var(--tx);font-weight:600;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<header>
+  <h1>NeuraFlow</h1><span class="sub">aerofoil design explorer</span>
+  <span id="banner">no surrogate loaded &middot; geometry pipeline only</span>
+</header>
+<main>
+  <aside>
+    <h2>Aerofoil, NACA 4 digit</h2>
+    <div class="ctl"><label>Max camber <b><span id="vM">2</span>%</b></label><input type="range" id="M" min="0" max="9" step="1" value="2"></div>
+    <div class="ctl"><label>Camber position <b><span id="vP">4</span>0%</b></label><input type="range" id="P" min="1" max="9" step="1" value="4"></div>
+    <div class="ctl"><label>Thickness <b><span id="vT">12</span>%</b></label><input type="range" id="T" min="6" max="24" step="1" value="12"></div>
+    <div class="ctl"><label>Designation <b><span id="vName">NACA 2412</span></b></label></div>
+
+    <h2>Flow condition</h2>
+    <div class="ctl"><label>Angle of attack <b><span id="vA">4.0</span>&deg;</b></label><input type="range" id="A" min="-50" max="150" step="1" value="40"></div>
+    <div class="ctl"><label>Reynolds <b><span id="vR">3.0</span>e6</b></label><input type="range" id="R" min="20" max="60" step="1" value="30"></div>
+
+    <h2>Discretisation</h2>
+    <div class="ctl"><label>Nodes <b><span id="vN">6000</span></b></label><input type="range" id="N" min="2000" max="16000" step="500" value="6000"></div>
+    <div class="ctl"><label>View <b><span id="vV">signed distance</span></b></label><input type="range" id="V" min="0" max="2" step="1" value="0"></div>
+
+    <h2>Surrogate endpoint</h2>
+    <div class="ctl"><input id="url" type="text" placeholder="https://....modal.run"
+      style="width:100%;padding:6px;background:#0f1419;border:1px solid var(--ln);
+             color:var(--tx);border-radius:4px;font-size:11px"></div>
+    <button id="connect" class="sec">Connect</button>
+
+    <div class="note">Domain is clipped to x in [-2, 4], y in [-1.5, 1.5] and nodes cluster towards the surface, matching the AirfRANS pre processing exactly. The seven values assembled per node are the model's inputs.</div>
+  </aside>
+
+  <section class="canvas">
+    <canvas id="cv"></canvas>
+    <div id="hud"></div>
+    <div id="legend"></div>
+  </section>
+
+  <aside class="right">
+    <h2>Design sweep</h2>
+    <button id="sweep">Sweep 24 variants</button>
+    <button id="clear" class="sec">Clear</button>
+    <table id="tbl"><thead><tr><th>Design</th><th>AoA</th><th>L/D<sub>p</sub></th></tr></thead><tbody></tbody></table>
+    <div class="note" id="sweepNote">A sweep generates variants and ranks them by lift to drag. Ranking needs the surrogate; without it only the geometries are produced.</div>
+
+    <h2>Input tensor</h2>
+    <div id="stats"></div>
+    <div class="note">These are exactly the columns the trained model consumes, in the order it expects. Wiring a surrogate means replacing one function, <b>predict()</b>, nothing else.</div>
+  </aside>
+</main>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const cv = $("cv"), ctx = cv.getContext("2d");
+
+/* ---------- NACA 4 digit geometry -------------------------------------- */
+function naca4(m, p, t, n = 160) {
+  m /= 100; p /= 10; t /= 100;
+  const up = [], lo = [];
+  for (let i = 0; i <= n; i++) {
+    const beta = Math.PI * i / n, x = (1 - Math.cos(beta)) / 2;      // cosine spacing
+    const yt = 5 * t * (0.2969 * Math.sqrt(x) - 0.1260 * x - 0.3516 * x * x
+                        + 0.2843 * x ** 3 - 0.1036 * x ** 4);        // closed trailing edge
+    let yc, dy;
+    if (m === 0) { yc = 0; dy = 0; }
+    else if (x < p) { yc = m / (p * p) * (2 * p * x - x * x); dy = 2 * m / (p * p) * (p - x); }
+    else { yc = m / ((1 - p) ** 2) * ((1 - 2 * p) + 2 * p * x - x * x); dy = 2 * m / ((1 - p) ** 2) * (p - x); }
+    const th = Math.atan(dy);
+    up.push([x - yt * Math.sin(th), yc + yt * Math.cos(th)]);
+    lo.push([x + yt * Math.sin(th), yc - yt * Math.cos(th)]);
+  }
+  return up.concat(lo.reverse().slice(1));   // closed loop, counter clockwise
+}
+function rotate(pts, aoaDeg) {
+  const a = -aoaDeg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
+  return pts.map(([x, y]) => { const X = x - 0.25, Y = y;            // quarter chord pivot
+    return [X * c - Y * s + 0.25, X * s + Y * c]; });
+}
+
+/* ---------- signed distance and normals -------------------------------- */
+function segDist(px, py, ax, ay, bx, by) {
+  const dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy;
+  let t = L ? ((px - ax) * dx + (py - ay) * dy) / L : 0;
+  t = t < 0 ? 0 : t > 1 ? 1 : t;
+  const qx = ax + t * dx, qy = ay + t * dy;
+  return { d: Math.hypot(px - qx, py - qy), qx, qy };
+}
+function inside(px, py, poly) {
+  let win = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i], [xj, yj] = poly[j];
+    if ((yi > py) !== (yj > py) && px < (xj - xi) * (py - yi) / (yj - yi) + xi) win = !win;
+  }
+  return win;
+}
+function sdfAndNormal(px, py, poly) {
+  let best = 1e9, bqx = 0, bqy = 0;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const r = segDist(px, py, poly[j][0], poly[j][1], poly[i][0], poly[i][1]);
+    if (r.d < best) { best = r.d; bqx = r.qx; bqy = r.qy; }
+  }
+  const sgn = inside(px, py, poly) ? -1 : 1;
+  const L = best || 1e-9;
+  return { sdf: sgn * best, nx: (px - bqx) / L, ny: (py - bqy) / L };
+}
+
+/* ---------- node cloud, clustered towards the surface ------------------ */
+const DOM = { x0: -2, x1: 4, y0: -1.5, y1: 1.5 };
+let rngState = 1;
+const rnd = () => (rngState = (rngState * 1664525 + 1013904223) >>> 0) / 4294967296;
+
+function buildCloud(poly, n) {
+  rngState = 12345;
+  const pts = [];
+  const surfN = Math.min(400, Math.floor(n * 0.08));
+  for (let i = 0; i < surfN; i++) {                      // exact surface nodes
+    const k = Math.floor(i / surfN * poly.length);
+    pts.push({ x: poly[k][0], y: poly[k][1], surf: 1 });
+  }
+  while (pts.length < n) {                               // volume, biased near the body
+    let x, y;
+    if (rnd() < 0.55) {                                  // near field cluster
+      const a = rnd() * Math.PI * 2, r = 0.06 + Math.pow(rnd(), 2.2) * 1.1;
+      x = 0.4 + r * Math.cos(a) * 1.6; y = r * Math.sin(a);
+    } else {
+      x = DOM.x0 + rnd() * (DOM.x1 - DOM.x0); y = DOM.y0 + rnd() * (DOM.y1 - DOM.y0);
+    }
+    if (x < DOM.x0 || x > DOM.x1 || y < DOM.y0 || y > DOM.y1) continue;
+    if (inside(x, y, poly)) continue;
+    pts.push({ x, y, surf: 0 });
+  }
+  return pts;
+}
+
+/* ---------- assemble the 7 input columns ------------------------------- */
+function features(pts, poly, aoaDeg, Re) {
+  const NU = 1.5498e-5, U = Re * NU, a = aoaDeg * Math.PI / 180;
+  const ux = Math.cos(a) * U, uy = Math.sin(a) * U;
+  let minS = 1e9, maxS = -1e9;
+  for (const p of pts) {
+    const r = sdfAndNormal(p.x, p.y, poly);
+    p.sdf = r.sdf; p.nx = p.surf ? r.nx : 0; p.ny = p.surf ? r.ny : 0;
+    p.ux = ux; p.uy = uy;
+    if (p.sdf < minS) minS = p.sdf; if (p.sdf > maxS) maxS = p.sdf;
+  }
+  return { minS, maxS, U };
+}
+
+/* ---------- the single hook a surrogate plugs into --------------------- */
+let ENDPOINT = null;
+
+async function predict(pts, poly) {
+  // No endpoint means no prediction. An approximation here would look exactly
+  // like a real result, so nothing is invented.
+  if (!ENDPOINT) return null;
+  const nodes = pts.map(p => [p.x, p.y, p.ux, p.uy, p.sdf, p.nx, p.ny]);
+  const t0 = performance.now();
+  const r = await fetch(ENDPOINT, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ nodes })
+  });
+  if (!r.ok) throw new Error("endpoint returned " + r.status);
+  const j = await r.json();
+  if (j.error) throw new Error(j.error);
+  const f = j.fields;
+  pts.forEach((p, i) => { p.vx = f[i][0]; p.vy = f[i][1]; p.p = f[i][2]; p.nut = f[i][3]; });
+  return Object.assign(loads(pts, poly), {
+    ms: performance.now() - t0, serverMs: j.inference_ms, n: j.n_nodes
+  });
+}
+
+// Pressure contribution only. Wall shear needs a velocity gradient taken on a
+// mesh, which the browser does not have, and our viscous term is unreliable in
+// any case. So this is labelled as pressure loads and never as total drag.
+function loads(pts, poly) {
+  const surf = pts.filter(p => p.surf);
+  if (!surf.length) return { cl: null, cdp: null, ld: null };
+  const U = Math.hypot(pts[0].ux, pts[0].uy), q = 0.5 * U * U;
+  const a = Math.atan2(pts[0].uy, pts[0].ux);
+  let fx = 0, fy = 0;
+  const ds = perimeter(poly) / surf.length;      // even spacing along the loop
+  for (const p of surf) { fx += -p.p * p.nx * ds; fy += -p.p * p.ny * ds; }
+  const drag =  fx * Math.cos(a) + fy * Math.sin(a);
+  const lift = -fx * Math.sin(a) + fy * Math.cos(a);
+  const cl = lift / q, cdp = drag / q;
+  return { cl, cdp, ld: Math.abs(cdp) > 1e-9 ? cl / Math.abs(cdp) : null };
+}
+function perimeter(poly) {
+  let L = 0;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++)
+    L += Math.hypot(poly[i][0] - poly[j][0], poly[i][1] - poly[j][1]);
+  return L;
+}
+
+/* ---------- rendering --------------------------------------------------- */
+function ramp(t) {                                   // perceptual blue -> white -> red
+  t = Math.max(0, Math.min(1, t));
+  const c = t < 0.5
+    ? [ 33 + (245 - 33) * t * 2, 102 + (245 - 102) * t * 2, 172 + (245 - 172) * t * 2 ]
+    : [ 245 + (178 - 245) * (t - .5) * 2, 245 + (24 - 245) * (t - .5) * 2, 245 + (43 - 245) * (t - .5) * 2 ];
+  return "rgb(" + c.map(v => v | 0).join(",") + ")";
+}
+let view = 0, cloud = [], poly = [], info = {};
+
+function draw() {
+  const w = cv.clientWidth, h = cv.clientHeight, dpr = devicePixelRatio || 1;
+  cv.width = w * dpr; cv.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  const sc = Math.min(w / (DOM.x1 - DOM.x0), h / (DOM.y1 - DOM.y0)) * 0.92;
+  const ox = w / 2 - ((DOM.x0 + DOM.x1) / 2) * sc, oy = h / 2;
+  const X = x => ox + x * sc, Y = y => oy - y * sc;
+
+  ctx.strokeStyle = "#1a212b"; ctx.lineWidth = 1;
+  ctx.strokeRect(X(DOM.x0), Y(DOM.y1), (DOM.x1 - DOM.x0) * sc, (DOM.y1 - DOM.y0) * sc);
+
+  const r = Math.max(1.1, Math.min(2.6, 260 / Math.sqrt(cloud.length)));
+  for (const p of cloud) {
+    let t;
+    if (view === 0) t = 1 - Math.min(1, Math.abs(p.sdf) / 1.2);
+    else if (view === 1) t = p.surf ? 1 : 0.12;
+    else t = 0.5 + 0.5 * Math.tanh(p.sdf * 2 - 1);
+    ctx.fillStyle = view === 1 && !p.surf ? "#243040" : ramp(t);
+    ctx.fillRect(X(p.x) - r / 2, Y(p.y) - r / 2, r, r);
+  }
+  ctx.beginPath();
+  poly.forEach(([x, y], i) => i ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y)));
+  ctx.closePath(); ctx.fillStyle = "#0b0e13"; ctx.fill();
+  ctx.strokeStyle = "#e6edf3"; ctx.lineWidth = 1.6; ctx.stroke();
+
+  if (view === 1) {                                   // surface normals
+    ctx.strokeStyle = "#58a6ff"; ctx.lineWidth = 1;
+    for (const p of cloud) if (p.surf) {
+      ctx.beginPath(); ctx.moveTo(X(p.x), Y(p.y));
+      ctx.lineTo(X(p.x + p.nx * 0.08), Y(p.y + p.ny * 0.08)); ctx.stroke();
+    }
+  }
+  const a = +$("A").value / 10;
+  ctx.strokeStyle = "#3fb950"; ctx.lineWidth = 1.4;
+  const ax = X(DOM.x0 + 0.25), ay = Y(1.2);
+  ctx.beginPath(); ctx.moveTo(ax, ay);
+  ctx.lineTo(ax + Math.cos(-a * Math.PI / 180) * 52, ay + Math.sin(-a * Math.PI / 180) * 52);
+  ctx.stroke();
+  ctx.fillStyle = "#3fb950"; ctx.font = "11px ui-sans-serif";
+  ctx.fillText("free stream", ax, ay - 8);
+}
+
+/* ---------- state ------------------------------------------------------- */
+function refresh() {
+  const M = +$("M").value, P = +$("P").value, T = +$("T").value;
+  const aoa = +$("A").value / 10, Re = +$("R").value / 10, N = +$("N").value;
+  view = +$("V").value;
+  $("vM").textContent = M; $("vP").textContent = P; $("vT").textContent = T;
+  $("vA").textContent = aoa.toFixed(1); $("vR").textContent = Re.toFixed(1);
+  $("vN").textContent = N;
+  $("vV").textContent = ["signed distance", "surface and normals", "near field"][view];
+  const name = "NACA " + M + P + String(T).padStart(2, "0");
+  $("vName").textContent = name;
+
+  const t0 = performance.now();
+  poly = rotate(naca4(M, P, T), aoa);
+  cloud = buildCloud(poly, N);
+  info = features(cloud, poly, aoa, Re * 1e6);
+  const ms = performance.now() - t0;
+
+  draw();
+  const nSurf = cloud.filter(p => p.surf).length;
+  $("hud").innerHTML = name + " &middot; " + aoa.toFixed(1) + "&deg; &middot; Re " + Re.toFixed(1) + "e6<br>" +
+    cloud.length.toLocaleString() + " nodes &middot; " + ms.toFixed(0) + " ms";
+  $("legend").innerHTML = ["low <b>signed distance</b> high", "<b>surface nodes</b> and inward normals",
+                           "<b>near field</b> emphasis"][view];
+  $("stats").innerHTML = [
+    ["nodes", cloud.length.toLocaleString()],
+    ["surface nodes", nSurf],
+    ["free stream speed", info.U.toFixed(1) + " m/s"],
+    ["sdf range", info.minS.toFixed(3) + " to " + info.maxS.toFixed(2)],
+    ["input columns", "7"],
+    ["output columns", "4 (pending)"],
+  ].map(([k, v]) => '<div class="stat"><span>' + k + "</span><b>" + v + "</b></div>").join("");
+}
+
+/* ---------- design sweep ------------------------------------------------ */
+$("sweep").onclick = async () => {
+  const tb = $("tbl").querySelector("tbody"); tb.innerHTML = "";
+  const rows = [];
+  for (let i = 0; i < 24; i++) {
+    const M = i % 5, P = 3 + (i % 3), T = 9 + (i % 6) * 2, aoa = -2 + (i % 8) * 2;
+    const pg = rotate(naca4(M, P, T), aoa);
+    const pts = buildCloud(pg, 2000);
+    features(pts, pg, aoa, +$("R").value / 10 * 1e6);
+    let out = null;
+    try { out = await predict(pts, pg); } catch (e) { /* leave blank rather than guess */ }
+    rows.push({ name: "NACA " + M + P + String(T).padStart(2, "0"), aoa,
+                ld: out && out.ld !== null ? out.ld : null });
+  }
+  const scored = rows.some(r => r.ld !== null);
+  if (scored) rows.sort((a, b) => b.ld - a.ld);
+  tb.innerHTML = rows.map(r =>
+    "<tr><td>" + r.name + "</td><td>" + r.aoa.toFixed(0) + "&deg;</td><td>" +
+    (r.ld === null ? "&mdash;" : r.ld.toFixed(1)) + "</td></tr>").join("");
+  $("sweepNote").innerHTML = scored
+    ? "Ranked by predicted lift to drag. Carry the top few into a full solve."
+    : "24 geometries generated and featurised. The <b>L/D</b> column stays empty because no surrogate is connected, and a placeholder number here would be indistinguishable from a real one.";
+};
+$("clear").onclick = () => { $("tbl").querySelector("tbody").innerHTML = ""; };
+
+$("connect").onclick = async () => {
+  const u = $("url").value.trim();
+  const b = $("banner");
+  if (!u) { ENDPOINT = null; b.textContent = "no surrogate loaded \u00b7 geometry pipeline only";
+            b.style.borderColor = b.style.color = "var(--warn)"; return; }
+  b.textContent = "connecting\u2026";
+  try {
+    const probe = cloud.slice(0, 500);
+    ENDPOINT = u;
+    const r = await predict(probe, poly);
+    if (!r) throw new Error("no response");
+    b.textContent = "surrogate connected \u00b7 " + (r.serverMs ?? "?") + " ms server side";
+    b.style.borderColor = b.style.color = "var(--ok)";
+  } catch (e) {
+    ENDPOINT = null;
+    b.textContent = "connect failed: " + e.message;
+    b.style.borderColor = b.style.color = "#c66";
+  }
+};
+
+["M","P","T","A","R","N","V"].forEach(id => $(id).addEventListener("input", refresh));
+addEventListener("resize", draw);
+refresh();
+</script>
+</body>
+</html>

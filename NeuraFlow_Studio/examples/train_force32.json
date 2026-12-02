@@ -1,0 +1,25 @@
+{
+ "name": "ft-force32-e30",
+ "notes": "Second try at a v3 candidate (30 October). The 16,000 point runs with every surface node in each batch (ft-force-l1-e40 and ft-cont-l1-e40) improved on validation but failed on the full test meshes: the surface share of the point set doubled against v2's training (6.3 against 3.2 percent), and Transolver pools over the whole set. These runs use all 32,000 cached points of each simulation, so every surface node is present at v2's own share. With the pressure force loss.",
+ "init": "run:ft-wall-e100/last",
+ "epochs": 30,
+ "lr": 2e-05,
+ "warmup_frac": 0.1,
+ "lr_floor": 0.05,
+ "w_band": 0.5,
+ "band_delta": 0.02,
+ "w_surf_p": 0.5,
+ "w_force": 0.1,
+ "force_floor_cd": 0.001,
+ "force_floor_cl": 0.1,
+ "force_cap": 2.0,
+ "all_surface": true,
+ "extra_inputs": [
+  "log_sdf"
+ ],
+ "wall_eps_small": 0.0002,
+ "amp": "tf32",
+ "time_budget_h": 2.0,
+ "force_power": 1,
+ "npts": 32000
+}

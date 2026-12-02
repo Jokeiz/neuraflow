@@ -1,0 +1,1 @@
+{"id": "N_S_WWC_WM_444", "kind": "car", "label": "N S WWC WM 444", "up": "z", "fields": ["cfd", "ai", "err"], "lazy": "data/view3d/N_S_WWC_WM_444.js", "lo": [-0.824292, -1.06327, 0.0], "hi": [4.094879, 1.06327, 1.382656], "stats": {"n_full": 510946, "n_tri_full": 1021744, "n_tri": 450000, "rel_l2": 0.113}, "source": "render", "source_mtime": 1793567734.2860553}

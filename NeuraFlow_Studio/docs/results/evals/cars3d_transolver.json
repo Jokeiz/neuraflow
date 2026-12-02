@@ -1,0 +1,80 @@
+{
+ "params": 11230369,
+ "cfg": {
+  "d": 384,
+  "layers": 12,
+  "heads": 8,
+  "slices": 64,
+  "mlp_ratio": 2,
+  "npts": 32000,
+  "lr": 0.0004,
+  "wd": 0.05,
+  "budget_h": 11.2,
+  "tail_h": 0.6,
+  "val_cars": 300,
+  "full_res_cars": 150,
+  "seed": 2026
+ },
+ "gpus": [
+  "Tesla T4",
+  "Tesla T4"
+ ],
+ "epochs": 28,
+ "train_hours": 10.388937595950233,
+ "best_val_rel_l2": 0.1306804530074199,
+ "test": {
+  "n": 1154,
+  "rel_l2_mean": 0.13882180175500272,
+  "rel_l2_median": 0.13436615467071533,
+  "mae_cp_mean": 0.024883203177779034,
+  "fx_r2": 0.9383375877606063,
+  "fx_mean_abs_rel": 0.028292335703938125,
+  "fx_sample_vs_full_mean_abs_rel": 0.038596968950281384,
+  "fx_pred_vs_full_r2": 0.8390874392427168,
+  "fx_pred_vs_full_mean_abs_rel": 0.0452817319000799,
+  "cd_total_vs_cdp_pred_corr": 0.8650927309802197,
+  "cd_total_vs_cdp_cfd_corr": 0.9445153812094517
+ },
+ "full_res": {
+  "n": 150,
+  "rel_l2_mean": 0.13086584066351256,
+  "rel_l2_median": 0.12633276730775833,
+  "fx_r2": 0.9025278230631575,
+  "fx_mean_abs_rel": 0.031604799685270184,
+  "fx_median_abs_rel": 0.027895396400105965,
+  "fz_mae_over_fx": 0.12568328739516504,
+  "points_mean": 490473.88666666666,
+  "gpu_s_mean": 2.3737437113200817,
+  "gpu_s_median": 2.3882860070189054,
+  "read_s_median": 2.9124035835266113,
+  "cdp_r2": 0.8536287191451781,
+  "cdp_mean_abs": 0.00716876889257177,
+  "cdp_true_mean": 0.2270863936697388
+ },
+ "speed": {
+  "cfd_cpu_hours_per_car": 375.0,
+  "ai_gpu_seconds_per_car": 2.3737437113200817,
+  "ai_read_seconds_per_car": 2.9124035835266113,
+  "ratio_cpu_seconds_to_gpu_seconds": 568721.8858388215,
+  "note": "CFD cost: DrivAerNet++ paper, 3,000,000 CPU hours for 8,000 designs; AI: one T4, every vertex of the car, fp16, measured in the training notebook"
+ },
+ "data": {
+  "path": "/kaggle/input/notebooks/shlok0202/neuraflow-drivaernet-prep/cars3d",
+  "n_train": 5817,
+  "n_val": 1148,
+  "n_test": 1154
+ },
+ "test_rel_l2_percentiles": {
+  "10": 10.98241314291954,
+  "25": 12.105714157223701,
+  "50": 13.436615467071533,
+  "75": 14.77907970547676,
+  "90": 16.180184930562973
+ },
+ "cdp_sample": {
+  "n": 1154,
+  "r2": 0.6709629549593892,
+  "mean_abs": 0.010658468042966746,
+  "mean_abs_rel": 0.0452817319000799
+ }
+}

@@ -1,0 +1,306 @@
+{
+ "networks": {
+  "heat": "/sessions/clever-awesome-turing/mnt/Research Project/NeuraFlow_App/fno_heat.onnx",
+  "wave": "/sessions/clever-awesome-turing/mnt/Research Project/NeuraFlow_App/fno_wave.onnx"
+ },
+ "test_checksum": 183431.16752919074,
+ "n_per_family": 24,
+ "heat": {
+  "gaussian bumps, either sign": {
+   "net_vs_solver_mean": 0.4853983669093244,
+   "net_vs_exact_mean": 0.4854035763178473,
+   "solver_vs_exact_mean": 0.00027687997297144755,
+   "change_mean": 0.010584609023501418,
+   "net_vs_solver_max": 0.6113851272311333,
+   "net_vs_exact_max": 0.61138542559327,
+   "solver_vs_exact_max": 0.0014084399182215485,
+   "change_max": 0.04831610515690194,
+   "skill": -44.85888489896751
+  },
+  "hot spots (sharp discs)": {
+   "net_vs_solver_mean": 0.36064711020818024,
+   "net_vs_exact_mean": 0.3756334974465448,
+   "solver_vs_exact_mean": 0.03253826569040144,
+   "change_mean": 0.156803012436089,
+   "net_vs_solver_max": 0.4730961110977663,
+   "net_vs_exact_max": 0.47677412821412035,
+   "solver_vs_exact_max": 0.05044567659327478,
+   "change_max": 0.24974016717857908,
+   "skill": -1.3000011581740218
+  },
+  "brush strokes": {
+   "net_vs_solver_mean": 0.3848225405811892,
+   "net_vs_exact_mean": 0.3859781546377817,
+   "solver_vs_exact_mean": 0.005043237494716008,
+   "change_mean": 0.04116890978252601,
+   "net_vs_solver_max": 0.5685130578666957,
+   "net_vs_exact_max": 0.5685524832575863,
+   "solver_vs_exact_max": 0.023952408991225325,
+   "change_max": 0.18435710826945645,
+   "skill": -8.347406638019004
+  },
+  "boxes": {
+   "net_vs_solver_mean": 0.34813538546862355,
+   "net_vs_exact_mean": 0.3695198402786808,
+   "solver_vs_exact_mean": 0.04400967871611494,
+   "change_mean": 0.15534250423758192,
+   "net_vs_solver_max": 0.4367706605060707,
+   "net_vs_exact_max": 0.4446097914806177,
+   "solver_vs_exact_max": 0.07324373974986609,
+   "change_max": 0.29150838707689297,
+   "skill": -1.2410826140422127
+  },
+  "Fourier modes, free phases": {
+   "net_vs_solver_mean": 0.17354067779343382,
+   "net_vs_exact_mean": 0.1743343972472201,
+   "solver_vs_exact_mean": 0.006215650335722476,
+   "change_mean": 0.15484675490934102,
+   "net_vs_solver_max": 0.3136332430762611,
+   "net_vs_exact_max": 0.3144165633027629,
+   "solver_vs_exact_max": 0.014093330817442394,
+   "change_max": 0.31940367269745423,
+   "skill": -0.12072531255199781
+  },
+  "random smooth fields": {
+   "net_vs_solver_mean": 0.5625457956489671,
+   "net_vs_exact_mean": 0.5625908810102934,
+   "solver_vs_exact_mean": 0.001186779790798561,
+   "change_mean": 0.010419794761013948,
+   "net_vs_solver_max": 0.6752284167768253,
+   "net_vs_exact_max": 0.6752284885073725,
+   "solver_vs_exact_max": 0.004975699475140919,
+   "change_max": 0.03399269159228808,
+   "skill": -52.988183889547734
+  },
+  "mixtures on an offset": {
+   "net_vs_solver_mean": 0.5235074622485105,
+   "net_vs_exact_mean": 0.5244948619770796,
+   "solver_vs_exact_mean": 0.005075618372608087,
+   "change_mean": 0.057408962314403206,
+   "net_vs_solver_max": 0.6579075161492666,
+   "net_vs_exact_max": 0.6579637755565284,
+   "solver_vs_exact_max": 0.024448180389623562,
+   "change_max": 0.25101065396891165,
+   "skill": -8.118915255452526
+  },
+  "old heat training form": {
+   "net_vs_solver_mean": 0.0009096734803035653,
+   "net_vs_exact_mean": 0.0011096621956021944,
+   "solver_vs_exact_mean": 0.000589946842139404,
+   "change_mean": 0.051569535691476424,
+   "net_vs_solver_max": 0.002480366381249687,
+   "net_vs_exact_max": 0.0025766850373141557,
+   "solver_vs_exact_max": 0.0010786363415515126,
+   "change_max": 0.08253757839264605,
+   "skill": 0.9823602545939943
+  },
+  "old wave training form": {
+   "net_vs_solver_mean": 0.37657587160683237,
+   "net_vs_exact_mean": 0.3765880531330607,
+   "solver_vs_exact_mean": 0.00046757936290120163,
+   "change_mean": 0.017650851144389027,
+   "net_vs_solver_max": 0.46342853385714683,
+   "net_vs_exact_max": 0.463436581961278,
+   "solver_vs_exact_max": 0.001036203079184639,
+   "change_max": 0.03450445282214685,
+   "skill": -20.33471459967192
+  },
+  "page presets": {
+   "net_vs_solver_mean": 0.3178313148346973,
+   "net_vs_exact_mean": 0.3203779040536955,
+   "solver_vs_exact_mean": 0.007404666974053625,
+   "change_mean": 0.056701510082932324,
+   "net_vs_solver_max": 0.4869021296930194,
+   "net_vs_exact_max": 0.4869029119640077,
+   "solver_vs_exact_max": 0.023503641648105023,
+   "change_max": 0.13282532538654185,
+   "skill": -4.605341275211777,
+   "per_field": {
+    "heat gaussian (page default)": {
+     "net_vs_solver": 0.4869021296930194,
+     "net_vs_exact": 0.4869029119640077,
+     "solver_vs_exact": 1.4517438408605053e-05,
+     "change": 0.004770185420250322
+    },
+    "heat hot spot": {
+     "net_vs_solver": 0.28174801347549566,
+     "net_vs_exact": 0.2914586705077299,
+     "solver_vs_exact": 0.023503641648105023,
+     "change": 0.13282532538654185
+    },
+    "wave pulse (page default)": {
+     "net_vs_solver": 0.24959323290934862,
+     "net_vs_exact": 0.24956981230187023,
+     "solver_vs_exact": 0.0010338462360729322,
+     "change": 0.04123150823426037
+    },
+    "brush stroke (radius 12)": {
+     "net_vs_solver": 0.2530818832609253,
+     "net_vs_exact": 0.2535802214411741,
+     "solver_vs_exact": 0.0050666625736279355,
+     "change": 0.047979021290676785
+    }
+   }
+  },
+  "single standing modes (Lab check 1)": {
+   "net_vs_solver_mean": 0.000558578323043219,
+   "net_vs_exact_mean": 0.0006254790796832531,
+   "solver_vs_exact_mean": 0.0005569652807068865,
+   "change_mean": 0.04579900618979892,
+   "net_vs_solver_max": 0.0008967239857637359,
+   "net_vs_exact_max": 0.0010427864766191005,
+   "solver_vs_exact_max": 0.0013586561385409202,
+   "change_max": 0.09968648052987528,
+   "skill": 0.987803702099378
+  }
+ },
+ "wave": {
+  "gaussian bumps, either sign": {
+   "net_vs_solver_mean": 1.1911752376626181,
+   "net_vs_exact_mean": 1.1747203069254477,
+   "solver_vs_exact_mean": 0.035871024543328946,
+   "change_mean": 0.038596067771754186,
+   "net_vs_solver_max": 2.0051635635174154,
+   "net_vs_exact_max": 1.9668402345050284,
+   "solver_vs_exact_max": 0.036596587808151615,
+   "change_max": 0.04641338985240865,
+   "skill": -29.862606126273764
+  },
+  "hot spots (sharp discs)": {
+   "net_vs_solver_mean": 1.2841382285806981,
+   "net_vs_exact_mean": 1.2578375618923496,
+   "solver_vs_exact_mean": 0.040623245856849934,
+   "change_mean": 0.0732369405443154,
+   "net_vs_solver_max": 2.314068299239979,
+   "net_vs_exact_max": 2.2645616814778666,
+   "solver_vs_exact_max": 0.04547232973208656,
+   "change_max": 0.10252057411678085,
+   "skill": -16.534023390882513
+  },
+  "brush strokes": {
+   "net_vs_solver_mean": 0.9674274238433475,
+   "net_vs_exact_mean": 0.960514396145867,
+   "solver_vs_exact_mean": 0.036251723932211675,
+   "change_mean": 0.044300358833157305,
+   "net_vs_solver_max": 1.959055991085564,
+   "net_vs_exact_max": 1.920461927113905,
+   "solver_vs_exact_max": 0.038046428178697904,
+   "change_max": 0.0791286881010815,
+   "skill": -20.837913943018926
+  },
+  "boxes": {
+   "net_vs_solver_mean": 1.2449384816935691,
+   "net_vs_exact_mean": 1.2285973394146799,
+   "solver_vs_exact_mean": 0.039476312489607424,
+   "change_mean": 0.07020768360270316,
+   "net_vs_solver_max": 2.115822935548016,
+   "net_vs_exact_max": 2.0745158797376,
+   "solver_vs_exact_max": 0.04759721923077747,
+   "change_max": 0.10741682316203979,
+   "skill": -16.732225560075822
+  },
+  "Fourier modes, free phases": {
+   "net_vs_solver_mean": 2.1300955811388143,
+   "net_vs_exact_mean": 2.058888930527075,
+   "solver_vs_exact_mean": 0.03825929997769181,
+   "change_mean": 0.07212294813335032,
+   "net_vs_solver_max": 6.181943037113267,
+   "net_vs_exact_max": 5.931892824683388,
+   "solver_vs_exact_max": 0.04056037151659852,
+   "change_max": 0.10859250183919754,
+   "skill": -28.534227818868626
+  },
+  "random smooth fields": {
+   "net_vs_solver_mean": 0.79134556579384,
+   "net_vs_exact_mean": 0.7829886919555241,
+   "solver_vs_exact_mean": 0.03578799589931661,
+   "change_mean": 0.03793928321018341,
+   "net_vs_solver_max": 2.10003766523518,
+   "net_vs_exact_max": 2.058638624188252,
+   "solver_vs_exact_max": 0.035974446709880606,
+   "change_max": 0.040752109069385825,
+   "skill": -19.85821077350856
+  },
+  "mixtures on an offset": {
+   "net_vs_solver_mean": 1.1203957815102568,
+   "net_vs_exact_mean": 1.1051820237693066,
+   "solver_vs_exact_mean": 0.03648479993173844,
+   "change_mean": 0.047741383946132775,
+   "net_vs_solver_max": 4.504629921808907,
+   "net_vs_exact_max": 4.339140905174261,
+   "solver_vs_exact_max": 0.039831836237004384,
+   "change_max": 0.0941090209129915,
+   "skill": -22.468020591410042
+  },
+  "old heat training form": {
+   "net_vs_solver_mean": 1.4741705667546798,
+   "net_vs_exact_mean": 1.4330206367127125,
+   "solver_vs_exact_mean": 0.03696347609641709,
+   "change_mean": 0.0488231440056087,
+   "net_vs_solver_max": 1.6207484653326811,
+   "net_vs_exact_max": 1.5729170211449317,
+   "solver_vs_exact_max": 0.03776553460574101,
+   "change_max": 0.056677720182206355,
+   "skill": -29.194093329698926
+  },
+  "old wave training form": {
+   "net_vs_solver_mean": 0.06635082856479313,
+   "net_vs_exact_mean": 0.09976397137307558,
+   "solver_vs_exact_mean": 0.03601403939390485,
+   "change_mean": 0.03994502995634192,
+   "net_vs_solver_max": 0.08304712729592127,
+   "net_vs_exact_max": 0.1161081962349384,
+   "solver_vs_exact_max": 0.03637108950193112,
+   "change_max": 0.04356251138224704,
+   "skill": -0.6610534185932901
+  },
+  "page presets": {
+   "net_vs_solver_mean": 0.09966340403054441,
+   "net_vs_exact_mean": 0.11630194727040727,
+   "solver_vs_exact_mean": 0.03669958520419821,
+   "change_mean": 0.04842988514319362,
+   "net_vs_solver_max": 0.2145811453849809,
+   "net_vs_exact_max": 0.20145385452861705,
+   "solver_vs_exact_max": 0.03806241164584436,
+   "change_max": 0.0654044919287347,
+   "skill": -1.0578905718208418,
+   "per_field": {
+    "heat gaussian (page default)": {
+     "net_vs_solver": 0.056485548957709644,
+     "net_vs_exact": 0.09019481497672964,
+     "solver_vs_exact": 0.035806629782603724,
+     "change": 0.03787361655322307
+    },
+    "heat hot spot": {
+     "net_vs_solver": 0.2145811453849809,
+     "net_vs_exact": 0.20145385452861705,
+     "solver_vs_exact": 0.03806241164584436,
+     "change": 0.0654044919287347
+    },
+    "wave pulse (page default)": {
+     "net_vs_solver": 0.06021623116522404,
+     "net_vs_exact": 0.0942124660800772,
+     "solver_vs_exact": 0.03648404377268643,
+     "change": 0.04493676482590756
+    },
+    "brush stroke (radius 12)": {
+     "net_vs_solver": 0.06737069061426307,
+     "net_vs_exact": 0.07934665349620518,
+     "solver_vs_exact": 0.0364452556156583,
+     "change": 0.045504667264909184
+    }
+   }
+  },
+  "single standing modes (Lab check 1)": {
+   "net_vs_solver_mean": 1.5023428937368433,
+   "net_vs_exact_mean": 1.4617300824276223,
+   "solver_vs_exact_mean": 0.03676908262904324,
+   "change_mean": 0.046984263692848895,
+   "net_vs_solver_max": 1.744319674027056,
+   "net_vs_exact_max": 1.697647185986794,
+   "solver_vs_exact_max": 0.03756838690421762,
+   "change_max": 0.05587200763600439,
+   "skill": -30.975448281112534
+  }
+ }
+}

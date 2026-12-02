@@ -1,0 +1,15 @@
+{
+ "name": "ft-wall-e100",
+ "notes": "Surrogate v2 candidate aimed at drag. Starts exactly at v1 (new weights zero). Adds log10 of the wall distance as an input, a second velocity head with a 2e-4 chord wall mask, a loss on the relative velocity error closer than 0.02 chord to the wall (viscous drag) and a loss on the surface pressure (pressure drag). TF32 precision: v1 loses accuracy under bfloat16 (val error 5.4 to 15.8 percent).",
+ "init": "v1",
+ "epochs": 100,
+ "lr": 0.0001,
+ "extra_inputs": [
+  "log_sdf"
+ ],
+ "wall_eps_small": 0.0002,
+ "w_band": 0.5,
+ "band_delta": 0.02,
+ "amp": "tf32",
+ "w_surf_p": 0.5
+}

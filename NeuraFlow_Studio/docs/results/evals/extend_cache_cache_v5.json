@@ -1,0 +1,10 @@
+{
+ "out": "cache_v5",
+ "benchmark_rows": 1000,
+ "added": 40,
+ "skipped": [],
+ "splits": {
+  "v5_corner_train": 32,
+  "v5_corner_test": 8
+ }
+}

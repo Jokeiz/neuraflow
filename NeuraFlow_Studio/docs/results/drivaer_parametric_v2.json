@@ -1,0 +1,202 @@
+{
+ "n": {
+  "train": 3051,
+  "val": 555,
+  "test": 559
+ },
+ "alpha": 0.1,
+ "val": {
+  "gbm": {
+   "r2": 0.8889826266405831,
+   "mae": 0.005889855425908564,
+   "max_abs_err": 0.028389688061514096,
+   "mape": 0.023046334292129277,
+   "spearman": 0.9401583309408672,
+   "n": 555
+  },
+  "gp": {
+   "r2": 0.9061245336275385,
+   "mae": 0.005411460674327814,
+   "max_abs_err": 0.026254749862825444,
+   "mape": 0.02130705675367451,
+   "spearman": 0.9472708690302123,
+   "n": 555
+  },
+  "mlp": {
+   "r2": 0.896911466892097,
+   "mae": 0.0055998228592405806,
+   "max_abs_err": 0.02994080721097664,
+   "mape": 0.022039409866497824,
+   "spearman": 0.9442739807568522,
+   "n": 555
+  },
+  "blend": {
+   "r2": 0.9071638662008523,
+   "mae": 0.005357879146907296,
+   "max_abs_err": 0.026594911660585197,
+   "mape": 0.021077150165181448,
+   "spearman": 0.9482670006057794,
+   "n": 555
+  }
+ },
+ "blend_weights": {
+  "gbm": 0.17528215178347276,
+  "gp": 0.7470488502850313,
+  "mlp": 0.07766899793149593
+ },
+ "oof": {
+  "r2": 0.9053852636978524,
+  "mae": 0.005268924301402285,
+  "max_abs_err": 0.029937650449525316,
+  "mape": 0.02087716022103516,
+  "spearman": 0.9485491258914915,
+  "n": 3606,
+  "q": 1.630513682436573,
+  "coverage_in_sample_check": 0.9004437049362174
+ },
+ "test": {
+  "blend": {
+   "r2": 0.9189062729845232,
+   "mae": 0.00515307817094857,
+   "max_abs_err": 0.026150450054276603,
+   "mape": 0.020204132010326566,
+   "spearman": 0.9580717294708291,
+   "n": 559,
+   "interval_coverage": 0.9141323792486583,
+   "interval_mean_half_width": 0.011078680549424314
+  },
+  "gbm": {
+   "r2": 0.9064628313160716,
+   "mae": 0.005483353799678747,
+   "max_abs_err": 0.02716083131717728,
+   "mape": 0.021422006295615866,
+   "spearman": 0.952947165362769,
+   "n": 559
+  },
+  "gp": {
+   "r2": 0.9167423234969995,
+   "mae": 0.005236876279290615,
+   "max_abs_err": 0.02790630161980287,
+   "mape": 0.020560946978767775,
+   "spearman": 0.9561920699955206,
+   "n": 559
+  },
+  "mlp": {
+   "r2": 0.9073951292535452,
+   "mae": 0.005557608419622957,
+   "max_abs_err": 0.025418840896522854,
+   "mape": 0.0217735163198263,
+   "spearman": 0.9523030482895449,
+   "n": 559
+  },
+  "stage_a_reference": {
+   "r2": 0.9064628313160716,
+   "mae": 0.005483353799678747,
+   "max_abs_err": 0.02716083131717728,
+   "mape": 0.021422006295615866,
+   "spearman": 0.952947165362769,
+   "n": 559,
+   "coverage_2std": 0.5491949910554562
+  }
+ },
+ "gp": {
+  "kernel": "2.38**2 * Matern(length_scale=[12, 10.2, 17.2, 86.3, 37.8, 33.8, 1e+04, 1e+04, 91, 11.1, 10.3, 16.2, 28.8, 37.4, 88.5, 1e+04, 121, 11.1, 31.3, 1e+04, 17.9, 14.5, 42.7, 6.24, 29, 1.38e+03, 97.1, 16.3, 1e+04], nu=2.5) + WhiteKernel(noise_level=0.0854)",
+  "noise_std_cd": 0.006385472555413263,
+  "most_influential": [
+   [
+    "body_E",
+    6.2441572279867925
+   ],
+   [
+    "B_Diffusor_Angle",
+    10.232161263509933
+   ],
+   [
+    "E_A_B_C_Pillar_Thickness",
+    10.261294572545289
+   ],
+   [
+    "E_Fenders_Arch_Offset",
+    11.093669207691239
+   ],
+   [
+    "D_Rear_Window_Length",
+    11.114636310888702
+   ],
+   [
+    "B_Ramp_Angle",
+    11.993250904625627
+   ],
+   [
+    "A_Car_Roof_Height",
+    14.45439804142375
+   ],
+   [
+    "G_Trunklid_Curvature",
+    16.19555291652996
+   ],
+   [
+    "wheels_WWC",
+    16.283881952756207
+   ],
+   [
+    "B_Trunklid_Angle",
+    17.241054927536187
+   ]
+  ],
+  "least_influential": [
+   [
+    "F_Door_Handles_Thickness",
+    10000.00000000001
+   ],
+   [
+    "C_Side_Mirrors_Translate_Z",
+    10000.00000000001
+   ],
+   [
+    "C_Side_Mirrors_Translate_X",
+    10000.00000000001
+   ],
+   [
+    "F_Door_Handles_X_Position",
+    10000.00000000001
+   ],
+   [
+    "wheels_WWS",
+    10000.00000000001
+   ]
+  ]
+ },
+ "minutes": 11.899403496583302,
+ "features": [
+  "B_Ramp_Angle",
+  "B_Diffusor_Angle",
+  "B_Trunklid_Angle",
+  "C_Side_Mirrors_Rotation",
+  "D_Rear_Window_Inclination",
+  "D_Winscreen_Inclination",
+  "C_Side_Mirrors_Translate_X",
+  "C_Side_Mirrors_Translate_Z",
+  "D_Winscreen_Length",
+  "D_Rear_Window_Length",
+  "E_A_B_C_Pillar_Thickness",
+  "G_Trunklid_Curvature",
+  "G_Trunklid_Length",
+  "H_Front_Bumper_Curvature",
+  "H_Front_Bumper_Length",
+  "F_Door_Handles_Thickness",
+  "F_Door_Handles_Z_Position",
+  "E_Fenders_Arch_Offset",
+  "A_Car_Length",
+  "F_Door_Handles_X_Position",
+  "A_Car_Width",
+  "A_Car_Roof_Height",
+  "A_Car_Green_House_Angle",
+  "body_E",
+  "body_F",
+  "body_N",
+  "wheels_WW",
+  "wheels_WWC",
+  "wheels_WWS"
+ ]
+}

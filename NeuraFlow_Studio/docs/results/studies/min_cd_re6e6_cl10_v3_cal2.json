@@ -1,0 +1,3850 @@
+{
+ "spec": {
+  "name": "minCd_Re6e6_t12_cl10_v3_cal2",
+  "space": {
+   "family": 4,
+   "m": [
+    0.0,
+    6.0
+   ],
+   "p4": [
+    2.0,
+    6.0
+   ],
+   "l": [
+    0.0,
+    4.0
+   ],
+   "p5": [
+    3.0,
+    8.0
+   ],
+   "q_values": [
+    0
+   ],
+   "xx": [
+    10.0,
+    18.0
+   ],
+   "reynolds": [
+    6000000.0,
+    6000000.0
+   ],
+   "aoa": [
+    0.0,
+    10.0
+   ],
+   "constraints": [
+    {
+     "quantity": "thickness",
+     "kind": "min",
+     "bound": 0.12
+    },
+    {
+     "quantity": "cl",
+     "kind": "min",
+     "bound": 1.0
+    }
+   ]
+  },
+  "objective": "min_cd",
+  "n_initial": 16,
+  "batch_size": 8,
+  "max_evaluations": 96,
+  "shortlist_size": 4,
+  "diversity": 0.1,
+  "patience_batches": 4,
+  "require_mesh_ok": true,
+  "seed": 29,
+  "robust": "chance",
+  "calibrator": "transolver-noslip-v3.cal-v2"
+ },
+ "trials": [
+  {
+   "number": 0,
+   "params": {
+    "M": 5.59,
+    "P": 2.421,
+    "XX": 17.076,
+    "aoa": 3.55
+   },
+   "design": {
+    "digits": [
+     5.59,
+     2.421,
+     17.076
+    ],
+    "inlet_speed": 92.989,
+    "aoa_deg": 3.55,
+    "reynolds": 6000007.113845677,
+    "label": "NACA 5.59 2.421 17.076"
+   },
+   "status": "complete",
+   "values": [
+    0.006778219476518483
+   ],
+   "cl": 0.906822923095403,
+   "cd": 0.006778219476518483,
+   "ld": 133.78482745164476,
+   "thickness": 0.17079026068383643,
+   "violation": 0.10327390150517124,
+   "in_distribution": true,
+   "mesh_ok": true,
+   "error": null,
+   "result": {
+    "name": "airFoil2D_SST_92.989_3.55_5.59_2.421_17.076",
+    "timings": {
+     "build": 0.04174582800000026,
+     "blockMesh": 7.121144591999999,
+     "checkMesh": 2.8217925059999995,
+     "foamToVTK": 2.8232166230000004,
+     "export": 5.271534713000001,
+     "features": 0.16799379300000084,
+     "inference_call": 15.283811559,
+     "coefficients": 0.4822276270000003
+    },
+    "seconds": 34.022307481,
+    "forward_ms": 1087.3719199999973,
+    "flags": {
+     "in_distribution": true,
+     "wall_velocity_zero": true,
+     "mesh_quality": "acceptable",
+     "mesh_ok": true,
+     "mesh_failed_checks": [
+      "***High aspect ratio cells found, Max aspect ratio: 1603.91, number of cells 18"
+     ]
+    }
+   },
+   "uq": {
+    "cl": 0.9018384082885084,
+    "cd": 0.009423540618967939,
+    "ld": 95.70059118472577,
+    "cl_lo": 0.8967260984948288,
+    "cl_hi": 0.9062249381961536,
+    "cd_lo": 0.008722924382165306,
+    "cd_hi": 0.010291112005236643,
+    "ld_lo": 87.13597695161891,
+    "ld_hi": 103.89003715875384,
+    "sd_log_cd": 0.05465033369073954,
+    "sd_cl": 0.0039464613466960495,
+    "group": 0,
+    "confidence_each": 0.9,
+    "confidence_ld": 0.8,
+    "calibrator": "transolver-noslip-v3.cal-v2"
+   }
+  },
+  {
+   "number": 1,
+   "params": {
+    "M": 0.335,
+    "P": 5.967,
+    "XX": 10.338,
+    "aoa": 8.32
+   },
+   "design": {
+    "digits": [
+     0.335,
+     5.967,
+     10.338
+    ],
+    "inlet_speed": 92.989,
+    "aoa_deg": 8.32,
+    "reynolds": 6000007.113845677,
+    "label": "NACA 0.335 5.967 10.338"
+   },
+   "status": "infeasible_geometry",
+   "values": null,
+   "cl": null,
+   "cd": null,
+   "ld": null,
+   "thickness": 0.10339369555430242,
+   "violation": 0.01660630444569758,
+   "in_distribution": null,
+   "mesh_ok": null,
+   "error": null,
+   "result": null,
+   "uq": null
+  },
+  {
+   "number": 2,
+   "params": {
+    "M": 2.879,
+    "P": 3.338,
+    "XX": 14.767,
+    "aoa": 1.448
+   },
+   "design": {
+    "digits": [
+     2.879,
+     3.338,
+     14.767
+    ],
+    "inlet_speed": 92.989,
+    "aoa_deg": 1.448,
+    "reynolds": 6000007.113845677,
+    "label": "NACA 2.879 3.338 14.767"
+   },
+   "status": "complete",
+   "values": [
+    0.008369949599494947
+   ],
+   "cl": 0.45113472577770497,
+   "cd": 0.008369949599494947,
+   "ld": 53.899336001369356,
+   "thickness": 0.1477103468975625,
+   "violation": 0.5530596129705733,
+   "in_distribution": true,
+   "mesh_ok": true,
+   "error": null,
+   "result": {
+    "name": "airFoil2D_SST_92.989_1.448_2.879_3.338_14.767",
+    "timings": {
+     "build": 0.045624412,
+     "blockMesh": 7.004062113,
+     "checkMesh": 2.8676538780000005,
+     "foamToVTK": 2.8223922550000005,
+     "export": 4.852318562999999,
+     "features": 0.17494037499999848,
+     "inference_call": 12.172835639999999,
+     "coefficients": 0.476739816999995
+    },
+    "seconds": 30.427664272,
+    "forward_ms": 1072.823307000001,
+    "flags": {
+     "in_distribution": true,
+     "wall_velocity_zero": true,
+     "mesh_quality": "acceptable",
+     "mesh_ok": true,
+     "mesh_failed_checks": [
+      "***High aspect ratio cells found, Max aspect ratio: 1194.38, number of cells 6"
+     ]
+    }
+   },
+   "uq": {
+    "cl": 0.44995208188513314,
+    "cd": 0.00875136495816651,
+    "ld": 51.41507456676817,
+    "cl_lo": 0.44694038702942673,
+    "cl_hi": 0.45253621510287945,
+    "cd_lo": 0.00821744723128583,
+    "cd_hi": 0.009402454240250964,
+    "ld_lo": 47.534438946389095,
+    "ld_hi": 55.07016989168649,
+    "sd_log_cd": 0.044530236501192616,
+    "sd_cl": 0.0023248859743951757,
+    "group": 0,
+    "confidence_each": 0.9,
+    "confidence_ld": 0.8,
+    "calibrator": "transolver-noslip-v3.cal-v2"
+   }
+  },
+  {
+   "number": 3,
+   "params": {
+    "M": 3.612,
+    "P": 4.79,
+    "XX": 13.505,
+    "aoa": 6.677
+   },
+   "design": {
+    "digits": [
+     3.612,
+     4.79,
+     13.505
+    ],
+    "inlet_speed": 92.989,
+    "aoa_deg": 6.677,
+    "reynolds": 6000007.113845677,
+    "label": "NACA 3.612 4.79 13.505"
+   },
+   "status": "complete",
+   "values": [
+    0.011920888931114041
+   ],
+   "cl": 1.1150116692517293,
+   "cd": 0.011920888931114041,
+   "ld": 93.53427212474904,
+   "thickness": 0.13527646693529677,
+   "violation": 0.0,
+   "in_distribution": true,
+   "mesh_ok": true,
+   "error": null,
+   "result": {
+    "name": "airFoil2D_SST_92.989_6.677_3.612_4.79_13.505",
+    "timings": {
+     "build": 0.041709069000000376,
+     "blockMesh": 6.781816557000001,
+     "checkMesh": 2.7193932299999997,
+     "foamToVTK": 2.719951159999999,
+     "export": 5.169323967,
+     "features": 0.1678000080000004,
+     "inference_call": 11.684814395,
+     "coefficients": 0.461345393000002
+    },
+    "seconds": 29.761514329,
+    "forward_ms": 1104.1530350000014,
+    "flags": {
+     "in_distribution": true,
+     "wall_velocity_zero": true,
+     "mesh_quality": "acceptable",
+     "mesh_ok": true,
+     "mesh_failed_checks": [
+      "***High aspect ratio cells found, Max aspect ratio: 1557.94, number of cells 10"
+     ]
+    }
+   },
+   "uq": {
+    "cl": 1.1221129952311042,
+    "cd": 0.011702201075841762,
+    "ld": 95.88905437179804,
+    "cl_lo": 1.1176271860247304,
+    "cl_hi": 1.1259619670340408,
+    "cd_lo": 0.010396685403279707,
+    "cd_hi": 0.01339154626366411,
+    "ld_lo": 83.45766530764554,
+    "ld_hi": 108.30009020748557,
+    "sd_log_cd": 0.08367706014135318,
+    "sd_cl": 0.0034628325269909005,
+    "group": 0,
+    "confidence_each": 0.9,
+    "confidence_ld": 0.8,
+    "calibrator": "transolver-noslip-v3.cal-v2"
+   }
+  },
+  {
+   "number": 4,
+   "params": {
+    "M": 3.843,
+    "P": 3.515,
+    "XX": 11.968,
+    "aoa": 5.629
+   },
+   "design": {
+    "digits": [
+     3.843,
+     3.515,
+     11.968
+    ],
+    "inlet_speed": 92.989,
+    "aoa_deg": 5.629,
+    "reynolds": 6000007.113845677,
+    "label": "NACA 3.843 3.515 11.968"
+   },
+   "status": "infeasible_geometry",
+   "values": null,
+   "cl": null,
+   "cd": null,
+   "ld": null,
+   "thickness": 0.11975788969621146,
+   "violation": 0.0002421103037885397,
+   "in_distribution": null,
+   "mesh_ok": null,
+   "error": null,
+   "result": null,
+   "uq": null
+  },
+  {
+   "number": 5,
+   "params": {
+    "M": 1.575,
+    "P": 4.123,
+    "XX": 16.698,
+    "aoa": 1.249
+   },
+   "design": {
+    "digits": [
+     1.575,
+     4.123,
+     16.698
+    ],
+    "inlet_speed": 92.989,
+    "aoa_deg": 1.249,
+    "reynolds": 6000007.113845677,
+    "label": "NACA 1.575 4.123 16.698"
+   },
+   "status": "complete",
+   "values": [
+    0.008364676641024388
+   ],
+   "cl": 0.2925843134748369,
+   "cd": 0.008364676641024388,
+   "ld": 34.978556378361716,
+   "thickness": 0.16703433030928272,
+   "violation": 0.7173087865343518,
+   "in_distribution": true,
+   "mesh_ok": true,
+   "error": null,
+   "result": {
+    "name": "airFoil2D_SST_92.989_1.249_1.575_4.123_16.698",
+    "timings": {
+     "build": 0.046874577000000084,
+     "blockMesh": 7.344670069999999,
+     "checkMesh": 2.8712850030000006,
+     "foamToVTK": 2.9666504590000002,
+     "export": 5.5061762760000015,
+     "features": 0.16316877399999896,
+     "inference_call": 13.843260469000004,
+     "coefficients": 0.47980328400000616
+    },
+    "seconds": 33.231374653,
+    "forward_ms": 1075.3234480000008,
+    "flags": {
+     "in_distribution": true,
+     "wall_velocity_zero": true,
+     "mesh_quality": "ok",
+     "mesh_ok": true,
+     "mesh_failed_checks": []
+    }
+   },
+   "uq": {
+    "cl": 0.2873019874467074,
+    "cd": 0.008785952722997965,
+    "ld": 32.70015176551889,
+    "cl_lo": 0.2826912134656482,
+    "cl_hi": 0.29125818313545715,
+    "cd_lo": 0.008069651899030417,
+    "cd_hi": 0.009680382137803163,
+    "ld_lo": 29.202484926881336,
+    "ld_hi": 36.09302938711053,
+    "sd_log_cd": 0.06015912043888293,
+    "sd_cl": 0.0035592994221708535,
+    "group": 0,
+    "confidence_each": 0.9,
+    "confidence_ld": 0.8,
+    "calibrator": "transolver-noslip-v3.cal-v2"
+   }
+  },
+  {
+   "number": 6,
+   "params": {
+    "M": 1.305,
+    "P": 2.744,
+    "XX": 12.127,
+    "aoa": 9.372
+   },
+   "design": {
+    "digits": [
+     1.305,
+     2.744,
+     12.127
+    ],
+    "inlet_speed": 92.989,
+    "aoa_deg": 9.372,
+    "reynolds": 6000007.113845677,
+    "label": "NACA 1.305 2.744 12.127"
+   },
+   "status": "complete",
+   "values": [
+    0.011397205240602223
+   ],
+   "cl": 1.1275134447290251,
+   "cd": 0.011397205240602223,
+   "ld": 98.92894099268216,
+   "thickness": 0.12128434294848596,
+   "violation": 0.0,
+   "in_distribution": true,
+   "mesh_ok": true,
+   "error": null,
+   "result": {
+    "name": "airFoil2D_SST_92.989_9.372_1.305_2.744_12.127",
+    "timings": {
+     "build": 0.04421565699999963,
+     "blockMesh": 7.632007197,
+     "checkMesh": 2.9139971520000003,
+     "foamToVTK": 2.9622980289999994,
+     "export": 5.148799754000001,
+     "features": 0.20198498899999962,
+     "inference_call": 16.338595443999996,
+     "coefficients": 0.5070936350000039
+    },
+    "seconds": 35.758375942,
+    "forward_ms": 1082.4569570000015,
+    "flags": {
+     "in_distribution": true,
+     "wall_velocity_zero": true,
+     "mesh_quality": "ok",
+     "mesh_ok": true,
+     "mesh_failed_checks": []
+    }
+   },
+   "uq": {
+    "cl": 1.1289544607953206,
+    "cd": 0.011614002515339302,
+    "ld": 97.20632136115378,
+    "cl_lo": 1.123044980055714,
+    "cl_hi": 1.1340249895874108,
+    "cd_lo": 0.010825561293934709,
+    "cd_hi": 0.012583076398196188,
+    "ld_lo": 89.25043006308894,
+    "ld_hi": 104.75438259471835,
+    "sd_log_cd": 0.04973045686679682,
+    "sd_cl": 0.004561839610489649,
+    "group": 0,
+    "confidence_each": 0.9,
+    "confidence_ld": 0.8,
+    "calibrator": "transolver-noslip-v3.cal-v2"
+   }
+  },
+  {
+   "number": 7,
+   "params": {
+    "M": 5.048,
+    "P": 5.133,
+    "XX": 15.396,
+    "aoa": 3.752
+   },
+   "design": {
+    "digits": [
+     5.048,
+     5.133,
+     15.396
+    ],
+    "inlet_speed": 92.989,
+    "aoa_deg": 3.752,
+    "reynolds": 6000007.113845677,
+    "label": "NACA 5.048 5.133 15.396"
+   },
+   "status": "complete",
+   "values": [
+    0.011350812479399366
+   ],
+   "cl": 0.962184166461837,
+   "cd": 0.011350812479399366,
+   "ld": 84.76786734060745,
+   "thickness": 0.154479023015885,
+   "violation": 0.04337558602852509,
+   "in_distribution": true,
+   "mesh_ok": true,
+   "error": null,
+   "result": {
+    "name": "airFoil2D_SST_92.989_3.752_5.048_5.133_15.396",
+    "timings": {
+     "build": 0.043188874000000155,
+     "blockMesh": 6.949157597999999,
+     "checkMesh": 3.169764741,
+     "foamToVTK": 3.1205036009999993,
+     "export": 5.729966009000002,
+     "features": 0.19368676500000248,
+     "inference_call": 17.784305894,
+     "coefficients": 0.5184470730000044
+    },
+    "seconds": 37.538645021,
+    "forward_ms": 1061.289454999999,
+    "flags": {
+     "in_distribution": true,
+     "wall_velocity_zero": true,
+     "mesh_quality": "acceptable",
+     "mesh_ok": true,
+     "mesh_failed_checks": [
+      "***High aspect ratio cells found, Max aspect ratio: 1070.54, number of cells 1"
+     ]
+    }
+   },
+   "uq": {
+    "cl": 0.9601328555438629,
+    "cd": 0.011913775202320015,
+    "ld": 80.5901436982706,
+    "cl_lo": 0.9566244139714749,
+    "cl_hi": 0.9631432137787125,
+    "cd_lo": 0.010311256385511003,
+    "cd_hi": 0.014046511846279294,
+    "ld_lo": 68.10405490277432,
+    "ld_hi": 93.40696979779165,
+    "sd_log_cd": 0.10218891998464891,
+    "sd_cl": 0.0027083509433815434,
+    "group": 0,
+    "confidence_each": 0.9,
+    "confidence_ld": 0.8,
+    "calibrator": "transolver-noslip-v3.cal-v2"
+   }
+  },
+  {
+   "number": 8,
+   "params": {
+    "M": 4.732,
+    "P": 3.075,
+    "XX": 12.906,
+    "aoa": 0.187
+   },
+   "design": {
+    "digits": [
+     4.732,
+     3.075,
+     12.906
+    ],
+    "inlet_speed": 92.989,
+    "aoa_deg": 0.187,
+    "reynolds": 6000007.113845677,
+    "label": "NACA 4.732 3.075 12.906"
+   },
+   "status": "complete",
+   "values": [
+    0.008334389445708357
+   ],
+   "cl": 0.503779972990595,
+   "cd": 0.008334389445708357,
+   "ld": 60.44593623471811,
+   "thickness": 0.12907980350971018,
+   "violation": 0.5083206029341936,
+   "in_distribution": true,
+   "mesh_ok": true,
+   "error": null,
+   "result": {
+    "name": "airFoil2D_SST_92.989_0.187_4.732_3.075_12.906",
+    "timings": {
+     "build": 0.037759428999997624,
+     "blockMesh": 6.485706753999999,
+     "checkMesh": 2.915144314999999,
+     "foamToVTK": 2.917207227999995,
+     "export": 3.984333866,
+     "features": 0.14258318799999614,
+     "inference_call": 5.736088812999995,
+     "coefficients": 0.4910236289999972
+    },
+    "seconds": 22.723888581999994,
+    "forward_ms": 1091.0418319999949,
+    "flags": {
+     "in_distribution": true,
+     "wall_velocity_zero": true,
+     "mesh_quality": "ok",
+     "mesh_ok": true,
+     "mesh_failed_checks": []
+    }
+   },
+   "uq": {
+    "cl": 0.4973494510244027,
+    "cd": 0.009230223325351443,
+    "ld": 53.882710471197186,
+    "cl_lo": 0.4916793970658064,
+    "cl_hi": 0.5022145437654753,
+    "cd_lo": 0.008336695022623521,
+    "cd_hi": 0.01036620135040198,
+    "ld_lo": 47.43100972534554,
+    "ld_hi": 60.241443689927685,
+    "sd_log_cd": 0.07202386200580257,
+    "sd_cl": 0.004377013460519543,
+    "group": 0,
+    "confidence_each": 0.9,
+    "confidence_ld": 0.8,
+    "calibrator": "transolver-noslip-v3.cal-v2"
+   }
+  },
+  {
+   "number": 9,
+   "params": {
+    "M": 0.965,
+    "P": 4.559,
+    "XX": 15.676,
+    "aoa": 5.436
+   },
+   "design": {
+    "digits": [
+     0.965,
+     4.559,
+     15.676
+    ],
+    "inlet_speed": 92.989,
+    "aoa_deg": 5.436,
+    "reynolds": 6000007.113845677,
+    "label": "NACA 0.965 4.559 15.676"
+   },
+   "status": "complete",
+   "values": [
+    0.010062681222065363
+   ],
+   "cl": 0.6796111440553696,
+   "cd": 0.010062681222065363,
+   "ld": 67.53777935100676,
+   "thickness": 0.15679407499960799,
+   "violation": 0.33211421200846303,
+   "in_distribution": true,
+   "mesh_ok": true,
+   "error": null,
+   "result": {
+    "name": "airFoil2D_SST_92.989_5.436_0.965_4.559_15.676",
+    "timings": {
+     "build": 0.03248529899999397,
+     "blockMesh": 6.228149625,
+     "checkMesh": 2.8622319790000006,
+     "foamToVTK": 2.8141117010000016,
+     "export": 3.7039791629999996,
+     "features": 0.13533585700000117,
+     "inference_call": 3.583682394,
+     "coefficients": 0.4871413569999987
+    },
+    "seconds": 19.854124994000003,
+    "forward_ms": 1092.8669039999975,
+    "flags": {
+     "in_distribution": true,
+     "wall_velocity_zero": true,
+     "mesh_quality": "ok",
+     "mesh_ok": true,
+     "mesh_failed_checks": []
+    }
+   },
+   "uq": {
+    "cl": 0.6731413592274569,
+    "cd": 0.01050556703766268,
+    "ld": 64.07472883797998,
+    "cl_lo": 0.667885787991537,
+    "cl_hi": 0.6776508121633146,
+    "cd_lo": 0.009083706784834491,
+    "cd_hi": 0.012399830530686492,
+    "ld_lo": 53.8624932283297,
+    "ld_hi": 74.60069200986011,
+    "sd_log_cd": 0.10287070641612188,
+    "sd_cl": 0.004057052403789785,
+    "group": 0,
+    "confidence_each": 0.9,
+    "confidence_ld": 0.8,
+    "calibrator": "transolver-noslip-v3.cal-v2"
+   }
+  },
+  {
+   "number": 10,
+   "params": {
+    "M": 2.196,
+    "P": 2.184,
+    "XX": 11.249,
+    "aoa": 4.814
+   },
+   "design": {
+    "digits": [
+     2.196,
+     2.184,
+     11.249
+    ],
+    "inlet_speed": 92.989,
+    "aoa_deg": 4.814,
+    "reynolds": 6000007.113845677,
+    "label": "NACA 2.196 2.184 11.249"
+   },
+   "status": "infeasible_geometry",
+   "values": null,
+   "cl": null,
+   "cd": null,
+   "ld": null,
+   "thickness": 0.11250507178379227,
+   "violation": 0.00749492821620773,
+   "in_distribution": null,
+   "mesh_ok": null,
+   "error": null,
+   "result": null,
+   "uq": null
+  },
+  {
+   "number": 11,
+   "params": {
+    "M": 4.441,
+    "P": 5.698,
+    "XX": 16.48,
+    "aoa": 9.565
+   },
+   "design": {
+    "digits": [
+     4.441,
+     5.698,
+     16.48
+    ],
+    "inlet_speed": 92.989,
+    "aoa_deg": 9.565,
+    "reynolds": 6000007.113845677,
+    "label": "NACA 4.441 5.698 16.48"
+   },
+   "status": "complete",
+   "values": [
+    0.020693532358992524
+   ],
+   "cl": 1.4342026737279785,
+   "cd": 0.020693532358992524,
+   "ld": 69.30680798460855,
+   "thickness": 0.16524978216339437,
+   "violation": 0.0,
+   "in_distribution": true,
+   "mesh_ok": true,
+   "error": null,
+   "result": {
+    "name": "airFoil2D_SST_92.989_9.565_4.441_5.698_16.48",
+    "timings": {
+     "build": 0.03667332699999548,
+     "blockMesh": 6.067920335000004,
+     "checkMesh": 2.7100732720000025,
+     "foamToVTK": 2.6616277870000005,
+     "export": 3.6842910510000024,
+     "features": 0.13062378800000118,
+     "inference_call": 3.6211097380000012,
+     "coefficients": 0.4487034879999996
+    },
+    "seconds": 19.368592266,
+    "forward_ms": 1146.810289000001,
+    "flags": {
+     "in_distribution": true,
+     "wall_velocity_zero": true,
+     "mesh_quality": "ok",
+     "mesh_ok": true,
+     "mesh_failed_checks": []
+    }
+   },
+   "uq": {
+    "cl": 1.4332094663090467,
+    "cd": 0.019339447623881886,
+    "ld": 74.1080869620705,
+    "cl_lo": 1.420412203834135,
+    "cl_hi": 1.4496889066228371,
+    "cd_lo": 0.01539475220133192,
+    "cd_hi": 0.02358246119277018,
+    "ld_lo": 60.231720184897384,
+    "ld_hi": 94.1677324625864,
+    "sd_log_cd": 0.10314055067222651,
+    "sd_cl": 0.005571893301437988,
+    "group": 1,
+    "confidence_each": 0.9,
+    "confidence_ld": 0.8,
+    "calibrator": "transolver-noslip-v3.cal-v2"
+   }
+  },
+  {
+   "number": 12,
+   "params": {
+    "M": 3.108,
+    "P": 2.982,
+    "XX": 14.048,
+    "aoa": 8.055
+   },
+   "design": {
+    "digits": [
+     3.108,
+     2.982,
+     14.048
+    ],
+    "inlet_speed": 92.989,
+    "aoa_deg": 8.055,
+    "reynolds": 6000007.113845677,
+    "label": "NACA 3.108 2.982 14.048"
+   },
+   "status": "complete",
+   "values": [
+    0.014040807351371724
+   ],
+   "cl": 1.165543127142581,
+   "cd": 0.014040807351371724,
+   "ld": 83.01111880355744,
+   "thickness": 0.14049652958115227,
+   "violation": 0.0,
+   "in_distribution": true,
+   "mesh_ok": true,
+   "error": null,
+   "result": {
+    "name": "airFoil2D_SST_92.989_8.055_3.108_2.982_14.048",
+    "timings": {
+     "build": 0.032694919999997296,
+     "blockMesh": 6.380459944000002,
+     "checkMesh": 2.817476929999998,
+     "foamToVTK": 2.817669692999999,
+     "export": 3.7519356079999966,
+     "features": 0.1470159140000007,
+     "inference_call": 5.861061366999998,
+     "coefficients": 0.4855718569999965
+    },
+    "seconds": 22.303391993999995,
+    "forward_ms": 1094.8995629999913,
+    "flags": {
+     "in_distribution": true,
+     "wall_velocity_zero": true,
+     "mesh_quality": "acceptable",
+     "mesh_ok": true,
+     "mesh_failed_checks": [
+      "***High aspect ratio cells found, Max aspect ratio: 2370.24, number of cells 36"
+     ]
+    }
+   },
+   "uq": {
+    "cl": 1.1720512677383261,
+    "cd": 0.013349612121254068,
+    "ld": 87.79665334787444,
+    "cl_lo": 1.1680343551816292,
+    "cl_hi": 1.1754979107974244,
+    "cd_lo": 0.012396873518627654,
+    "cd_hi": 0.014525329569409853,
+    "ld_lo": 80.41362157052146,
+    "ld_hi": 94.82212664597333,
+    "sd_log_cd": 0.05237727229990598,
+    "sd_cl": 0.003100866492414212,
+    "group": 0,
+    "confidence_each": 0.9,
+    "confidence_ld": 0.8,
+    "calibrator": "transolver-noslip-v3.cal-v2"
+   }
+  },
+  {
+   "number": 13,
+   "params": {
+    "M": 2.352,
+    "P": 5.403,
+    "XX": 13.286,
+    "aoa": 2.572
+   },
+   "design": {
+    "digits": [
+     2.352,
+     5.403,
+     13.286
+    ],
+    "inlet_speed": 92.989,
+    "aoa_deg": 2.572,
+    "reynolds": 6000007.113845677,
+    "label": "NACA 2.352 5.403 13.286"
+   },
+   "status": "complete",
+   "values": [
+    0.008489450181680472
+   ],
+   "cl": 0.5598063234671927,
+   "cd": 0.008489450181680472,
+   "ld": 65.94141098503744,
+   "thickness": 0.13297262943313665,
+   "violation": 0.4433022243963928,
+   "in_distribution": true,
+   "mesh_ok": true,
+   "error": null,
+   "result": {
+    "name": "airFoil2D_SST_92.989_2.572_2.352_5.403_13.286",
+    "timings": {
+     "build": 0.036477940000004594,
+     "blockMesh": 6.659775098999994,
+     "checkMesh": 2.8115553629999965,
+     "foamToVTK": 2.7058213030000005,
+     "export": 3.479697449999996,
+     "features": 0.18453306499999655,
+     "inference_call": 9.537772931,
+     "coefficients": 0.47840413000000126
+    },
+    "seconds": 25.911803119999995,
+    "forward_ms": 1072.199320000003,
+    "flags": {
+     "in_distribution": true,
+     "wall_velocity_zero": true,
+     "mesh_quality": "ok",
+     "mesh_ok": true,
+     "mesh_failed_checks": []
+    }
+   },
+   "uq": {
+    "cl": 0.5610486678914397,
+    "cd": 0.008768019949184146,
+    "ld": 63.98806927254364,
+    "cl_lo": 0.5566977756036072,
+    "cl_hi": 0.5647818765418848,
+    "cd_lo": 0.008130150642150238,
+    "cd_hi": 0.009556433017699987,
+    "ld_lo": 58.25372025027718,
+    "ld_hi": 69.46757832675446,
+    "sd_log_cd": 0.053430241845782,
+    "sd_cl": 0.0033586830474939475,
+    "group": 0,
+    "confidence_each": 0.9,
+    "confidence_ld": 0.8,
+    "calibrator": "transolver-noslip-v3.cal-v2"
+   }
+  },
+  {
+   "number": 14,
+   "params": {
+    "M": 0.394,
+    "P": 3.777,
+    "XX": 17.859,
+    "aoa": 6.944
+   },
+   "design": {
+    "digits": [
+     0.394,
+     3.777,
+     17.859
+    ],
+    "inlet_speed": 92.989,
+    "aoa_deg": 6.944,
+    "reynolds": 6000007.113845677,
+    "label": "NACA 0.394 3.777 17.859"
+   },
+   "status": "complete",
+   "values": [
+    0.011158582482892046
+   ],
+   "cl": 0.7570815704813558,
+   "cd": 0.011158582482892046,
+   "ld": 67.84746822834236,
+   "thickness": 0.17861247563373214,
+   "violation": 0.2553591207043068,
+   "in_distribution": true,
+   "mesh_ok": true,
+   "error": null,
+   "result": {
+    "name": "airFoil2D_SST_92.989_6.944_0.394_3.777_17.859",
+    "timings": {
+     "build": 0.036110456999999485,
+     "blockMesh": 6.823931680999998,
+     "checkMesh": 3.4209483330000054,
+     "foamToVTK": 3.3740850649999956,
+     "export": 4.439918429999999,
+     "features": 0.14870867499999463,
+     "inference_call": 8.887875947999994,
+     "coefficients": 0.5320657630000056
+    },
+    "seconds": 27.684701558,
+    "forward_ms": 1079.0706470000016,
+    "flags": {
+     "in_distribution": true,
+     "wall_velocity_zero": true,
+     "mesh_quality": "acceptable",
+     "mesh_ok": true,
+     "mesh_failed_checks": [
+      "***High aspect ratio cells found, Max aspect ratio: 1052.58, number of cells 3"
+     ]
+    }
+   },
+   "uq": {
+    "cl": 0.7508003164865654,
+    "cd": 0.011715397403303407,
+    "ld": 64.08662810489564,
+    "cl_lo": 0.7446408792956932,
+    "cl_hi": 0.7560853161329926,
+    "cd_lo": 0.010326156459393858,
+    "cd_hi": 0.013528453344552391,
+    "ld_lo": 55.04257288920198,
+    "ld_hi": 73.22040094067823,
+    "sd_log_cd": 0.08928945425146981,
+    "sd_cl": 0.004754794167840051,
+    "group": 0,
+    "confidence_each": 0.9,
+    "confidence_ld": 0.8,
+    "calibrator": "transolver-noslip-v3.cal-v2"
+   }
+  },
+  {
+   "number": 15,
+   "params": {
+    "M": 5.625,
+    "P": 4.354,
+    "XX": 10.621,
+    "aoa": 2.428
+   },
+   "design": {
+    "digits": [
+     5.625,
+     4.354,
+     10.621
+    ],
+    "inlet_speed": 92.989,
+    "aoa_deg": 2.428,
+    "reynolds": 6000007.113845677,
+    "label": "NACA 5.625 4.354 10.621"
+   },
+   "status": "infeasible_geometry",
+   "values": null,
+   "cl": null,
+   "cd": null,
+   "ld": null,
+   "thickness": 0.10657509656124993,
+   "violation": 0.013424903438750066,
+   "in_distribution": null,
+   "mesh_ok": null,
+   "error": null,
+   "result": null,
+   "uq": null
+  },
+  {
+   "number": 16,
+   "params": {
+    "M": 1.477,
+    "P": 3.172,
+    "XX": 11.456,
+    "aoa": 8.992
+   },
+   "design": {
+    "digits": [
+     1.477,
+     3.172,
+     11.456
+    ],
+    "inlet_speed": 92.989,
+    "aoa_deg": 8.992,
+    "reynolds": 6000007.113845677,
+    "label": "NACA 1.477 3.172 11.456"
+   },
+   "status": "infeasible_geometry",
+   "values": null,
+   "cl": null,
+   "cd": null,
+   "ld": null,
+   "thickness": 0.11457490569050714,
+   "violation": 0.005425094309492853,
+   "in_distribution": null,
+   "mesh_ok": null,
+   "error": null,
+   "result": null,
+   "uq": null
+  },
+  {
+   "number": 17,
+   "params": {
+    "M": 0.354,
+    "P": 2.213,
+    "XX": 12.284,
+    "aoa": 9.565
+   },
+   "design": {
+    "digits": [
+     0.354,
+     2.213,
+     12.284
+    ],
+    "inlet_speed": 92.989,
+    "aoa_deg": 9.565,
+    "reynolds": 6000007.113845677,
+    "label": "NACA 0.354 2.213 12.284"
+   },
+   "status": "complete",
+   "values": [
+    0.010517804660792263
+   ],
+   "cl": 1.0528860018198947,
+   "cd": 0.010517804660792263,
+   "ld": 100.10511088352777,
+   "thickness": 0.1228544881914384,
+   "violation": 0.0,
+   "in_distribution": true,
+   "mesh_ok": true,
+   "error": null,
+   "result": {
+    "name": "airFoil2D_SST_92.989_9.565_0.354_2.213_12.284",
+    "timings": {
+     "build": 0.03451257599999735,
+     "blockMesh": 6.426122771999999,
+     "checkMesh": 2.9155859820000103,
+     "foamToVTK": 2.8167708930000117,
+     "export": 3.905031894000004,
+     "features": 0.1456132250000053,
+     "inference_call": 6.9515256220000055,
+     "coefficients": 0.48963314399999547
+    },
+    "seconds": 23.701610476,
+    "forward_ms": 1086.346907999996,
+    "flags": {
+     "in_distribution": true,
+     "wall_velocity_zero": true,
+     "mesh_quality": "ok",
+     "mesh_ok": true,
+     "mesh_failed_checks": []
+    }
+   },
+   "uq": {
+    "cl": 1.0529708661719843,
+    "cd": 0.010923259687961435,
+    "ld": 96.3971283528549,
+    "cl_lo": 1.0469933789024426,
+    "cl_hi": 1.0580997468029723,
+    "cd_lo": 0.010022517933619832,
+    "cd_hi": 0.01204922264578729,
+    "ld_lo": 86.8930228680352,
+    "ld_hi": 105.57224779350616,
+    "sd_log_cd": 0.060878011365654246,
+    "sd_cl": 0.004614337434867306,
+    "group": 0,
+    "confidence_each": 0.9,
+    "confidence_ld": 0.8,
+    "calibrator": "transolver-noslip-v3.cal-v2"
+   }
+  },
+  {
+   "number": 18,
+   "params": {
+    "M": 1.153,
+    "P": 2.008,
+    "XX": 12.066,
+    "aoa": 9.938
+   },
+   "design": {
+    "digits": [
+     1.153,
+     2.008,
+     12.066
+    ],
+    "inlet_speed": 92.989,
+    "aoa_deg": 9.938,
+    "reynolds": 6000007.113845677,
+    "label": "NACA 1.153 2.008 12.066"
+   },
+   "status": "complete",
+   "values": [
+    0.012575417780373167
+   ],
+   "cl": 1.166291237717586,
+   "cd": 0.012575417780373167,
+   "ld": 92.74373687511614,
+   "thickness": 0.12067490157956731,
+   "violation": 0.0,
+   "in_distribution": true,
+   "mesh_ok": true,
+   "error": null,
+   "result": {
+    "name": "airFoil2D_SST_92.989_9.938_1.153_2.008_12.066",
+    "timings": {
+     "build": 0.03358760000000416,
+     "blockMesh": 6.532473557000003,
+     "checkMesh": 2.769331928999989,
+     "foamToVTK": 2.7159468309999966,
+     "export": 3.6153862919999966,
+     "features": 0.13817514699999833,
+     "inference_call": 4.138430930999988,
+     "coefficients": 0.5073823160000046
+    },
+    "seconds": 20.460440930000004,
+    "forward_ms": 1173.3567499999963,
+    "flags": {
+     "in_distribution": true,
+     "wall_velocity_zero": true,
+     "mesh_quality": "ok",
+     "mesh_ok": true,
+     "mesh_failed_checks": []
+    }
+   },
+   "uq": {
+    "cl": 1.1681418270102761,
+    "cd": 0.012526594843572145,
+    "ld": 93.25294236762934,
+    "cl_lo": 1.1620282610969788,
+    "cl_hi": 1.1733874675921894,
+    "cd_lo": 0.011609871504732664,
+    "cd_hi": 0.013660241329607413,
+    "ld_lo": 85.06645183334948,
+    "ld_hi": 101.06808392443173,
+    "sd_log_cd": 0.05376037410798584,
+    "sd_cl": 0.004719383711279547,
+    "group": 0,
+    "confidence_each": 0.9,
+    "confidence_ld": 0.8,
+    "calibrator": "transolver-noslip-v3.cal-v2"
+   }
+  },
+  {
+   "number": 19,
+   "params": {
+    "M": 0.583,
+    "P": 2.47,
+    "XX": 12.237,
+    "aoa": 8.524
+   },
+   "design": {
+    "digits": [
+     0.583,
+     2.47,
+     12.237
+    ],
+    "inlet_speed": 92.989,
+    "aoa_deg": 8.524,
+    "reynolds": 6000007.113845677,
+    "label": "NACA 0.583 2.47 12.237"
+   },
+   "status": "complete",
+   "values": [
+    0.010413971092399912
+   ],
+   "cl": 0.9747469712253114,
+   "cd": 0.010413971092399912,
+   "ld": 93.59993057179496,
+   "thickness": 0.12238445042377355,
+   "violation": 0.03278084227520772,
+   "in_distribution": true,
+   "mesh_ok": true,
+   "error": null,
+   "result": {
+    "name": "airFoil2D_SST_92.989_8.524_0.583_2.47_12.237",
+    "timings": {
+     "build": 0.03816862999998705,
+     "blockMesh": 6.376709958000006,
+     "checkMesh": 2.865467866000003,
+     "foamToVTK": 2.7704101239999943,
+     "export": 3.673754104000011,
+     "features": 0.13626005799999064,
+     "inference_call": 4.567911123000002,
+     "coefficients": 0.48483833400000265
+    },
+    "seconds": 20.922359615999994,
+    "forward_ms": 1092.5664080000104,
+    "flags": {
+     "in_distribution": true,
+     "wall_velocity_zero": true,
+     "mesh_quality": "ok",
+     "mesh_ok": true,
+     "mesh_failed_checks": []
+    }
+   },
+   "uq": {
+    "cl": 0.9729635838294353,
+    "cd": 0.010375953198653151,
+    "ld": 93.77100736689238,
+    "cl_lo": 0.9672191577247923,
+    "cl_hi": 0.9778924903173455,
+    "cd_lo": 0.009608330097941523,
+    "cd_hi": 0.011326095789979338,
+    "ld_lo": 85.39740221696965,
+    "ld_hi": 101.77548859680081,
+    "sd_log_cd": 0.05437032230697636,
+    "sd_cl": 0.0044344252394392875,
+    "group": 0,
+    "confidence_each": 0.9,
+    "confidence_ld": 0.8,
+    "calibrator": "transolver-noslip-v3.cal-v2"
+   }
+  },
+  {
+   "number": 20,
+   "params": {
+    "M": 0.968,
+    "P": 3.843,
+    "XX": 10.595,
+    "aoa": 7.548
+   },
+   "design": {
+    "digits": [
+     0.968,
+     3.843,
+     10.595
+    ],
+    "inlet_speed": 92.989,
+    "aoa_deg": 7.548,
+    "reynolds": 6000007.113845677,
+    "label": "NACA 0.968 3.843 10.595"
+   },
+   "status": "infeasible_geometry",
+   "values": null,
+   "cl": null,
+   "cd": null,
+   "ld": null,
+   "thickness": 0.10596880208268993,
+   "violation": 0.01403119791731007,
+   "in_distribution": null,
+   "mesh_ok": null,
+   "error": null,
+   "result": null,
+   "uq": null
+  },
+  {
+   "number": 21,
+   "params": {
+    "M": 1.781,
+    "P": 3.736,
+    "XX": 10.447,
+    "aoa": 9.852
+   },
+   "design": {
+    "digits": [
+     1.781,
+     3.736,
+     10.447
+    ],
+    "inlet_speed": 92.989,
+    "aoa_deg": 9.852,
+    "reynolds": 6000007.113845677,
+    "label": "NACA 1.781 3.736 10.447"
+   },
+   "status": "infeasible_geometry",
+   "values": null,
+   "cl": null,
+   "cd": null,
+   "ld": null,
+   "thickness": 0.10450075874856125,
+   "violation": 0.015499241251438742,
+   "in_distribution": null,
+   "mesh_ok": null,
+   "error": null,
+   "result": null,
+   "uq": null
+  },
+  {
+   "number": 22,
+   "params": {
+    "M": 1.677,
+    "P": 2.299,
+    "XX": 11.522,
+    "aoa": 9.931
+   },
+   "design": {
+    "digits": [
+     1.677,
+     2.299,
+     11.522
+    ],
+    "inlet_speed": 92.989,
+    "aoa_deg": 9.931,
+    "reynolds": 6000007.113845677,
+    "label": "NACA 1.677 2.299 11.522"
+   },
+   "status": "infeasible_geometry",
+   "values": null,
+   "cl": null,
+   "cd": null,
+   "ld": null,
+   "thickness": 0.11523439236927742,
+   "violation": 0.004765607630722576,
+   "in_distribution": null,
+   "mesh_ok": null,
+   "error": null,
+   "result": null,
+   "uq": null
+  },
+  {
+   "number": 23,
+   "params": {
+    "M": 1.898,
+    "P": 3.504,
+    "XX": 11.676,
+    "aoa": 9.867
+   },
+   "design": {
+    "digits": [
+     1.898,
+     3.504,
+     11.676
+    ],
+    "inlet_speed": 92.989,
+    "aoa_deg": 9.867,
+    "reynolds": 6000007.113845677,
+    "label": "NACA 1.898 3.504 11.676"
+   },
+   "status": "infeasible_geometry",
+   "values": null,
+   "cl": null,
+   "cd": null,
+   "ld": null,
+   "thickness": 0.11678801526763372,
+   "violation": 0.00321198473236628,
+   "in_distribution": null,
+   "mesh_ok": null,
+   "error": null,
+   "result": null,
+   "uq": null
+  },
+  {
+   "number": 24,
+   "params": {
+    "M": 3.292,
+    "P": 5.923,
+    "XX": 12.334,
+    "aoa": 6.847
+   },
+   "design": {
+    "digits": [
+     3.292,
+     5.923,
+     12.334
+    ],
+    "inlet_speed": 92.989,
+    "aoa_deg": 6.847,
+    "reynolds": 6000007.113845677,
+    "label": "NACA 3.292 5.923 12.334"
+   },
+   "status": "complete",
+   "values": [
+    0.011404718073739582
+   ],
+   "cl": 1.1421256710411996,
+   "cd": 0.011404718073739582,
+   "ld": 100.14501574318173,
+   "thickness": 0.12353595927128133,
+   "violation": 0.0,
+   "in_distribution": true,
+   "mesh_ok": true,
+   "error": null,
+   "result": {
+    "name": "airFoil2D_SST_92.989_6.847_3.292_5.923_12.334",
+    "timings": {
+     "build": 0.04633375900000658,
+     "blockMesh": 6.079324159000009,
+     "checkMesh": 2.715658757,
+     "foamToVTK": 2.713895707000006,
+     "export": 4.327388909000007,
+     "features": 0.13138033700001017,
+     "inference_call": 4.625989781999991,
+     "coefficients": 0.45479513000000793
+    },
+    "seconds": 21.102984159000002,
+    "forward_ms": 1049.8019289999975,
+    "flags": {
+     "in_distribution": true,
+     "wall_velocity_zero": true,
+     "mesh_quality": "acceptable",
+     "mesh_ok": true,
+     "mesh_failed_checks": [
+      "***High aspect ratio cells found, Max aspect ratio: 1862.91, number of cells 11"
+     ]
+    }
+   },
+   "uq": {
+    "cl": 1.1478255264269162,
+    "cd": 0.010784278931511513,
+    "ld": 106.43507402919502,
+    "cl_lo": 1.1421186809356012,
+    "cl_hi": 1.1527221875128526,
+    "cd_lo": 0.00983394584972478,
+    "cd_hi": 0.011980142476516813,
+    "ld_lo": 95.33431536180431,
+    "ld_hi": 117.21868364214285,
+    "sd_log_cd": 0.0652561023855799,
+    "sd_cl": 0.004405414783526038,
+    "group": 0,
+    "confidence_each": 0.9,
+    "confidence_ld": 0.8,
+    "calibrator": "transolver-noslip-v3.cal-v2"
+   }
+  },
+  {
+   "number": 25,
+   "params": {
+    "M": 3.538,
+    "P": 4.833,
+    "XX": 13.451,
+    "aoa": 8.241
+   },
+   "design": {
+    "digits": [
+     3.538,
+     4.833,
+     13.451
+    ],
+    "inlet_speed": 92.989,
+    "aoa_deg": 8.241,
+    "reynolds": 6000007.113845677,
+    "label": "NACA 3.538 4.833 13.451"
+   },
+   "status": "complete",
+   "values": [
+    0.013630840262602854
+   ],
+   "cl": 1.2614086772431645,
+   "cd": 0.013630840262602854,
+   "ld": 92.54078640360315,
+   "thickness": 0.13472928574111018,
+   "violation": 0.0,
+   "in_distribution": true,
+   "mesh_ok": true,
+   "error": null,
+   "result": {
+    "name": "airFoil2D_SST_92.989_8.241_3.538_4.833_13.451",
+    "timings": {
+     "build": 0.03459582000000694,
+     "blockMesh": 5.972972510000005,
+     "checkMesh": 2.6635964110000003,
+     "foamToVTK": 2.6113275029999983,
+     "export": 3.6173404019999964,
+     "features": 0.12667002700000296,
+     "inference_call": 4.093193181999993,
+     "coefficients": 0.45024259800000266
+    },
+    "seconds": 19.57595101199999,
+    "forward_ms": 1057.679821000008,
+    "flags": {
+     "in_distribution": true,
+     "wall_velocity_zero": true,
+     "mesh_quality": "ok",
+     "mesh_ok": true,
+     "mesh_failed_checks": []
+    }
+   },
+   "uq": {
+    "cl": 1.2680555611495175,
+    "cd": 0.012957446304638801,
+    "ld": 97.86307666932412,
+    "cl_lo": 1.2606679003165029,
+    "cl_hi": 1.2775688860496563,
+    "cd_lo": 0.010980774930089062,
+    "cd_hi": 0.014963269230957256,
+    "ld_lo": 84.25083321419682,
+    "ld_hi": 116.34596776489019,
+    "sd_log_cd": 0.07483904066193996,
+    "sd_cl": 0.003216567448660831,
+    "group": 1,
+    "confidence_each": 0.9,
+    "confidence_ld": 0.8,
+    "calibrator": "transolver-noslip-v3.cal-v2"
+   }
+  },
+  {
+   "number": 26,
+   "params": {
+    "M": 3.642,
+    "P": 4.504,
+    "XX": 13.357,
+    "aoa": 7.784
+   },
+   "design": {
+    "digits": [
+     3.642,
+     4.504,
+     13.357
+    ],
+    "inlet_speed": 92.989,
+    "aoa_deg": 7.784,
+    "reynolds": 6000007.113845677,
+    "label": "NACA 3.642 4.504 13.357"
+   },
+   "status": "complete",
+   "values": [
+    0.013209790007911455
+   ],
+   "cl": 1.2194355170877291,
+   "cd": 0.013209790007911455,
+   "ld": 92.31301302726227,
+   "thickness": 0.1337779244294906,
+   "violation": 0.0,
+   "in_distribution": true,
+   "mesh_ok": true,
+   "error": null,
+   "result": {
+    "name": "airFoil2D_SST_92.989_7.784_3.642_4.504_13.357",
+    "timings": {
+     "build": 0.0401505439999994,
+     "blockMesh": 6.410637020999999,
+     "checkMesh": 2.7514689889999886,
+     "foamToVTK": 2.706045469000003,
+     "export": 3.727254353999996,
+     "features": 0.17180609700000105,
+     "inference_call": 7.947575524999991,
+     "coefficients": 0.4756214080000092
+    },
+    "seconds": 24.238981609000007,
+    "forward_ms": 1048.376367000003,
+    "flags": {
+     "in_distribution": true,
+     "wall_velocity_zero": true,
+     "mesh_quality": "ok",
+     "mesh_ok": true,
+     "mesh_failed_checks": []
+    }
+   },
+   "uq": {
+    "cl": 1.2255830340601988,
+    "cd": 0.012638634854922703,
+    "ld": 96.9711561516344,
+    "cl_lo": 1.2181215297122967,
+    "cl_hi": 1.2351914495938645,
+    "cd_lo": 0.010699505736687985,
+    "cd_hi": 0.014608261872156176,
+    "ld_lo": 83.38579499550704,
+    "ld_hi": 115.44378590858311,
+    "sd_log_cd": 0.07530754762429284,
+    "sd_cl": 0.0032487187143524143,
+    "group": 1,
+    "confidence_each": 0.9,
+    "confidence_ld": 0.8,
+    "calibrator": "transolver-noslip-v3.cal-v2"
+   }
+  },
+  {
+   "number": 27,
+   "params": {
+    "M": 4.422,
+    "P": 5.995,
+    "XX": 12.522,
+    "aoa": 5.967
+   },
+   "design": {
+    "digits": [
+     4.422,
+     5.995,
+     12.522
+    ],
+    "inlet_speed": 92.989,
+    "aoa_deg": 5.967,
+    "reynolds": 6000007.113845677,
+    "label": "NACA 4.422 5.995 12.522"
+   },
+   "status": "complete",
+   "values": [
+    0.011950810541249407
+   ],
+   "cl": 1.1829923202630614,
+   "cd": 0.011950810541249407,
+   "ld": 98.988459082323,
+   "thickness": 0.12556782029939342,
+   "violation": 0.0,
+   "in_distribution": true,
+   "mesh_ok": true,
+   "error": null,
+   "result": {
+    "name": "airFoil2D_SST_92.989_5.967_4.422_5.995_12.522",
+    "timings": {
+     "build": 0.03296511000000635,
+     "blockMesh": 5.865920126999995,
+     "checkMesh": 2.664541673000002,
+     "foamToVTK": 2.5612360220000028,
+     "export": 3.5425081420000026,
+     "features": 0.12240870700000528,
+     "inference_call": 3.666427158999994,
+     "coefficients": 0.437444708000001
+    },
+    "seconds": 18.899834018000007,
+    "forward_ms": 1105.8614399999983,
+    "flags": {
+     "in_distribution": true,
+     "wall_velocity_zero": true,
+     "mesh_quality": "acceptable",
+     "mesh_ok": true,
+     "mesh_failed_checks": [
+      "***High aspect ratio cells found, Max aspect ratio: 1187.33, number of cells 7"
+     ]
+    }
+   },
+   "uq": {
+    "cl": 1.1867698106161295,
+    "cd": 0.011056751922412735,
+    "ld": 107.33439792661642,
+    "cl_lo": 1.1820716146215808,
+    "cl_hi": 1.1908010172670929,
+    "cd_lo": 0.009975858294819652,
+    "cd_hi": 0.01243249351454193,
+    "ld_lo": 95.07920621385772,
+    "ld_hi": 119.36827710207773,
+    "sd_log_cd": 0.07277149166212003,
+    "sd_cl": 0.0036267850814931577,
+    "group": 0,
+    "confidence_each": 0.9,
+    "confidence_ld": 0.8,
+    "calibrator": "transolver-noslip-v3.cal-v2"
+   }
+  },
+  {
+   "number": 28,
+   "params": {
+    "M": 3.368,
+    "P": 5.359,
+    "XX": 11.459,
+    "aoa": 8.616
+   },
+   "design": {
+    "digits": [
+     3.368,
+     5.359,
+     11.459
+    ],
+    "inlet_speed": 92.989,
+    "aoa_deg": 8.616,
+    "reynolds": 6000007.113845677,
+    "label": "NACA 3.368 5.359 11.459"
+   },
+   "status": "infeasible_geometry",
+   "values": null,
+   "cl": null,
+   "cd": null,
+   "ld": null,
+   "thickness": 0.11477627218521044,
+   "violation": 0.005223727814789553,
+   "in_distribution": null,
+   "mesh_ok": null,
+   "error": null,
+   "result": null,
+   "uq": null
+  },
+  {
+   "number": 29,
+   "params": {
+    "M": 0.455,
+    "P": 2.782,
+    "XX": 15.588,
+    "aoa": 9.961
+   },
+   "design": {
+    "digits": [
+     0.455,
+     2.782,
+     15.588
+    ],
+    "inlet_speed": 92.989,
+    "aoa_deg": 9.961,
+    "reynolds": 6000007.113845677,
+    "label": "NACA 0.455 2.782 15.588"
+   },
+   "status": "complete",
+   "values": [
+    0.011927252191798765
+   ],
+   "cl": 1.0770088581126052,
+   "cd": 0.011927252191798765,
+   "ld": 90.29815424320125,
+   "thickness": 0.1558983419067076,
+   "violation": 0.0,
+   "in_distribution": true,
+   "mesh_ok": true,
+   "error": null,
+   "result": {
+    "name": "airFoil2D_SST_92.989_9.961_0.455_2.782_15.588",
+    "timings": {
+     "build": 0.036445517999993626,
+     "blockMesh": 7.074359318999996,
+     "checkMesh": 3.518056213999998,
+     "foamToVTK": 3.4698601709999934,
+     "export": 4.670946165000004,
+     "features": 0.150665912000008,
+     "inference_call": 7.764967844000012,
+     "coefficients": 0.5549878009999958
+    },
+    "seconds": 27.257323483999997,
+    "forward_ms": 1088.6710320000077,
+    "flags": {
+     "in_distribution": true,
+     "wall_velocity_zero": true,
+     "mesh_quality": "ok",
+     "mesh_ok": true,
+     "mesh_failed_checks": []
+    }
+   },
+   "uq": {
+    "cl": 1.0781304654971726,
+    "cd": 0.013336643156339733,
+    "ld": 80.83971752552068,
+    "cl_lo": 1.0742178488940006,
+    "cl_hi": 1.0814876191986524,
+    "cd_lo": 0.012349070634225138,
+    "cd_hi": 0.014559130096795988,
+    "ld_lo": 73.78310666585791,
+    "ld_hi": 87.57643803585808,
+    "sd_log_cd": 0.05442271703897844,
+    "sd_cl": 0.003020354949527804,
+    "group": 0,
+    "confidence_each": 0.9,
+    "confidence_ld": 0.8,
+    "calibrator": "transolver-noslip-v3.cal-v2"
+   }
+  },
+  {
+   "number": 30,
+   "params": {
+    "M": 2.432,
+    "P": 5.607,
+    "XX": 15.87,
+    "aoa": 6.403
+   },
+   "design": {
+    "digits": [
+     2.432,
+     5.607,
+     15.87
+    ],
+    "inlet_speed": 92.989,
+    "aoa_deg": 6.403,
+    "reynolds": 6000007.113845677,
+    "label": "NACA 2.432 5.607 15.87"
+   },
+   "status": "complete",
+   "values": [
+    0.011956083481398243
+   ],
+   "cl": 0.9564073197601993,
+   "cd": 0.011956083481398243,
+   "ld": 79.99336247929486,
+   "thickness": 0.1588424266403069,
+   "violation": 0.04748766937221105,
+   "in_distribution": true,
+   "mesh_ok": true,
+   "error": null,
+   "result": {
+    "name": "airFoil2D_SST_92.989_6.403_2.432_5.607_15.87",
+    "timings": {
+     "build": 0.03722152700001402,
+     "blockMesh": 6.374511894999998,
+     "checkMesh": 3.2720427500000113,
+     "foamToVTK": 2.8162620339999904,
+     "export": 3.746700044999997,
+     "features": 0.13311334700000543,
+     "inference_call": 4.942959071999994,
+     "coefficients": 0.46942384500000855
+    },
+    "seconds": 21.800629705000006,
+    "forward_ms": 1079.343884999986,
+    "flags": {
+     "in_distribution": true,
+     "wall_velocity_zero": true,
+     "mesh_quality": "ok",
+     "mesh_ok": true,
+     "mesh_failed_checks": []
+    }
+   },
+   "uq": {
+    "cl": 0.9582698364673143,
+    "cd": 0.01182733259862375,
+    "ld": 81.02163598399358,
+    "cl_lo": 0.952512330627789,
+    "cl_hi": 0.9632099657978458,
+    "cd_lo": 0.010412964114093884,
+    "cd_hi": 0.013675436813824927,
+    "ld_lo": 69.65132767568086,
+    "ld_hi": 92.50103575159228,
+    "sd_log_cd": 0.09009427973350564,
+    "sd_cl": 0.004444522176092516,
+    "group": 0,
+    "confidence_each": 0.9,
+    "confidence_ld": 0.8,
+    "calibrator": "transolver-noslip-v3.cal-v2"
+   }
+  },
+  {
+   "number": 31,
+   "params": {
+    "M": 2.658,
+    "P": 5.169,
+    "XX": 14.504,
+    "aoa": 6.764
+   },
+   "design": {
+    "digits": [
+     2.658,
+     5.169,
+     14.504
+    ],
+    "inlet_speed": 92.989,
+    "aoa_deg": 6.764,
+    "reynolds": 6000007.113845677,
+    "label": "NACA 2.658 5.169 14.504"
+   },
+   "status": "complete",
+   "values": [
+    0.011827563720100374
+   ],
+   "cl": 1.0242884005955306,
+   "cd": 0.011827563720100374,
+   "ld": 86.60180784778203,
+   "thickness": 0.1451879027526935,
+   "violation": 0.0,
+   "in_distribution": true,
+   "mesh_ok": true,
+   "error": null,
+   "result": {
+    "name": "airFoil2D_SST_92.989_6.764_2.658_5.169_14.504",
+    "timings": {
+     "build": 0.20249093799999995,
+     "blockMesh": 8.315681062,
+     "checkMesh": 3.326120563,
+     "foamToVTK": 3.122976896999999,
+     "export": 5.105898615000001,
+     "features": 0.1879342080000015,
+     "inference_call": 3.3401795020000016,
+     "coefficients": 0.5011111000000028
+    },
+    "seconds": 24.112423889,
+    "forward_ms": 1128.8754879999915,
+    "flags": {
+     "in_distribution": true,
+     "wall_velocity_zero": true,
+     "mesh_quality": "acceptable",
+     "mesh_ok": true,
+     "mesh_failed_checks": [
+      "***High aspect ratio cells found, Max aspect ratio: 1726.08, number of cells 13"
+     ]
+    }
+   },
+   "uq": {
+    "cl": 1.030891773746175,
+    "cd": 0.011763547869516514,
+    "ld": 87.63442672066459,
+    "cl_lo": 1.0256937920585092,
+    "cl_hi": 1.0353518129559518,
+    "cd_lo": 0.010466942922203492,
+    "cd_hi": 0.013438653111182874,
+    "ld_lo": 76.32415120567298,
+    "ld_hi": 98.9163522387863,
+    "sd_log_cd": 0.0826115068060735,
+    "sd_cl": 0.004012595996543037,
+    "group": 0,
+    "confidence_each": 0.9,
+    "confidence_ld": 0.8,
+    "calibrator": "transolver-noslip-v3.cal-v2"
+   }
+  },
+  {
+   "number": 32,
+   "params": {
+    "M": 2.034,
+    "P": 5.81,
+    "XX": 13.146,
+    "aoa": 9.614
+   },
+   "design": {
+    "digits": [
+     2.034,
+     5.81,
+     13.146
+    ],
+    "inlet_speed": 92.989,
+    "aoa_deg": 9.614,
+    "reynolds": 6000007.113845677,
+    "label": "NACA 2.034 5.81 13.146"
+   },
+   "status": "complete",
+   "values": [
+    0.013321835829506686
+   ],
+   "cl": 1.2579409638941128,
+   "cd": 0.013321835829506686,
+   "ld": 94.42699789978533,
+   "thickness": 0.13154876106553512,
+   "violation": 0.0,
+   "in_distribution": true,
+   "mesh_ok": true,
+   "error": null,
+   "result": {
+    "name": "airFoil2D_SST_92.989_9.614_2.034_5.81_13.146",
+    "timings": {
+     "build": 0.045325638999997864,
+     "blockMesh": 6.6829259339999965,
+     "checkMesh": 3.5487056110000026,
+     "foamToVTK": 3.1699913109999898,
+     "export": 3.6435894729999916,
+     "features": 0.12729758800000468,
+     "inference_call": 7.516179450999999,
+     "coefficients": 0.45715309599998477
+    },
+    "seconds": 25.197861383000003,
+    "forward_ms": 1075.042398999983,
+    "flags": {
+     "in_distribution": true,
+     "wall_velocity_zero": true,
+     "mesh_quality": "ok",
+     "mesh_ok": true,
+     "mesh_failed_checks": []
+    }
+   },
+   "uq": {
+    "cl": 1.2667887374791837,
+    "cd": 0.01321563208668026,
+    "ld": 95.85532717394211,
+    "cl_lo": 1.256332335973856,
+    "cl_hi": 1.2802537769625806,
+    "cd_lo": 0.01075685731679525,
+    "cd_hi": 0.015806135793636843,
+    "ld_lo": 79.48383794599717,
+    "ld_hi": 119.01745456488047,
+    "sd_log_cd": 0.09307458878138097,
+    "sd_cl": 0.004552688797225262,
+    "group": 1,
+    "confidence_each": 0.9,
+    "confidence_ld": 0.8,
+    "calibrator": "transolver-noslip-v3.cal-v2"
+   }
+  },
+  {
+   "number": 33,
+   "params": {
+    "M": 2.683,
+    "P": 5.807,
+    "XX": 10.518,
+    "aoa": 5.51
+   },
+   "design": {
+    "digits": [
+     2.683,
+     5.807,
+     10.518
+    ],
+    "inlet_speed": 92.989,
+    "aoa_deg": 5.51,
+    "reynolds": 6000007.113845677,
+    "label": "NACA 2.683 5.807 10.518"
+   },
+   "status": "infeasible_geometry",
+   "values": null,
+   "cl": null,
+   "cd": null,
+   "ld": null,
+   "thickness": 0.10529578141030826,
+   "violation": 0.014704218589691731,
+   "in_distribution": null,
+   "mesh_ok": null,
+   "error": null,
+   "result": null,
+   "uq": null
+  },
+  {
+   "number": 34,
+   "params": {
+    "M": 2.301,
+    "P": 5.66,
+    "XX": 10.701,
+    "aoa": 6.25
+   },
+   "design": {
+    "digits": [
+     2.301,
+     5.66,
+     10.701
+    ],
+    "inlet_speed": 92.989,
+    "aoa_deg": 6.25,
+    "reynolds": 6000007.113845677,
+    "label": "NACA 2.301 5.66 10.701"
+   },
+   "status": "infeasible_geometry",
+   "values": null,
+   "cl": null,
+   "cd": null,
+   "ld": null,
+   "thickness": 0.1070995274014855,
+   "violation": 0.012900472598514498,
+   "in_distribution": null,
+   "mesh_ok": null,
+   "error": null,
+   "result": null,
+   "uq": null
+  },
+  {
+   "number": 35,
+   "params": {
+    "M": 1.505,
+    "P": 5.553,
+    "XX": 12.634,
+    "aoa": 5.243
+   },
+   "design": {
+    "digits": [
+     1.505,
+     5.553,
+     12.634
+    ],
+    "inlet_speed": 92.989,
+    "aoa_deg": 5.243,
+    "reynolds": 6000007.113845677,
+    "label": "NACA 1.505 5.553 12.634"
+   },
+   "status": "complete",
+   "values": [
+    0.009617933267153128
+   ],
+   "cl": 0.7537591632237668,
+   "cd": 0.009617933267153128,
+   "ld": 78.37018019224381,
+   "thickness": 0.1263930488838959,
+   "violation": 0.25238049816700314,
+   "in_distribution": true,
+   "mesh_ok": true,
+   "error": null,
+   "result": {
+    "name": "airFoil2D_SST_92.989_5.243_1.505_5.553_12.634",
+    "timings": {
+     "build": 0.03696282899998948,
+     "blockMesh": 6.179325227999996,
+     "checkMesh": 2.7135556269999768,
+     "foamToVTK": 2.662187278999994,
+     "export": 3.4319341609999867,
+     "features": 0.12873376600001052,
+     "inference_call": 4.031287913999989,
+     "coefficients": 0.4667135969999947
+    },
+    "seconds": 19.657156760999996,
+    "forward_ms": 1152.4481450000224,
+    "flags": {
+     "in_distribution": true,
+     "wall_velocity_zero": true,
+     "mesh_quality": "ok",
+     "mesh_ok": true,
+     "mesh_failed_checks": []
+    }
+   },
+   "uq": {
+    "cl": 0.7535675041586654,
+    "cd": 0.009785743843367355,
+    "ld": 77.0066656373213,
+    "cl_lo": 0.7476195018329969,
+    "cl_hi": 0.7586710857382764,
+    "cd_lo": 0.008592395924545575,
+    "cd_hi": 0.011349552160514805,
+    "ld_lo": 65.8721587653451,
+    "ld_hi": 88.29563865545455,
+    "sd_log_cd": 0.09199532149205678,
+    "sd_cl": 0.004591576452845244,
+    "group": 0,
+    "confidence_each": 0.9,
+    "confidence_ld": 0.8,
+    "calibrator": "transolver-noslip-v3.cal-v2"
+   }
+  },
+  {
+   "number": 36,
+   "params": {
+    "M": 2.375,
+    "P": 5.522,
+    "XX": 13.49,
+    "aoa": 5.375
+   },
+   "design": {
+    "digits": [
+     2.375,
+     5.522,
+     13.49
+    ],
+    "inlet_speed": 92.989,
+    "aoa_deg": 5.375,
+    "reynolds": 6000007.113845677,
+    "label": "NACA 2.375 5.522 13.49"
+   },
+   "status": "complete",
+   "values": [
+    0.00993698736006446
+   ],
+   "cl": 0.8639301667320998,
+   "cd": 0.00993698736006446,
+   "ld": 86.94085394574715,
+   "thickness": 0.13501711518946968,
+   "violation": 0.13767216476718247,
+   "in_distribution": true,
+   "mesh_ok": true,
+   "error": null,
+   "result": {
+    "name": "airFoil2D_SST_92.989_5.375_2.375_5.522_13.49",
+    "timings": {
+     "build": 0.04370683899999506,
+     "blockMesh": 6.182148818000002,
+     "checkMesh": 2.813194201000016,
+     "foamToVTK": 2.7164503380000156,
+     "export": 3.644781349999988,
+     "features": 0.1317337559999885,
+     "inference_call": 3.888249456000011,
+     "coefficients": 0.46193129399998156
+    },
+    "seconds": 19.892007340999996,
+    "forward_ms": 1082.5744829999876,
+    "flags": {
+     "in_distribution": true,
+     "wall_velocity_zero": true,
+     "mesh_quality": "ok",
+     "mesh_ok": true,
+     "mesh_failed_checks": []
+    }
+   },
+   "uq": {
+    "cl": 0.8680695373286313,
+    "cd": 0.00996304465077696,
+    "ld": 87.12894177995435,
+    "cl_lo": 0.8623278352328175,
+    "cl_hi": 0.8729961065273943,
+    "cd_lo": 0.00874445405548449,
+    "cd_hi": 0.011560641673500622,
+    "ld_lo": 74.59169305536483,
+    "ld_hi": 99.83426077696117,
+    "sd_log_cd": 0.09228820638461102,
+    "sd_cl": 0.0044323224334697296,
+    "group": 0,
+    "confidence_each": 0.9,
+    "confidence_ld": 0.8,
+    "calibrator": "transolver-noslip-v3.cal-v2"
+   }
+  },
+  {
+   "number": 37,
+   "params": {
+    "M": 1.921,
+    "P": 5.041,
+    "XX": 15.564,
+    "aoa": 9.364
+   },
+   "design": {
+    "digits": [
+     1.921,
+     5.041,
+     15.564
+    ],
+    "inlet_speed": 92.989,
+    "aoa_deg": 9.364,
+    "reynolds": 6000007.113845677,
+    "label": "NACA 1.921 5.041 15.564"
+   },
+   "status": "complete",
+   "values": [
+    0.013951652375807387
+   ],
+   "cl": 1.1815684584255735,
+   "cd": 0.013951652375807387,
+   "ld": 84.69021636995852,
+   "thickness": 0.15572956742513164,
+   "violation": 0.0,
+   "in_distribution": true,
+   "mesh_ok": true,
+   "error": null,
+   "result": {
+    "name": "airFoil2D_SST_92.989_9.364_1.921_5.041_15.564",
+    "timings": {
+     "build": 0.034454026999995335,
+     "blockMesh": 6.365778559000006,
+     "checkMesh": 3.1608399639999902,
+     "foamToVTK": 2.8151944909999997,
+     "export": 3.6506748120000054,
+     "features": 0.1321898570000144,
+     "inference_call": 6.569281739000019,
+     "coefficients": 0.46912935500000685
+    },
+    "seconds": 23.20451474300002,
+    "forward_ms": 1399.1280790000073,
+    "flags": {
+     "in_distribution": true,
+     "wall_velocity_zero": true,
+     "mesh_quality": "ok",
+     "mesh_ok": true,
+     "mesh_failed_checks": []
+    }
+   },
+   "uq": {
+    "cl": 1.187770716006736,
+    "cd": 0.014428364619922305,
+    "ld": 82.32192263610344,
+    "cl_lo": 1.1824744276876684,
+    "cl_hi": 1.192315105538807,
+    "cd_lo": 0.012922118731150095,
+    "cd_hi": 0.016360727879990346,
+    "ld_lo": 72.27517237383243,
+    "ld_hi": 92.26931978767607,
+    "sd_log_cd": 0.07799364724097503,
+    "sd_cl": 0.004088484066047605,
+    "group": 0,
+    "confidence_each": 0.9,
+    "confidence_ld": 0.8,
+    "calibrator": "transolver-noslip-v3.cal-v2"
+   }
+  },
+  {
+   "number": 38,
+   "params": {
+    "M": 0.359,
+    "P": 3.065,
+    "XX": 12.911,
+    "aoa": 9.987
+   },
+   "design": {
+    "digits": [
+     0.359,
+     3.065,
+     12.911
+    ],
+    "inlet_speed": 92.989,
+    "aoa_deg": 9.987,
+    "reynolds": 6000007.113845677,
+    "label": "NACA 0.359 3.065 12.911"
+   },
+   "status": "complete",
+   "values": [
+    0.010797582850703568
+   ],
+   "cl": 1.0920997765199187,
+   "cd": 0.010797582850703568,
+   "ld": 101.1429865017204,
+   "thickness": 0.1291251969176293,
+   "violation": 0.0,
+   "in_distribution": true,
+   "mesh_ok": true,
+   "error": null,
+   "result": {
+    "name": "airFoil2D_SST_92.989_9.987_0.359_3.065_12.911",
+    "timings": {
+     "build": 0.034317403000002855,
+     "blockMesh": 7.0315820690000095,
+     "checkMesh": 3.0688326899999936,
+     "foamToVTK": 3.3811048370000094,
+     "export": 3.889654775000025,
+     "features": 0.1744686330000036,
+     "inference_call": 6.217592760000002,
+     "coefficients": 0.5218032509999944
+    },
+    "seconds": 24.32836036100001,
+    "forward_ms": 1162.160936999996,
+    "flags": {
+     "in_distribution": true,
+     "wall_velocity_zero": true,
+     "mesh_quality": "ok",
+     "mesh_ok": true,
+     "mesh_failed_checks": []
+    }
+   },
+   "uq": {
+    "cl": 1.094048976051576,
+    "cd": 0.012126527886604429,
+    "ld": 90.21947471543915,
+    "cl_lo": 1.0889050508797506,
+    "cl_hi": 1.0984626329932574,
+    "cd_lo": 0.011115287709742728,
+    "cd_hi": 0.01339199317484297,
+    "ld_lo": 81.31015575226492,
+    "ld_hi": 98.82448944892693,
+    "sd_log_cd": 0.06159525579121505,
+    "sd_cl": 0.003970866923206226,
+    "group": 0,
+    "confidence_each": 0.9,
+    "confidence_ld": 0.8,
+    "calibrator": "transolver-noslip-v3.cal-v2"
+   }
+  },
+  {
+   "number": 39,
+   "params": {
+    "M": 2.017,
+    "P": 5.868,
+    "XX": 13.263,
+    "aoa": 6.926
+   },
+   "design": {
+    "digits": [
+     2.017,
+     5.868,
+     13.263
+    ],
+    "inlet_speed": 92.989,
+    "aoa_deg": 6.926,
+    "reynolds": 6000007.113845677,
+    "label": "NACA 2.017 5.868 13.263"
+   },
+   "status": "complete",
+   "values": [
+    0.011082057573715068
+   ],
+   "cl": 0.9939107366811113,
+   "cd": 0.011082057573715068,
+   "ld": 89.68648015676388,
+   "thickness": 0.1327183414484626,
+   "violation": 0.007620479025581717,
+   "in_distribution": true,
+   "mesh_ok": true,
+   "error": null,
+   "result": {
+    "name": "airFoil2D_SST_92.989_6.926_2.017_5.868_13.263",
+    "timings": {
+     "build": 0.036262672000006546,
+     "blockMesh": 6.72139199199998,
+     "checkMesh": 3.320755079999998,
+     "foamToVTK": 3.166802385000011,
+     "export": 4.667556990999998,
+     "features": 0.14386090299998955,
+     "inference_call": 10.551140825999994,
+     "coefficients": 0.529275025000004
+    },
+    "seconds": 29.151695700000005,
+    "forward_ms": 1082.6769770000055,
+    "flags": {
+     "in_distribution": true,
+     "wall_velocity_zero": true,
+     "mesh_quality": "acceptable",
+     "mesh_ok": true,
+     "mesh_failed_checks": [
+      "***High aspect ratio cells found, Max aspect ratio: 2909.74, number of cells 15"
+     ]
+    }
+   },
+   "uq": {
+    "cl": 0.9985421362174737,
+    "cd": 0.010976765411387139,
+    "ld": 90.96870515075419,
+    "cl_lo": 0.9923795209744183,
+    "cl_hi": 1.0038298627371758,
+    "cd_lo": 0.009917338017730036,
+    "cd_hi": 0.012323195180362175,
+    "ld_lo": 80.52940056941081,
+    "ld_hi": 101.21968828152747,
+    "sd_log_cd": 0.07179741030107419,
+    "sd_cl": 0.004757247473802543,
+    "group": 0,
+    "confidence_each": 0.9,
+    "confidence_ld": 0.8,
+    "calibrator": "transolver-noslip-v3.cal-v2"
+   }
+  },
+  {
+   "number": 40,
+   "params": {
+    "M": 0.336,
+    "P": 2.112,
+    "XX": 12.783,
+    "aoa": 6.72
+   },
+   "design": {
+    "digits": [
+     0.336,
+     2.112,
+     12.783
+    ],
+    "inlet_speed": 92.989,
+    "aoa_deg": 6.72,
+    "reynolds": 6000007.113845677,
+    "label": "NACA 0.336 2.112 12.783"
+   },
+   "status": "complete",
+   "values": [
+    0.009652959450942305
+   ],
+   "cl": 0.7634938670150462,
+   "cd": 0.009652959450942305,
+   "ld": 79.09427889915307,
+   "thickness": 0.12784507984896182,
+   "violation": 0.24647284903721312,
+   "in_distribution": true,
+   "mesh_ok": true,
+   "error": null,
+   "result": {
+    "name": "airFoil2D_SST_92.989_6.72_0.336_2.112_12.783",
+    "timings": {
+     "build": 0.045690758000006326,
+     "blockMesh": 6.322072622999997,
+     "checkMesh": 2.814617616000021,
+     "foamToVTK": 2.7137437079999813,
+     "export": 3.5245516240000256,
+     "features": 0.1392056979999836,
+     "inference_call": 4.277744220000017,
+     "coefficients": 0.4954062759999829
+    },
+    "seconds": 20.339931233000016,
+    "forward_ms": 1185.5047049999996,
+    "flags": {
+     "in_distribution": true,
+     "wall_velocity_zero": true,
+     "mesh_quality": "ok",
+     "mesh_ok": true,
+     "mesh_failed_checks": []
+    }
+   },
+   "uq": {
+    "cl": 0.7586370866436767,
+    "cd": 0.009452786735205974,
+    "ld": 80.25539006589533,
+    "cl_lo": 0.7535271509627869,
+    "cl_hi": 0.7630215794844819,
+    "cd_lo": 0.008469911046332438,
+    "cd_hi": 0.010713088083391362,
+    "ld_lo": 70.33706295489063,
+    "ld_hi": 90.08613848605629,
+    "sd_log_cd": 0.07766402007149585,
+    "sd_cl": 0.003944628643918704,
+    "group": 0,
+    "confidence_each": 0.9,
+    "confidence_ld": 0.8,
+    "calibrator": "transolver-noslip-v3.cal-v2"
+   }
+  },
+  {
+   "number": 41,
+   "params": {
+    "M": 0.401,
+    "P": 4.251,
+    "XX": 12.756,
+    "aoa": 9.346
+   },
+   "design": {
+    "digits": [
+     0.401,
+     4.251,
+     12.756
+    ],
+    "inlet_speed": 92.989,
+    "aoa_deg": 9.346,
+    "reynolds": 6000007.113845677,
+    "label": "NACA 0.401 4.251 12.756"
+   },
+   "status": "complete",
+   "values": [
+    0.011063318414133633
+   ],
+   "cl": 1.0388773810207546,
+   "cd": 0.011063318414133633,
+   "ld": 93.90287273062356,
+   "thickness": 0.12757685437490518,
+   "violation": 0.0,
+   "in_distribution": true,
+   "mesh_ok": true,
+   "error": null,
+   "result": {
+    "name": "airFoil2D_SST_92.989_9.346_0.401_4.251_12.756",
+    "timings": {
+     "build": 0.0471415590000106,
+     "blockMesh": 6.429704125000001,
+     "checkMesh": 2.8680848579999747,
+     "foamToVTK": 2.7700731279999786,
+     "export": 3.7283930440000006,
+     "features": 0.14787290499998562,
+     "inference_call": 3.8677842499999997,
+     "coefficients": 0.5066663890000029
+    },
+    "seconds": 20.376690986,
+    "forward_ms": 1094.894039000053,
+    "flags": {
+     "in_distribution": true,
+     "wall_velocity_zero": true,
+     "mesh_quality": "acceptable",
+     "mesh_ok": true,
+     "mesh_failed_checks": [
+      "***High aspect ratio cells found, Max aspect ratio: 1218, number of cells 8"
+     ]
+    }
+   },
+   "uq": {
+    "cl": 1.039867519618156,
+    "cd": 0.012028701704012178,
+    "ld": 86.44885750814719,
+    "cl_lo": 1.0342573495752334,
+    "cl_hi": 1.0446812299904578,
+    "cd_lo": 0.01071625994190995,
+    "cd_hi": 0.013721994030866061,
+    "ld_lo": 75.37223433043255,
+    "ld_hi": 97.48561864432202,
+    "sd_log_cd": 0.08172713179736467,
+    "sd_cl": 0.0043307859101494196,
+    "group": 0,
+    "confidence_each": 0.9,
+    "confidence_ld": 0.8,
+    "calibrator": "transolver-noslip-v3.cal-v2"
+   }
+  },
+  {
+   "number": 42,
+   "params": {
+    "M": 0.336,
+    "P": 3.46,
+    "XX": 13.167,
+    "aoa": 7.527
+   },
+   "design": {
+    "digits": [
+     0.336,
+     3.46,
+     13.167
+    ],
+    "inlet_speed": 92.989,
+    "aoa_deg": 7.527,
+    "reynolds": 6000007.113845677,
+    "label": "NACA 0.336 3.46 13.167"
+   },
+   "status": "complete",
+   "values": [
+    0.010301457422463616
+   ],
+   "cl": 0.8479994392015089,
+   "cd": 0.010301457422463616,
+   "ld": 82.31839480813075,
+   "thickness": 0.13168587226993533,
+   "violation": 0.16032959744296926,
+   "in_distribution": true,
+   "mesh_ok": true,
+   "error": null,
+   "result": {
+    "name": "airFoil2D_SST_92.989_7.527_0.336_3.46_13.167",
+    "timings": {
+     "build": 0.03638866000000007,
+     "blockMesh": 7.183896974999996,
+     "checkMesh": 3.1667279389999976,
+     "foamToVTK": 3.322526228000001,
+     "export": 3.912088417999996,
+     "features": 0.16429023899999606,
+     "inference_call": 8.580629486000007,
+     "coefficients": 0.5368642159999979
+    },
+    "seconds": 26.914376608000005,
+    "forward_ms": 1096.551882,
+    "flags": {
+     "in_distribution": true,
+     "wall_velocity_zero": true,
+     "mesh_quality": "ok",
+     "mesh_ok": true,
+     "mesh_failed_checks": []
+    }
+   },
+   "uq": {
+    "cl": 0.8446305386064565,
+    "cd": 0.010677718576079489,
+    "ld": 79.10215394687593,
+    "cl_lo": 0.8396704025570307,
+    "cl_hi": 0.8488864984377044,
+    "cd_lo": 0.009823617791867563,
+    "cd_hi": 0.011742303437339322,
+    "ld_lo": 71.50815059734914,
+    "ld_hi": 86.41281821249716,
+    "sd_log_cd": 0.05897488693696731,
+    "sd_cl": 0.00382899041400298,
+    "group": 0,
+    "confidence_each": 0.9,
+    "confidence_ld": 0.8,
+    "calibrator": "transolver-noslip-v3.cal-v2"
+   }
+  },
+  {
+   "number": 43,
+   "params": {
+    "M": 0.727,
+    "P": 3.088,
+    "XX": 13.86,
+    "aoa": 8.496
+   },
+   "design": {
+    "digits": [
+     0.727,
+     3.088,
+     13.86
+    ],
+    "inlet_speed": 92.989,
+    "aoa_deg": 8.496,
+    "reynolds": 6000007.113845677,
+    "label": "NACA 0.727 3.088 13.86"
+   },
+   "status": "complete",
+   "values": [
+    0.01109685891565691
+   ],
+   "cl": 0.9779484307660847,
+   "cd": 0.01109685891565691,
+   "ld": 88.12840085641407,
+   "thickness": 0.13861639865876785,
+   "violation": 0.027151104758413758,
+   "in_distribution": true,
+   "mesh_ok": true,
+   "error": null,
+   "result": {
+    "name": "airFoil2D_SST_92.989_8.496_0.727_3.088_13.86",
+    "timings": {
+     "build": 0.0339466869999967,
+     "blockMesh": 6.540325075999988,
+     "checkMesh": 2.9670953440000005,
+     "foamToVTK": 2.9666027780000093,
+     "export": 3.8005227999999818,
+     "features": 0.13821829700000876,
+     "inference_call": 6.838107373000014,
+     "coefficients": 0.4845459450000078
+    },
+    "seconds": 23.776657759000017,
+    "forward_ms": 1094.6961269999633,
+    "flags": {
+     "in_distribution": true,
+     "wall_velocity_zero": true,
+     "mesh_quality": "ok",
+     "mesh_ok": true,
+     "mesh_failed_checks": []
+    }
+   },
+   "uq": {
+    "cl": 0.9770966083294977,
+    "cd": 0.011565621021272074,
+    "ld": 84.48284848106057,
+    "cl_lo": 0.9728488952415862,
+    "cl_hi": 0.980741285833638,
+    "cd_lo": 0.010893331453132265,
+    "cd_hi": 0.012382761610429824,
+    "ld_lo": 78.56477624685671,
+    "ld_hi": 90.03134532839684,
+    "sd_log_cd": 0.04236286909281292,
+    "sd_cl": 0.003279033585566869,
+    "group": 0,
+    "confidence_each": 0.9,
+    "confidence_ld": 0.8,
+    "calibrator": "transolver-noslip-v3.cal-v2"
+   }
+  },
+  {
+   "number": 44,
+   "params": {
+    "M": 0.048,
+    "P": 3.088,
+    "XX": 12.972,
+    "aoa": 9.669
+   },
+   "design": {
+    "digits": [
+     0.048,
+     3.088,
+     12.972
+    ],
+    "inlet_speed": 92.989,
+    "aoa_deg": 9.669,
+    "reynolds": 6000007.113845677,
+    "label": "NACA 0.048 3.088 12.972"
+   },
+   "status": "complete",
+   "values": [
+    0.01090265627895812
+   ],
+   "cl": 1.03215552882652,
+   "cd": 0.01090265627895812,
+   "ld": 94.67009712289627,
+   "thickness": 0.12973526001522007,
+   "violation": 0.0,
+   "in_distribution": true,
+   "mesh_ok": true,
+   "error": null,
+   "result": {
+    "name": "airFoil2D_SST_92.989_9.669_0.048_3.088_12.972",
+    "timings": {
+     "build": 0.05908960200000024,
+     "blockMesh": 6.725112390000021,
+     "checkMesh": 2.9734663650000073,
+     "foamToVTK": 2.962947318999994,
+     "export": 3.8624175229999764,
+     "features": 0.14987265500002422,
+     "inference_call": 7.889378907999998,
+     "coefficients": 0.5140187819999937
+    },
+    "seconds": 25.14585307499999,
+    "forward_ms": 1088.7123109999948,
+    "flags": {
+     "in_distribution": true,
+     "wall_velocity_zero": true,
+     "mesh_quality": "ok",
+     "mesh_ok": true,
+     "mesh_failed_checks": []
+    }
+   },
+   "uq": {
+    "cl": 1.0324789291103136,
+    "cd": 0.01210118477718928,
+    "ld": 85.3204829213529,
+    "cl_lo": 1.026988238463184,
+    "cl_hi": 1.0371901222322637,
+    "cd_lo": 0.01107519594743838,
+    "cd_hi": 0.013387202498634615,
+    "ld_lo": 76.7141782286425,
+    "ld_hi": 93.64982138055615,
+    "sd_log_cd": 0.06267144060830354,
+    "sd_cl": 0.004238553468013931,
+    "group": 0,
+    "confidence_each": 0.9,
+    "confidence_ld": 0.8,
+    "calibrator": "transolver-noslip-v3.cal-v2"
+   }
+  },
+  {
+   "number": 45,
+   "params": {
+    "M": 0.236,
+    "P": 2.983,
+    "XX": 12.512,
+    "aoa": 9.609
+   },
+   "design": {
+    "digits": [
+     0.236,
+     2.983,
+     12.512
+    ],
+    "inlet_speed": 92.989,
+    "aoa_deg": 9.609,
+    "reynolds": 6000007.113845677,
+    "label": "NACA 0.236 2.983 12.512"
+   },
+   "status": "complete",
+   "values": [
+    0.010623079889587168
+   ],
+   "cl": 1.0453150487210106,
+   "cd": 0.010623079889587168,
+   "ld": 98.40037537001271,
+   "thickness": 0.1251347184474172,
+   "violation": 0.0,
+   "in_distribution": true,
+   "mesh_ok": true,
+   "error": null,
+   "result": {
+    "name": "airFoil2D_SST_92.989_9.609_0.236_2.983_12.512",
+    "timings": {
+     "build": 0.04550807900000109,
+     "blockMesh": 6.429809763000009,
+     "checkMesh": 2.916117607999979,
+     "foamToVTK": 2.8139192519999767,
+     "export": 3.677308280999995,
+     "features": 0.14027430499999127,
+     "inference_call": 5.494147338000005,
+     "coefficients": 0.4935017360000131
+    },
+    "seconds": 22.022086821000016,
+    "forward_ms": 1090.6412910000256,
+    "flags": {
+     "in_distribution": true,
+     "wall_velocity_zero": true,
+     "mesh_quality": "ok",
+     "mesh_ok": true,
+     "mesh_failed_checks": []
+    }
+   },
+   "uq": {
+    "cl": 1.0457848254874955,
+    "cd": 0.011624219862039873,
+    "ld": 89.96602248574264,
+    "cl_lo": 1.0400220179840762,
+    "cl_hi": 1.050729503819979,
+    "cd_lo": 0.010674516240854482,
+    "cd_hi": 0.012810333090135831,
+    "ld_lo": 81.18618077034316,
+    "ld_hi": 98.43345404249152,
+    "sd_log_cd": 0.060291954838490217,
+    "sd_cl": 0.004448614809848149,
+    "group": 0,
+    "confidence_each": 0.9,
+    "confidence_ld": 0.8,
+    "calibrator": "transolver-noslip-v3.cal-v2"
+   }
+  },
+  {
+   "number": 46,
+   "params": {
+    "M": 0.871,
+    "P": 3.871,
+    "XX": 13.666,
+    "aoa": 9.232
+   },
+   "design": {
+    "digits": [
+     0.871,
+     3.871,
+     13.666
+    ],
+    "inlet_speed": 92.989,
+    "aoa_deg": 9.232,
+    "reynolds": 6000007.113845677,
+    "label": "NACA 0.871 3.871 13.666"
+   },
+   "status": "complete",
+   "values": [
+    0.010999544136753373
+   ],
+   "cl": 1.068566994139046,
+   "cd": 0.010999544136753373,
+   "ld": 97.14647996807298,
+   "thickness": 0.13668283436437517,
+   "violation": 0.0,
+   "in_distribution": true,
+   "mesh_ok": true,
+   "error": null,
+   "result": {
+    "name": "airFoil2D_SST_92.989_9.232_0.871_3.871_13.666",
+    "timings": {
+     "build": 0.03873992800001247,
+     "blockMesh": 6.933749645999995,
+     "checkMesh": 3.5698480329999995,
+     "foamToVTK": 3.2679583940000043,
+     "export": 4.504456976,
+     "features": 0.14540680800001837,
+     "inference_call": 10.612072474000001,
+     "coefficients": 0.5213021720000199
+    },
+    "seconds": 29.610691094000003,
+    "forward_ms": 1094.0672519999737,
+    "flags": {
+     "in_distribution": true,
+     "wall_velocity_zero": true,
+     "mesh_quality": "ok",
+     "mesh_ok": true,
+     "mesh_failed_checks": []
+    }
+   },
+   "uq": {
+    "cl": 1.070873170354418,
+    "cd": 0.011974934953762005,
+    "ld": 89.42622022493711,
+    "cl_lo": 1.0662353534709026,
+    "cl_hi": 1.0748525697427092,
+    "cd_lo": 0.010973671039134837,
+    "cd_hi": 0.013228242228605162,
+    "ld_lo": 80.60295049369765,
+    "ld_hi": 97.94831336838128,
+    "sd_log_cd": 0.06176703928862684,
+    "sd_cl": 0.00358017526372848,
+    "group": 0,
+    "confidence_each": 0.9,
+    "confidence_ld": 0.8,
+    "calibrator": "transolver-noslip-v3.cal-v2"
+   }
+  },
+  {
+   "number": 47,
+   "params": {
+    "M": 0.417,
+    "P": 3.446,
+    "XX": 13.57,
+    "aoa": 8.767
+   },
+   "design": {
+    "digits": [
+     0.417,
+     3.446,
+     13.57
+    ],
+    "inlet_speed": 92.989,
+    "aoa_deg": 8.767,
+    "reynolds": 6000007.113845677,
+    "label": "NACA 0.417 3.446 13.57"
+   },
+   "status": "complete",
+   "values": [
+    0.010840738248237693
+   ],
+   "cl": 0.9772887471734867,
+   "cd": 0.010840738248237693,
+   "ld": 90.14964892564932,
+   "thickness": 0.13571655594362156,
+   "violation": 0.02813804086060423,
+   "in_distribution": true,
+   "mesh_ok": true,
+   "error": null,
+   "result": {
+    "name": "airFoil2D_SST_92.989_8.767_0.417_3.446_13.57",
+    "timings": {
+     "build": 0.04510579100000012,
+     "blockMesh": 8.744772325,
+     "checkMesh": 3.3777100129999997,
+     "foamToVTK": 3.1164596540000016,
+     "export": 5.2748882120000005,
+     "features": 0.16606039199999856,
+     "inference_call": 7.106947285,
+     "coefficients": 0.5624556829999996
+    },
+    "seconds": 28.404657773,
+    "forward_ms": 1167.1674570000334,
+    "flags": {
+     "in_distribution": true,
+     "wall_velocity_zero": true,
+     "mesh_quality": "acceptable",
+     "mesh_ok": true,
+     "mesh_failed_checks": [
+      "***High aspect ratio cells found, Max aspect ratio: 1048.71, number of cells 2"
+     ]
+    }
+   },
+   "uq": {
+    "cl": 0.9763588501885787,
+    "cd": 0.011600148142880426,
+    "ld": 84.16779149392308,
+    "cl_lo": 0.9718619591393958,
+    "cl_hi": 0.9802173305770422,
+    "cd_lo": 0.01078229061842113,
+    "cd_hi": 0.01260841122718952,
+    "ld_lo": 77.0804458728008,
+    "ld_hi": 90.90993419360989,
+    "sd_log_cd": 0.051719268068415515,
+    "sd_cl": 0.0034713871854644687,
+    "group": 0,
+    "confidence_each": 0.9,
+    "confidence_ld": 0.8,
+    "calibrator": "transolver-noslip-v3.cal-v2"
+   }
+  },
+  {
+   "number": 48,
+   "params": {
+    "M": 0.089,
+    "P": 3.556,
+    "XX": 11.907,
+    "aoa": 9.337
+   },
+   "design": {
+    "digits": [
+     0.089,
+     3.556,
+     11.907
+    ],
+    "inlet_speed": 92.989,
+    "aoa_deg": 9.337,
+    "reynolds": 6000007.113845677,
+    "label": "NACA 0.089 3.556 11.907"
+   },
+   "status": "infeasible_geometry",
+   "values": null,
+   "cl": null,
+   "cd": null,
+   "ld": null,
+   "thickness": 0.11908403273031734,
+   "violation": 0.0009159672696826548,
+   "in_distribution": null,
+   "mesh_ok": null,
+   "error": null,
+   "result": null,
+   "uq": null
+  },
+  {
+   "number": 49,
+   "params": {
+    "M": 0.004,
+    "P": 3.566,
+    "XX": 11.725,
+    "aoa": 9.883
+   },
+   "design": {
+    "digits": [
+     0.004,
+     3.566,
+     11.725
+    ],
+    "inlet_speed": 92.989,
+    "aoa_deg": 9.883,
+    "reynolds": 6000007.113845677,
+    "label": "NACA 0.004 3.566 11.725"
+   },
+   "status": "infeasible_geometry",
+   "values": null,
+   "cl": null,
+   "cd": null,
+   "ld": null,
+   "thickness": 0.11726379271480754,
+   "violation": 0.0027362072851924574,
+   "in_distribution": null,
+   "mesh_ok": null,
+   "error": null,
+   "result": null,
+   "uq": null
+  },
+  {
+   "number": 50,
+   "params": {
+    "M": 0.182,
+    "P": 3.248,
+    "XX": 12.251,
+    "aoa": 9.91
+   },
+   "design": {
+    "digits": [
+     0.182,
+     3.248,
+     12.251
+    ],
+    "inlet_speed": 92.989,
+    "aoa_deg": 9.91,
+    "reynolds": 6000007.113845677,
+    "label": "NACA 0.182 3.248 12.251"
+   },
+   "status": "complete",
+   "values": [
+    0.010829118596427677
+   ],
+   "cl": 1.0709705479072194,
+   "cd": 0.010829118596427677,
+   "ld": 98.89729606068886,
+   "thickness": 0.12252444339006101,
+   "violation": 0.0,
+   "in_distribution": true,
+   "mesh_ok": true,
+   "error": null,
+   "result": {
+    "name": "airFoil2D_SST_92.989_9.91_0.182_3.248_12.251",
+    "timings": {
+     "build": 0.041779535999978634,
+     "blockMesh": 6.474925842999994,
+     "checkMesh": 2.866848848999979,
+     "foamToVTK": 2.8183249360000104,
+     "export": 3.6452905719999933,
+     "features": 0.13661016899999368,
+     "inference_call": 3.776187894000003,
+     "coefficients": 0.48296232399999894
+    },
+    "seconds": 20.250163802999992,
+    "forward_ms": 1151.3502939999967,
+    "flags": {
+     "in_distribution": true,
+     "wall_velocity_zero": true,
+     "mesh_quality": "ok",
+     "mesh_ok": true,
+     "mesh_failed_checks": []
+    }
+   },
+   "uq": {
+    "cl": 1.0721495408177608,
+    "cd": 0.012137938871104169,
+    "ld": 88.33044491352172,
+    "cl_lo": 1.0658856742584844,
+    "cl_hi": 1.07752414429616,
+    "cd_lo": 0.011013946700887916,
+    "cd_hi": 0.013559817307992293,
+    "ld_lo": 78.60619727009453,
+    "ld_hi": 97.83270008100665,
+    "sd_log_cd": 0.06873963090909432,
+    "sd_cl": 0.004835408700702808,
+    "group": 0,
+    "confidence_each": 0.9,
+    "confidence_ld": 0.8,
+    "calibrator": "transolver-noslip-v3.cal-v2"
+   }
+  },
+  {
+   "number": 51,
+   "params": {
+    "M": 0.105,
+    "P": 2.222,
+    "XX": 13.933,
+    "aoa": 9.905
+   },
+   "design": {
+    "digits": [
+     0.105,
+     2.222,
+     13.933
+    ],
+    "inlet_speed": 92.989,
+    "aoa_deg": 9.905,
+    "reynolds": 6000007.113845677,
+    "label": "NACA 0.105 2.222 13.933"
+   },
+   "status": "complete",
+   "values": [
+    0.011378222223083177
+   ],
+   "cl": 1.053058129741603,
+   "cd": 0.011378222223083177,
+   "ld": 92.5503219303669,
+   "thickness": 0.1393463935158466,
+   "violation": 0.0,
+   "in_distribution": true,
+   "mesh_ok": true,
+   "error": null,
+   "result": {
+    "name": "airFoil2D_SST_92.989_9.905_0.105_2.222_13.933",
+    "timings": {
+     "build": 0.039210948000004464,
+     "blockMesh": 6.923139911000021,
+     "checkMesh": 3.018426534000014,
+     "foamToVTK": 2.9655528190000098,
+     "export": 3.607652002000009,
+     "features": 0.18458590800000252,
+     "inference_call": 6.5896452220000015,
+     "coefficients": 0.5144451649999837
+    },
+    "seconds": 23.85231050600001,
+    "forward_ms": 1097.6821729999813,
+    "flags": {
+     "in_distribution": true,
+     "wall_velocity_zero": true,
+     "mesh_quality": "ok",
+     "mesh_ok": true,
+     "mesh_failed_checks": []
+    }
+   },
+   "uq": {
+    "cl": 1.0537089231977572,
+    "cd": 0.012322017853215409,
+    "ld": 85.51431557314241,
+    "cl_lo": 1.0495440839299526,
+    "cl_hi": 1.0572824922391613,
+    "cd_lo": 0.011377456332482576,
+    "cd_hi": 0.013494801663443327,
+    "ld_lo": 77.77395400875803,
+    "ld_hi": 92.92784444451134,
+    "sd_log_cd": 0.056417050343679054,
+    "sd_cl": 0.0032150589164047314,
+    "group": 0,
+    "confidence_each": 0.9,
+    "confidence_ld": 0.8,
+    "calibrator": "transolver-noslip-v3.cal-v2"
+   }
+  },
+  {
+   "number": 52,
+   "params": {
+    "M": 2.965,
+    "P": 2.609,
+    "XX": 17.943,
+    "aoa": 9.383
+   },
+   "design": {
+    "digits": [
+     2.965,
+     2.609,
+     17.943
+    ],
+    "inlet_speed": 92.989,
+    "aoa_deg": 9.383,
+    "reynolds": 6000007.113845677,
+    "label": "NACA 2.965 2.609 17.943"
+   },
+   "status": "complete",
+   "values": [
+    0.016100590944061438
+   ],
+   "cl": 1.2177198467689283,
+   "cd": 0.016100590944061438,
+   "ld": 75.63199704903214,
+   "thickness": 0.17945254263046645,
+   "violation": 0.0,
+   "in_distribution": true,
+   "mesh_ok": true,
+   "error": null,
+   "result": {
+    "name": "airFoil2D_SST_92.989_9.383_2.965_2.609_17.943",
+    "timings": {
+     "build": 0.0360422079999978,
+     "blockMesh": 7.035638741,
+     "checkMesh": 3.2213402280000025,
+     "foamToVTK": 3.0229377680000056,
+     "export": 3.764038597999999,
+     "features": 0.16282025099999942,
+     "inference_call": 5.115244868999994,
+     "coefficients": 0.5060229649999997
+    },
+    "seconds": 22.874688579999997,
+    "forward_ms": 1088.4499450000078,
+    "flags": {
+     "in_distribution": true,
+     "wall_velocity_zero": true,
+     "mesh_quality": "ok",
+     "mesh_ok": true,
+     "mesh_failed_checks": []
+    }
+   },
+   "uq": {
+    "cl": 1.214734246024297,
+    "cd": 0.015410253780951759,
+    "ld": 78.82636219306139,
+    "cl_lo": 1.2090105228736738,
+    "cl_hi": 1.2221048656562903,
+    "cd_lo": 0.014117380082158675,
+    "cd_hi": 0.016630303418715624,
+    "ld_lo": 72.69924621537946,
+    "ld_hi": 86.56739838015464,
+    "sd_log_cd": 0.039618756034525304,
+    "sd_cl": 0.002492093503963462,
+    "group": 1,
+    "confidence_each": 0.9,
+    "confidence_ld": 0.8,
+    "calibrator": "transolver-noslip-v3.cal-v2"
+   }
+  },
+  {
+   "number": 53,
+   "params": {
+    "M": 0.074,
+    "P": 2.959,
+    "XX": 11.395,
+    "aoa": 9.526
+   },
+   "design": {
+    "digits": [
+     0.074,
+     2.959,
+     11.395
+    ],
+    "inlet_speed": 92.989,
+    "aoa_deg": 9.526,
+    "reynolds": 6000007.113845677,
+    "label": "NACA 0.074 2.959 11.395"
+   },
+   "status": "infeasible_geometry",
+   "values": null,
+   "cl": null,
+   "cd": null,
+   "ld": null,
+   "thickness": 0.11396340445746347,
+   "violation": 0.006036595542536521,
+   "in_distribution": null,
+   "mesh_ok": null,
+   "error": null,
+   "result": null,
+   "uq": null
+  },
+  {
+   "number": 54,
+   "params": {
+    "M": 0.42,
+    "P": 2.63,
+    "XX": 12.357,
+    "aoa": 9.684
+   },
+   "design": {
+    "digits": [
+     0.42,
+     2.63,
+     12.357
+    ],
+    "inlet_speed": 92.989,
+    "aoa_deg": 9.684,
+    "reynolds": 6000007.113845677,
+    "label": "NACA 0.42 2.63 12.357"
+   },
+   "status": "complete",
+   "values": [
+    0.010738294959230007
+   ],
+   "cl": 1.0705698137256718,
+   "cd": 0.010738294959230007,
+   "ld": 99.6964432240216,
+   "thickness": 0.12358454947304115,
+   "violation": 0.0,
+   "in_distribution": true,
+   "mesh_ok": true,
+   "error": null,
+   "result": {
+    "name": "airFoil2D_SST_92.989_9.684_0.42_2.63_12.357",
+    "timings": {
+     "build": 0.03452041799999961,
+     "blockMesh": 7.025965823000007,
+     "checkMesh": 3.473995058000014,
+     "foamToVTK": 3.3730181660000085,
+     "export": 4.607546681000002,
+     "features": 0.1590072450000264,
+     "inference_call": 8.241799782000015,
+     "coefficients": 0.5728889359999982
+    },
+    "seconds": 27.511522831999997,
+    "forward_ms": 1097.0421210000154,
+    "flags": {
+     "in_distribution": true,
+     "wall_velocity_zero": true,
+     "mesh_quality": "ok",
+     "mesh_ok": true,
+     "mesh_failed_checks": []
+    }
+   },
+   "uq": {
+    "cl": 1.0713445368311818,
+    "cd": 0.01151507856716568,
+    "ld": 93.03840443486287,
+    "cl_lo": 1.0655182323714387,
+    "cl_hi": 1.076343697640119,
+    "cd_lo": 0.010609963842429975,
+    "cd_hi": 0.012641429350310318,
+    "ld_lo": 84.28779711886637,
+    "ld_hi": 101.44650006588586,
+    "sd_log_cd": 0.057909616344055115,
+    "sd_cl": 0.004497631456701928,
+    "group": 0,
+    "confidence_each": 0.9,
+    "confidence_ld": 0.8,
+    "calibrator": "transolver-noslip-v3.cal-v2"
+   }
+  },
+  {
+   "number": 55,
+   "params": {
+    "M": 0.312,
+    "P": 3.088,
+    "XX": 13.253,
+    "aoa": 9.868
+   },
+   "design": {
+    "digits": [
+     0.312,
+     3.088,
+     13.253
+    ],
+    "inlet_speed": 92.989,
+    "aoa_deg": 9.868,
+    "reynolds": 6000007.113845677,
+    "label": "NACA 0.312 3.088 13.253"
+   },
+   "status": "complete",
+   "values": [
+    0.010645082582266003
+   ],
+   "cl": 1.073815057823945,
+   "cd": 0.010645082582266003,
+   "ld": 100.87428157794183,
+   "thickness": 0.13254560303562912,
+   "violation": 0.0,
+   "in_distribution": true,
+   "mesh_ok": true,
+   "error": null,
+   "result": {
+    "name": "airFoil2D_SST_92.989_9.868_0.312_3.088_13.253",
+    "timings": {
+     "build": 0.037206599000001006,
+     "blockMesh": 6.228440250999995,
+     "checkMesh": 2.7683113619999915,
+     "foamToVTK": 2.7153006489999996,
+     "export": 3.5698758839999982,
+     "features": 0.13431824699998174,
+     "inference_call": 4.292464758000023,
+     "coefficients": 0.4850102879999838
+    },
+    "seconds": 20.237503147000012,
+    "forward_ms": 1157.8109220000101,
+    "flags": {
+     "in_distribution": true,
+     "wall_velocity_zero": true,
+     "mesh_quality": "ok",
+     "mesh_ok": true,
+     "mesh_failed_checks": []
+    }
+   },
+   "uq": {
+    "cl": 1.0753523624010373,
+    "cd": 0.011928505097755778,
+    "ld": 90.1498011350436,
+    "cl_lo": 1.070616182723363,
+    "cl_hi": 1.0794161603011145,
+    "cd_lo": 0.01095351151502657,
+    "cd_hi": 0.013146254932513613,
+    "ld_lo": 81.43887276029396,
+    "ld_hi": 98.54521619120204,
+    "sd_log_cd": 0.06031970676424182,
+    "sd_cl": 0.003656106688224828,
+    "group": 0,
+    "confidence_each": 0.9,
+    "confidence_ld": 0.8,
+    "calibrator": "transolver-noslip-v3.cal-v2"
+   }
+  }
+ ],
+ "best": [
+  17
+ ],
+ "shortlist": [
+  17,
+  45,
+  55,
+  46
+ ],
+ "history": [
+  -0.011397205240602223,
+  -0.011397205240602223,
+  -0.011397205240602223,
+  -0.011397205240602223,
+  -0.011397205240602223,
+  -0.011397205240602223,
+  -0.011397205240602223,
+  -0.011397205240602223,
+  -0.011397205240602223,
+  -0.011397205240602223,
+  -0.011397205240602223,
+  -0.011397205240602223,
+  -0.011397205240602223,
+  -0.011397205240602223,
+  -0.011397205240602223,
+  -0.011397205240602223,
+  -0.010517804660792263,
+  -0.010517804660792263,
+  -0.010517804660792263,
+  -0.010517804660792263,
+  -0.010517804660792263,
+  -0.010517804660792263,
+  -0.010517804660792263,
+  -0.010517804660792263,
+  -0.010517804660792263,
+  -0.010517804660792263,
+  -0.010517804660792263,
+  -0.010517804660792263,
+  -0.010517804660792263,
+  -0.010517804660792263,
+  -0.010517804660792263,
+  -0.010517804660792263,
+  -0.010517804660792263,
+  -0.010517804660792263,
+  -0.010517804660792263,
+  -0.010517804660792263,
+  -0.010517804660792263,
+  -0.010517804660792263,
+  -0.010517804660792263,
+  -0.010517804660792263,
+  -0.010517804660792263,
+  -0.010517804660792263,
+  -0.010517804660792263,
+  -0.010517804660792263,
+  -0.010517804660792263,
+  -0.010517804660792263,
+  -0.010517804660792263,
+  -0.010517804660792263,
+  -0.010517804660792263,
+  -0.010517804660792263,
+  -0.010517804660792263,
+  -0.010517804660792263,
+  -0.010517804660792263,
+  -0.010517804660792263,
+  -0.010517804660792263,
+  -0.010517804660792263
+ ],
+ "stopped_because": "no improvement over 4 batches",
+ "seconds": 222.822322797,
+ "screening_model": "transolver-noslip-v3",
+ "verifications": [
+  {
+   "trial": 17,
+   "name": "airFoil2D_SST_92.989_9.565_0.354_2.213_12.284",
+   "converged": true,
+   "design": {
+    "digits": [
+     0.354,
+     2.213,
+     12.284
+    ],
+    "inlet_speed": 92.989,
+    "aoa_deg": 9.565,
+    "reynolds": 6000007.113845677,
+    "label": "NACA 0.354 2.213 12.284"
+   },
+   "objective": 0.010517804660792263,
+   "predicted": {
+    "cl": 1.0528860018198947,
+    "cd": 0.010517804660792263,
+    "ld": 100.10511088352777
+   },
+   "verified": {
+    "cl": 1.056515570696493,
+    "cd": 0.012010914317453488,
+    "ld": 87.96295958595196
+   },
+   "openfoam": {
+    "cl": 1.056465,
+    "cd": 0.01200377
+   },
+   "mesh": {
+    "cells": 282092,
+    "mesh_ok": true,
+    "failed_checks": []
+   },
+   "yplus": {
+    "min": 0.01848759,
+    "max": 0.7318158,
+    "mean": 0.3278752
+   },
+   "resumed_from": 0,
+   "wall_seconds": 1112.338476254,
+   "error": {
+    "cl": -0.0034354144673945835,
+    "cd": -0.12431273899702489,
+    "ld": 0.13803709373501977
+   },
+   "calibrated": {
+    "cl": 1.0529708661719843,
+    "cd": 0.010923259687961435,
+    "ld": 96.3971283528549,
+    "cl_lo": 1.0469933789024426,
+    "cd_hi": 0.01204922264578729,
+    "ld_lo": 86.8930228680352,
+    "calibrator": "transolver-noslip-v3.cal-v2"
+   },
+   "bounds_hold": {
+    "cl_lo": true,
+    "cd_hi": true,
+    "ld_lo": true
+   },
+   "error_calibrated": {
+    "cl": -0.0033550897145528365,
+    "cd": -0.09055552314710487,
+    "ld": 0.09588318545218563
+   }
+  },
+  {
+   "trial": 45,
+   "name": "airFoil2D_SST_92.989_9.609_0.236_2.983_12.512",
+   "converged": true,
+   "design": {
+    "digits": [
+     0.236,
+     2.983,
+     12.512
+    ],
+    "inlet_speed": 92.989,
+    "aoa_deg": 9.609,
+    "reynolds": 6000007.113845677,
+    "label": "NACA 0.236 2.983 12.512"
+   },
+   "objective": 0.010623079889587168,
+   "predicted": {
+    "cl": 1.0453150487210106,
+    "cd": 0.010623079889587168,
+    "ld": 98.40037537001271
+   },
+   "verified": {
+    "cl": 1.0491916824031584,
+    "cd": 0.01204186381811748,
+    "ld": 87.12867860410498
+   },
+   "openfoam": {
+    "cl": 1.049141,
+    "cd": 0.01203414
+   },
+   "mesh": {
+    "cells": 282310,
+    "mesh_ok": true,
+    "failed_checks": []
+   },
+   "yplus": {
+    "min": 0.02028744,
+    "max": 0.7258133,
+    "mean": 0.3264628
+   },
+   "resumed_from": 0,
+   "wall_seconds": 1373.888774256,
+   "error": {
+    "cl": -0.0036948764912703874,
+    "cd": -0.11782095778194175,
+    "ld": 0.12936838876122564
+   },
+   "calibrated": {
+    "cl": 1.0457848254874955,
+    "cd": 0.011624219862039873,
+    "ld": 89.96602248574264,
+    "cl_lo": 1.0400220179840762,
+    "cd_hi": 0.012810333090135831,
+    "ld_lo": 81.18618077034316,
+    "calibrator": "transolver-noslip-v3.cal-v2"
+   },
+   "bounds_hold": {
+    "cl_lo": true,
+    "cd_hi": true,
+    "ld_lo": true
+   },
+   "error_calibrated": {
+    "cl": -0.003247125356407264,
+    "cd": -0.03468266726694284,
+    "ld": 0.032564982358219606
+   }
+  },
+  {
+   "trial": 55,
+   "name": "airFoil2D_SST_92.989_9.868_0.312_3.088_13.253",
+   "converged": true,
+   "design": {
+    "digits": [
+     0.312,
+     3.088,
+     13.253
+    ],
+    "inlet_speed": 92.989,
+    "aoa_deg": 9.868,
+    "reynolds": 6000007.113845677,
+    "label": "NACA 0.312 3.088 13.253"
+   },
+   "objective": 0.010645082582266003,
+   "predicted": {
+    "cl": 1.073815057823945,
+    "cd": 0.010645082582266003,
+    "ld": 100.87428157794183
+   },
+   "verified": {
+    "cl": 1.078028273378291,
+    "cd": 0.012422705522390864,
+    "ld": 86.77886402726341
+   },
+   "openfoam": {
+    "cl": 1.077975,
+    "cd": 0.01241245
+   },
+   "mesh": {
+    "cells": 282092,
+    "mesh_ok": true,
+    "failed_checks": []
+   },
+   "yplus": {
+    "min": 0.02184303,
+    "max": 0.7060083,
+    "mean": 0.3216967
+   },
+   "resumed_from": 0,
+   "wall_seconds": 1554.2639042,
+   "error": {
+    "cl": -0.003908260718564394,
+    "cd": -0.1430946694277545,
+    "ld": 0.1624291549408857
+   },
+   "calibrated": {
+    "cl": 1.0753523624010373,
+    "cd": 0.011928505097755778,
+    "ld": 90.1498011350436,
+    "cl_lo": 1.070616182723363,
+    "cd_hi": 0.013146254932513613,
+    "ld_lo": 81.43887276029396,
+    "calibrator": "transolver-noslip-v3.cal-v2"
+   },
+   "bounds_hold": {
+    "cl_lo": true,
+    "cd_hi": true,
+    "ld_lo": true
+   },
+   "error_calibrated": {
+    "cl": -0.0024822270837741123,
+    "cd": -0.039782028459447255,
+    "ld": 0.038845139834063076
+   }
+  },
+  {
+   "trial": 46,
+   "name": "airFoil2D_SST_92.989_9.232_0.871_3.871_13.666",
+   "converged": true,
+   "design": {
+    "digits": [
+     0.871,
+     3.871,
+     13.666
+    ],
+    "inlet_speed": 92.989,
+    "aoa_deg": 9.232,
+    "reynolds": 6000007.113845677,
+    "label": "NACA 0.871 3.871 13.666"
+   },
+   "objective": 0.010999544136753373,
+   "predicted": {
+    "cl": 1.068566994139046,
+    "cd": 0.010999544136753373,
+    "ld": 97.14647996807298
+   },
+   "verified": {
+    "cl": 1.0705281530937185,
+    "cd": 0.01214746664959002,
+    "ld": 88.12768818178637
+   },
+   "openfoam": {
+    "cl": 1.07048,
+    "cd": 0.01213304
+   },
+   "mesh": {
+    "cells": 279258,
+    "mesh_ok": true,
+    "failed_checks": []
+   },
+   "yplus": {
+    "min": 0.01705481,
+    "max": 0.6480113,
+    "mean": 0.3097346
+   },
+   "resumed_from": 0,
+   "wall_seconds": 1223.427761471,
+   "error": {
+    "cl": -0.001831954581488458,
+    "cd": -0.09449892277542413,
+    "ld": 0.10233777797147021
+   },
+   "calibrated": {
+    "cl": 1.070873170354418,
+    "cd": 0.011974934953762005,
+    "ld": 89.42622022493711,
+    "cl_lo": 1.0662353534709026,
+    "cd_hi": 0.013228242228605162,
+    "ld_lo": 80.60295049369765,
+    "calibrator": "transolver-noslip-v3.cal-v2"
+   },
+   "bounds_hold": {
+    "cl_lo": true,
+    "cd_hi": true,
+    "ld_lo": true
+   },
+   "error_calibrated": {
+    "cl": 0.00032228695686564707,
+    "cd": -0.014203101009035334,
+    "ld": 0.014734665914215085
+   }
+  }
+ ],
+ "recommendation": {
+  "trial": 17,
+  "design": {
+   "digits": [
+    0.354,
+    2.213,
+    12.284
+   ],
+   "inlet_speed": 92.989,
+   "aoa_deg": 9.565,
+   "reynolds": 6000007.113845677,
+   "label": "NACA 0.354 2.213 12.284"
+  },
+  "verified": {
+   "cl": 1.056515570696493,
+   "cd": 0.012010914317453488,
+   "ld": 87.96295958595196
+  },
+  "predicted": {
+   "cl": 1.0528860018198947,
+   "cd": 0.010517804660792263,
+   "ld": 100.10511088352777
+  },
+  "optimiser_first_choice": 17,
+  "first_choice_meets_requirements": true,
+  "regret": -0.0,
+  "regret_quantity": "cd",
+  "n_verified": 4,
+  "n_meeting_requirements": 4
+ },
+ "cost_usd": 1.8486
+}

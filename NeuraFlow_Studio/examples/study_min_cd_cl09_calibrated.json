@@ -1,0 +1,28 @@
+{
+ "name": "minCd_Re3e6_t12_cl09_calibrated",
+ "space": {
+  "family": 4,
+  "m": [0.0, 6.0],
+  "p4": [2.0, 6.0],
+  "l": [0.0, 4.0],
+  "p5": [3.0, 8.0],
+  "q_values": [0],
+  "xx": [10.0, 18.0],
+  "reynolds": [3000000.0, 3000000.0],
+  "aoa": [0.0, 8.0],
+  "constraints": [
+   {"quantity": "thickness", "kind": "min", "bound": 0.12},
+   {"quantity": "cl", "kind": "min", "bound": 0.9}
+  ]
+ },
+ "objective": "min_cd",
+ "n_initial": 16,
+ "batch_size": 8,
+ "max_evaluations": 64,
+ "shortlist_size": 3,
+ "diversity": 0.1,
+ "patience_batches": 4,
+ "seed": 11,
+ "robust": "calibrated",
+ "calibrator": "transolver-noslip-v1.cal-v2"
+}

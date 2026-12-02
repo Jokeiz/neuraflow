@@ -1,0 +1,22 @@
+{
+ "name": "ft-deep-mix-e100",
+ "notes": "Field model v3 candidate (11 November 2026): heavier, and trained to be indifferent to the point mix. Starts from v2 (ft-wall-e100, last) with four more Transolver blocks whose output layers start at zero, so it computes exactly what v2 computed until training moves them (8 to 12 blocks, 3.3 to about 4.9 million parameters). Every training sample draws its share of surface nodes log uniformly between 0.4 and 4 percent, which covers v2's training batches (about 3.2 percent) and the full meshes it is scored on (about 0.6 percent), so that one full mesh pass may be enough at inference. Same losses as v2; TF32 as for v2.",
+ "init": "run:ft-wall-e100/last",
+ "add_layers": 4,
+ "epochs": 100,
+ "lr": 0.0001,
+ "warmup_frac": 0.05,
+ "extra_inputs": [
+  "log_sdf"
+ ],
+ "wall_eps_small": 0.0002,
+ "w_band": 0.5,
+ "band_delta": 0.02,
+ "w_surf_p": 0.5,
+ "mix_surface": [
+  0.004,
+  0.04
+ ],
+ "amp": "tf32",
+ "time_budget_h": 4.0
+}

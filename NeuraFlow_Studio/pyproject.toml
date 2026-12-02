@@ -1,0 +1,49 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "neuraflow-studio"
+version = "0.1.0"
+description = "NeuraFlow Studio: AI accelerated aerodynamic design with CFD verification"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [
+  { name = "Shlok Pathak" },
+  { name = "Amirah Almashharawi" },
+  { name = "Hafsa Harmain" },
+  { name = "Umna Resham" },
+]
+dependencies = [
+  "numpy>=1.24,<2.3",
+]
+
+[project.optional-dependencies]
+cfd = ["pyvista==0.44.2", "vtk==9.3.1", "airfrans==0.1.5.1", "scipy>=1.10"]
+ml = ["torch>=2.2"]
+optimize = ["optuna>=4.0,<5", "scipy>=1.10"]  # Optuna 5 changed its samplers; the study tests pin the 4.x behaviour
+api = ["fastapi>=0.110", "pydantic>=2.6", "sqlalchemy>=2.0", "uvicorn>=0.29", "httpx>=0.27"]
+dev = ["pytest>=8", "ruff>=0.5"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+neuraflow = ["cfd/templates/airfoil2d/**/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "."]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B"]
+ignore = ["E731", "B905", "B008", "E702"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/neuraflow/geometry/*" = ["E741"]
+"services/workers/*" = ["E741"]
+"scripts/*" = ["E402"]

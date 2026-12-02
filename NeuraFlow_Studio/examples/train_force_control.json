@@ -1,0 +1,24 @@
+{
+ "name": "ft-cont-l1-e40",
+ "notes": "Control for the v3 candidate: the same start (v2), data, batches with every surface node, schedule and precision, without the pressure force loss. Separates the effect of the new loss from the effect of 40 more epochs.",
+ "init": "run:ft-wall-e100/last",
+ "epochs": 40,
+ "lr": 2e-05,
+ "warmup_frac": 0.1,
+ "lr_floor": 0.05,
+ "w_band": 0.5,
+ "band_delta": 0.02,
+ "w_surf_p": 0.5,
+ "w_force": 0.0,
+ "force_floor_cd": 0.001,
+ "force_floor_cl": 0.1,
+ "force_cap": 2.0,
+ "all_surface": true,
+ "extra_inputs": [
+  "log_sdf"
+ ],
+ "wall_eps_small": 0.0002,
+ "amp": "tf32",
+ "time_budget_h": 2.5,
+ "force_power": 1
+}

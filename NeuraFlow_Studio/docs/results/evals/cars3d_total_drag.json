@@ -1,0 +1,113 @@
+{
+ "what": "total drag = car Transolver pressure drag + friction model (ridge on configuration and frontal area)",
+ "friction_label": "dataset total Cd minus Cd from the CFD surface pressure (our integration)",
+ "friction_mean": 0.025352551591233705,
+ "friction_sd": 0.007906943930281896,
+ "friction_share_of_total_mean": 0.09708195596211326,
+ "label_scatter_note": "dataset Cd scatters by about 0.006 over converged iterations (mean Std Cd)",
+ "test_1154_samples": {
+  "pressure_only_vs_total": {
+   "n": 1154,
+   "r2": -0.5462219558476631,
+   "mae": 0.02260581337034541,
+   "mean_abs_pct": 8.619944168667175,
+   "median_abs_pct": 8.402489889445086,
+   "mean_signed_pct": -8.506475281165239
+  },
+  "ai_total": {
+   "n": 1154,
+   "r2": 0.6522217667688973,
+   "mae": 0.00952679841866123,
+   "mean_abs_pct": 3.620726313056497,
+   "median_abs_pct": 3.0134833872425464,
+   "mean_signed_pct": 1.1919730226530947
+  },
+  "cfd_pressure_plus_friction_model": {
+   "n": 1154,
+   "r2": 0.8733878158717328,
+   "mae": 0.005620424435555464,
+   "mean_abs_pct": 2.13655787769295,
+   "median_abs_pct": 1.7552004484948436,
+   "mean_signed_pct": -0.009747292392992496
+  },
+  "friction_model": {
+   "n": 1154,
+   "r2": 0.1597847310153473,
+   "mae": 0.005620424435555464,
+   "mean_abs_pct": 29.522585222506493,
+   "median_abs_pct": 17.70116844760888,
+   "mean_signed_pct": 12.706223002923453
+  },
+  "ai_pressure_vs_cfd_pressure": {
+   "n": 1154,
+   "r2": 0.6709629549593892,
+   "mae": 0.010658468042966746,
+   "mean_abs_pct": 4.528173190007989,
+   "median_abs_pct": 3.7556725170324974,
+   "mean_signed_pct": 1.420768584844369
+  }
+ },
+ "test_150_full_resolution": {
+  "pressure_only_vs_total": {
+   "n": 150,
+   "r2": -0.3277548622544384,
+   "mae": 0.024010985120011236,
+   "mean_abs_pct": 9.584823585260686,
+   "median_abs_pct": 9.480904002243012,
+   "mean_signed_pct": -9.584823585260686
+  },
+  "ai_total": {
+   "n": 150,
+   "r2": 0.8652051027161276,
+   "mae": 0.006349375469829198,
+   "mean_abs_pct": 2.523444535328866,
+   "median_abs_pct": 2.1862409321354512,
+   "mean_signed_pct": 1.5644825922503245
+  },
+  "cfd_pressure_plus_friction_model": {
+   "n": 150,
+   "r2": 0.8563801356185895,
+   "mae": 0.006297585213471591,
+   "mean_abs_pct": 2.5067988090597706,
+   "median_abs_pct": 2.0017964872236074,
+   "mean_signed_pct": 1.2148235167848398
+  },
+  "ai_pressure_vs_cfd_pressure": {
+   "n": 150,
+   "r2": 0.8536287191451781,
+   "mae": 0.00716876889257177,
+   "mean_abs_pct": 3.16047996852702,
+   "median_abs_pct": 2.789539640010608,
+   "mean_signed_pct": 0.48157139586742476
+  }
+ },
+ "final_model": {
+  "features": [
+   "D",
+   "E",
+   "F",
+   "N",
+   "S",
+   "WM",
+   "WW",
+   "WWC",
+   "WWS",
+   "frontal_area"
+  ],
+  "coef": [
+   -0.0012938560956902616,
+   0.0001818759231532411,
+   -0.0011251731683328582,
+   0.0009432972451796154,
+   0.0012938560956902616,
+   0.0,
+   0.00021316975099482278,
+   -0.0012702502312917693,
+   0.0010570804802969374,
+   -0.012199057193855185
+  ],
+  "intercept": 0.05510277070812092,
+  "alpha": 1.0
+ },
+ "limits": "friction labels come from the test cars (out of fold); refitting on the training split needs the Kaggle preprocessing output; the friction model explains little of the variation (label scatter)"
+}

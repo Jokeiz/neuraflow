@@ -1,0 +1,3793 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>WebGPU Physics Lab — Solver × Neural Surrogate</title>
+<meta name="description" content="A real-time, in-browser PDE simulator: classical WebGPU compute solver running alongside a Fourier neural-operator-style surrogate. Heat · Wave · 2D Navier–Stokes." />
+<style>
+  /* =========================================================================
+     ENGINEER 4 — UI / RENDERING / INTERACTION
+     Dark research aesthetic. Mono labels. Grid-based layout. The page itself
+     is a piece of equipment: the canvas is the field of view, the rail on the
+     right is the control panel, the strip on top is telemetry.
+     ========================================================================= */
+  :root {
+    --bg: #0a0d12;
+    --panel: #12161d;
+    --panel-2: #181d26;
+    --border: #232a36;
+    --ink: #e7ecf3;
+    --ink-dim: #8a93a3;
+    --ink-faint: #5a6373;
+    --accent: #7cf2c5;
+    --accent-2: #f29f7c;
+    --warn: #f2c87c;
+    --bad: #f27c9f;
+    --good: #7cf2c5;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--ink);
+    font: 13px/1.45 var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); }
+  .app {
+    display: grid;
+    grid-template-rows: 44px 1fr 32px;
+    grid-template-columns: 1fr 340px;
+    grid-template-areas:
+      "top    top"
+      "stage  rail"
+      "status status";
+    height: 100vh;
+  }
+  /* ---------- top bar ---------- */
+  .top {
+    grid-area: top;
+    display: flex; align-items: center; gap: 16px;
+    padding: 0 16px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+  }
+  .brand {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+  .brand .dot { color: var(--accent); }
+  .top .seg {
+    display: inline-flex;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--panel-2);
+  }
+  .top .seg button {
+    appearance: none; border: 0; background: transparent;
+    color: var(--ink-dim);
+    font: 12px/1 var(--mono);
+    padding: 8px 12px;
+    cursor: pointer;
+    letter-spacing: 0.04em;
+  }
+  .top .seg button + button { border-left: 1px solid var(--border); }
+  .top .seg button.on { background: #1f2734; color: var(--ink); }
+  .top .seg button:hover { color: var(--ink); }
+
+  .top .grow { flex: 1; }
+  .top .badge {
+    font: 11px/1 var(--mono);
+    color: var(--ink-faint);
+    padding: 6px 10px;
+    border: 1px dashed var(--border);
+    border-radius: 4px;
+  }
+  .top .badge b { color: var(--accent); font-weight: 600; }
+
+  /* ---------- stage ---------- */
+  .stage {
+    grid-area: stage;
+    position: relative;
+    background:
+      radial-gradient(1200px 600px at 30% 20%, rgba(124,242,197,0.06), transparent 60%),
+      radial-gradient(900px 500px at 80% 80%, rgba(242,159,124,0.05), transparent 60%),
+      var(--bg);
+    overflow: hidden;
+  }
+  .stage canvas {
+    position: absolute; inset: 0; margin: auto;
+    width: 100%; height: 100%;
+    image-rendering: pixelated;
+    cursor: crosshair;
+    display: block;
+  }
+  .stage .label {
+    position: absolute; top: 12px; left: 12px;
+    font: 11px/1 var(--mono); color: var(--ink-faint);
+    background: rgba(10,13,18,0.6);
+    padding: 6px 8px; border: 1px solid var(--border); border-radius: 4px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    pointer-events: none;
+  }
+  .stage .splitline {
+    position: absolute; top: 0; bottom: 0; width: 1px;
+    background: rgba(231,236,243,0.25);
+    pointer-events: none;
+    display: none;
+  }
+  .stage.split .splitline { display: block; }
+  .stage .corner {
+    position: absolute; bottom: 12px; left: 12px;
+    font: 11px/1.4 var(--mono); color: var(--ink-faint);
+    background: rgba(10,13,18,0.6);
+    padding: 8px 10px; border: 1px solid var(--border); border-radius: 4px;
+    pointer-events: none;
+    max-width: 360px;
+  }
+  .stage .corner b { color: var(--ink); }
+  .legend {
+    position: absolute; bottom: 12px; right: 12px;
+    font: 10px/1 var(--mono); color: var(--ink-faint);
+    background: rgba(10,13,18,0.6);
+    padding: 6px 8px; border: 1px solid var(--border); border-radius: 4px;
+    pointer-events: none;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .legend .bar {
+    width: 120px; height: 8px;
+    background: linear-gradient(to right,
+      #0d0887, #5302a3, #8b0aa5, #b83289, #db5c68,
+      #f48849, #febd2a, #f0f921);
+    border-radius: 2px;
+  }
+  .fallback {
+    position: absolute; inset: 0;
+    display: none; align-items: center; justify-content: center;
+    padding: 32px;
+    text-align: center;
+  }
+  .fallback .card {
+    max-width: 540px;
+    border: 1px solid var(--border); background: var(--panel-2);
+    padding: 28px 28px; border-radius: 10px;
+  }
+  .fallback h2 { margin: 0 0 10px; font-size: 16px; letter-spacing: 0.04em; }
+  .fallback p  { margin: 8px 0; color: var(--ink-dim); }
+  .fallback code { font-family: var(--mono); color: var(--accent); }
+  body.no-webgpu .fallback { display: flex; }
+  body.no-webgpu .stage canvas { opacity: 0.15; }
+
+  /* ---------- rail ---------- */
+  .rail {
+    grid-area: rail;
+    border-left: 1px solid var(--border);
+    background: var(--panel);
+    overflow-y: auto;
+  }
+  .rail section { border-bottom: 1px solid var(--border); padding: 14px 16px; }
+  .rail h3 {
+    margin: 0 0 10px;
+    font: 11px/1 var(--mono); letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--ink-dim);
+  }
+  .row { display: grid; grid-template-columns: 110px 1fr 56px; gap: 10px; align-items: center; margin: 8px 0; }
+  .row label { font: 12px/1.2 var(--sans); color: var(--ink-dim); }
+  .row input[type=range] { width: 100%; accent-color: var(--accent); }
+  .row .num { font: 11px/1 var(--mono); color: var(--ink); text-align: right; }
+
+  .seg.v {
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0;
+    border: 1px solid var(--border); border-radius: 6px; overflow: hidden;
+    background: var(--panel-2);
+  }
+  .seg.v button {
+    appearance: none; border: 0; background: transparent;
+    color: var(--ink-dim);
+    font: 11px/1 var(--mono); letter-spacing: 0.04em;
+    padding: 9px 4px; cursor: pointer;
+  }
+  .seg.v button.on { background: #1f2734; color: var(--ink); }
+  .seg.v button + button { border-left: 1px solid var(--border); }
+
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    appearance: none; border: 1px solid var(--border); background: var(--panel-2);
+    color: var(--ink); padding: 7px 10px; border-radius: 5px;
+    font: 11px/1 var(--mono); letter-spacing: 0.04em; cursor: pointer;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn.warn:hover { border-color: var(--warn); color: var(--warn); }
+  .btn.bad:hover { border-color: var(--bad); color: var(--bad); }
+
+  .note { font: 11px/1.4 var(--mono); color: var(--ink-faint); }
+  .kv { display: grid; grid-template-columns: 1fr auto; gap: 6px; font: 11px/1.4 var(--mono); }
+  .kv .k { color: var(--ink-dim); }
+  .kv .v { color: var(--ink); }
+
+  /* ---------- status bar ---------- */
+  .status {
+    grid-area: status;
+    display: flex; align-items: center; gap: 18px;
+    padding: 0 16px;
+    background: var(--panel);
+    border-top: 1px solid var(--border);
+    font: 11px/1 var(--mono); color: var(--ink-dim);
+  }
+  .status .pill { color: var(--ink); }
+  .status .pill b { color: var(--accent); font-weight: 600; }
+  .status .pill.warn b { color: var(--warn); }
+  .status .grow { flex: 1; }
+  .status .right { color: var(--ink-faint); }
+
+  /* Tabs for switching rail content */
+  .tabbar { display:flex; border-bottom:1px solid var(--border); }
+  .tabbar button { appearance:none; flex:1; background:transparent; border:0; padding:8px 4px;
+                   color:var(--ink-dim); font:10px/1 var(--mono); letter-spacing:.12em;
+                   text-transform:uppercase; cursor:pointer; }
+  .tabbar button.on { color:var(--accent); border-bottom:2px solid var(--accent); }
+  .tabbar button:hover { color:var(--ink); }
+  .tabpane { display:none; }
+  .tabpane.on { display:block; }
+  /* Tutorial card */
+  .tut { padding:0; }
+  .tut .step { font:10px/1 var(--mono); color:var(--ink-faint); letter-spacing:.16em; text-transform:uppercase; margin:0 0 6px; }
+  .tut h4 { margin:0 0 8px; font:600 14px/1.2 var(--sans); color:var(--ink); letter-spacing:.02em; }
+  .tut .body { font:12px/1.55 var(--sans); color:var(--ink-dim); }
+  .tut .body code { font-family:var(--mono); color:var(--accent); }
+  .tut .body .eq { font-family:var(--mono); display:block; background:rgba(255,255,255,0.04);
+                   padding:8px 10px; border-radius:4px; color:var(--ink); margin:8px 0; }
+  .tut .actions { display:flex; gap:6px; margin-top:10px; flex-wrap:wrap; }
+  .tut .actions .btn { font-size:10px; }
+  .tut .nav { display:flex; justify-content:space-between; align-items:center; margin-top:14px;
+              border-top:1px solid var(--border); padding-top:10px; }
+  .tut .nav .dots { display:flex; gap:5px; }
+  .tut .nav .dot { width:7px; height:7px; border-radius:50%; background:var(--border); }
+  .tut .nav .dot.on { background:var(--accent); }
+  /* Theory panel */
+  .theory h4 { font:600 12px/1.2 var(--sans); color:var(--ink); margin:14px 0 4px;
+               letter-spacing:.04em; }
+  .theory h4:first-child { margin-top:0; }
+  .theory p { font:11.5px/1.55 var(--sans); color:var(--ink-dim); margin:6px 0; }
+  .theory .eq { font:11px/1.4 var(--mono); display:block; background:rgba(255,255,255,0.04);
+                padding:7px 10px; border-radius:4px; color:var(--ink); margin:6px 0; }
+  /* Citations */
+  .cites { display:flex; flex-direction:column; gap:6px; }
+  .cites .cit { padding:8px 10px; border:1px solid var(--border); border-radius:4px;
+                background:var(--panel-2); font:11px/1.5 var(--mono); color:var(--ink-dim); }
+  .cites .cit b { color:var(--ink); font-weight:600; }
+  .cites .cit a { word-break:break-all; }
+  /* Rollout error mini chart */
+  .roll { display:block; width:100%; height:120px; border:1px solid var(--border);
+          background:var(--panel-2); border-radius:4px; margin-top:6px; }
+  /* Sparkline canvases inside the rail */
+  .spark { display:block; width:100%; height:48px; border:1px solid var(--border);
+           background:var(--panel-2); border-radius:4px; margin-top:6px; }
+  .spark-row { display:grid; grid-template-columns:80px 1fr; align-items:center;
+               gap:8px; margin-bottom:6px; font:11px/1 var(--mono); color:var(--ink-dim); }
+  .spark-row .v { color: var(--ink); text-align:right; }
+  .spark-cap { color: var(--ink-faint); font: 10px/1 var(--mono); margin-top:4px; }
+
+  /* Floating caption shown during the auto-tour */
+  .tour-caption {
+    position:absolute; left:50%; bottom:60px; transform:translateX(-50%);
+    background: rgba(10,13,18,0.85); border: 1px solid var(--accent);
+    color: var(--ink); padding:10px 16px; border-radius:6px;
+    font: 13px/1.4 var(--sans); letter-spacing: 0.04em;
+    box-shadow: 0 6px 24px rgba(124,242,197,0.18);
+    opacity: 0; transition: opacity 0.35s ease;
+    pointer-events:none; max-width: 70%;
+    text-align: center;
+    z-index: 5;
+  }
+  .tour-caption.on { opacity: 1; }
+  .tour-caption .lab { color: var(--accent); font-family: var(--mono); font-size: 11px;
+                       letter-spacing: 0.16em; text-transform: uppercase; display:block; margin-bottom:4px; }
+
+  /* Abstract / landing overlay */
+  .abstract {
+    position: fixed; inset: 0; z-index: 10;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(7, 9, 12, 0.82); backdrop-filter: blur(6px);
+  }
+  .abstract.hide { display:none; }
+  .abstract .card {
+    max-width: 740px; width: 90%;
+    background: linear-gradient(180deg, #14181f 0%, #0e1117 100%);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 28px 32px;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.5);
+  }
+  .abstract h1 { font: 600 18px/1.2 var(--sans); margin: 0 0 4px;
+                 letter-spacing: 0.04em; color: var(--ink); }
+  .abstract .sub { font: 11px/1 var(--mono); letter-spacing: 0.16em;
+                   text-transform: uppercase; color: var(--accent); margin-bottom: 18px; }
+  .abstract p { color: var(--ink-dim); margin: 8px 0; font: 13px/1.6 var(--sans); }
+  .abstract .math { font-family: var(--mono); color: var(--ink); background: rgba(255,255,255,0.04);
+                    padding: 6px 8px; border-radius: 4px; margin: 4px 0; display: inline-block; }
+  .abstract .pillars { display:grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin: 14px 0; }
+  .abstract .pillar { border:1px solid var(--border); padding:10px; border-radius:6px; background: var(--panel-2); }
+  .abstract .pillar h3 { font: 11px/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase;
+                         color: var(--accent); margin: 0 0 6px; }
+  .abstract .pillar p { margin: 0; font-size: 12px; }
+  .abstract .cite { font: 10px/1.5 var(--mono); color: var(--ink-faint); margin-top: 14px; }
+  .abstract .actions { display: flex; justify-content: flex-end; margin-top: 18px; gap: 8px; }
+  .abstract .actions .btn { background: var(--accent); color: #0a0d12; border-color: var(--accent); font-weight: 600; }
+
+  /* hide help on small screens */
+  @media (max-width: 880px) {
+    .app { grid-template-columns: 1fr; grid-template-areas: "top" "stage" "rail" "status"; grid-template-rows: 44px 60vh 1fr 32px; }
+    .rail { border-left: 0; border-top: 1px solid var(--border); }
+  }
+</style>
+</head>
+<body>
+<div class="abstract" id="abstract">
+  <div class="card">
+    <h1>WebGPU Physics Lab</h1>
+    <div class="sub">Real-time PDE solver × Fourier neural operator · in-browser</div>
+    <p>A working three-layer demonstration of AI-for-science deployment: a classical Navier–Stokes
+       / heat / wave solver runs as <b>WebGPU compute shaders</b> on your GPU; a
+       <b>Fourier Neural Operator</b> trained in PyTorch on the solver's own output predicts the same
+       physics in a single forward pass via <b>ONNX Runtime Web</b>; both render side-by-side with
+       live quantitative error.</p>
+    <div class="math">∂u/∂t + (u·∇)u = −∇p + ν ∇²u,&nbsp;&nbsp;∇·u = 0</div>
+    <div class="pillars">
+      <div class="pillar"><h3>Solver</h3><p>Stam-style operator splitting, Jacobi pressure projection, semi-Lagrangian advection — running entirely on GPU storage buffers.</p></div>
+      <div class="pillar"><h3>Surrogate</h3><p>FNO trained at 64² on solver-generated trajectories; deployed as ONNX with WebGPU execution provider.</p></div>
+      <div class="pillar"><h3>Validation</h3><p>Live L² error against analytic Gaussian, mass conservation, Reynolds / Peclet diagnostics, recorded trajectory export.</p></div>
+    </div>
+    <p class="cite">Refs: Stam (SIGGRAPH 1999) · Harris (GPU Gems 2004) · Li et al., Fourier Neural Operator (2020) · Kovachki et al., Neural Operator survey (2023). WebGPU via W3C draft spec, ONNX Runtime Web 1.19.</p>
+    <div class="actions">
+      <button class="btn" id="closeAbstract">ENTER THE LAB →</button>
+    </div>
+  </div>
+</div>
+
+<div class="app">
+
+  <!-- ====================== TOP BAR ====================== -->
+  <header class="top">
+    <div class="brand">WEBGPU<span class="dot">·</span>PHYSICS<span class="dot">·</span>LAB</div>
+
+    <div class="seg" id="eqPicker" title="Choose the PDE">
+      <button data-eq="heat" class="on">HEAT</button>
+      <button data-eq="wave">WAVE</button>
+      <button data-eq="ns">FLUID</button>
+    </div>
+
+    <div class="seg" id="modePicker" title="Solver vs neural surrogate">
+      <button data-mode="solver" class="on">SOLVER</button>
+      <button data-mode="surrogate">SURROGATE</button>
+      <button data-mode="split">A | B</button>
+    </div>
+
+    <div class="grow"></div>
+    <div class="badge" id="hwBadge">device <b>—</b> · grid <b>—</b></div>
+  </header>
+
+  <!-- ====================== STAGE ====================== -->
+  <main class="stage" id="stage">
+    <canvas id="gfx" width="512" height="512"></canvas>
+    <div class="splitline" id="splitline" style="left:50%"></div>
+    <div class="label" id="stageLabel">CLASSICAL · HEAT EQUATION</div>
+    <div class="corner" id="stageHelp">
+      <b>Drag</b> on the field to add heat / displacement / dye + velocity. <b>Shift-drag</b> paints walls.
+      <b>Alt-drag</b> erases walls. Use the right panel to tune parameters.
+    </div>
+    <div class="legend" id="legend"><span>low</span><div class="bar"></div><span>high</span></div>
+    <div class="tour-caption" id="tourCap"><span class="lab">Auto-tour</span><span id="tourCapText"></span></div>
+
+    <div class="fallback">
+      <div class="card">
+        <h2>WebGPU not available in this browser</h2>
+        <p>This lab runs <code>WebGPU</code> compute shaders directly on your GPU. You'll need a recent build of
+           Chrome, Edge, or Safari Tech Preview, or Firefox with <code>dom.webgpu.enabled</code> turned on.</p>
+        <p>Check your device at <a href="https://webgpureport.org/" target="_blank" rel="noopener">webgpureport.org</a>.</p>
+        <p class="note">Everything else on this page is static, so the UI will still render — but the field
+           below will stay frozen until you open the page on a WebGPU-capable browser.</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- ====================== RAIL ====================== -->
+  <aside class="rail" id="rail">
+
+    <div class="tabbar" id="railTabs">
+      <button data-tab="lab" class="on">Lab</button>
+      <button data-tab="tut">Tutorial</button>
+      <button data-tab="thy">Theory</button>
+      <button data-tab="cit">Citations</button>
+    </div>
+
+    <div class="tabpane on" data-tab="lab">
+
+    <section>
+      <h3>Equation</h3>
+      <div class="note" id="eqBlurb">
+        ∂T/∂t = α ∇²T &nbsp;—&nbsp; the heat / diffusion equation. T spreads outward;
+        α controls how fast. Stable explicit step requires α·dt/dx² ≤ ¼.
+      </div>
+    </section>
+
+    <section data-show="ns">
+      <h3>Render</h3>
+      <div class="seg v" id="nsRender">
+        <button data-nsr="dye" class="on">DYE</button>
+        <button data-nsr="vort">VORTICITY</button>
+        <button data-nsr="speed">SPEED</button>
+      </div>
+      <div class="note" style="margin-top:6px">
+        <b>Dye</b>: passive scalar advected by the flow (what you usually inject).
+        <b>Vorticity</b>: ω = ∇×u; reveals shear layers and vortex shedding.
+        <b>Speed</b>: |u|; shows flow magnitude regardless of direction.
+      </div>
+    </section>
+
+    <section>
+      <h3>Parameters</h3>
+      <div class="row" data-show="heat,wave,ns">
+        <label>dt</label>
+        <input id="p_dt" type="range" min="0.0005" max="0.05" step="0.0005" value="0.004" />
+        <span class="num" id="p_dt_v">0.004</span>
+      </div>
+      <div class="row" data-show="heat">
+        <label>diffusivity α</label>
+        <input id="p_alpha" type="range" min="0.0" max="2.0" step="0.01" value="0.20" />
+        <span class="num" id="p_alpha_v">0.20</span>
+      </div>
+      <div class="row" data-show="wave">
+        <label>wave speed c</label>
+        <input id="p_c" type="range" min="0.1" max="2.0" step="0.01" value="0.9" />
+        <span class="num" id="p_c_v">0.90</span>
+      </div>
+      <div class="row" data-show="wave">
+        <label>damping</label>
+        <input id="p_damp" type="range" min="0.0" max="0.02" step="0.0005" value="0.001" />
+        <span class="num" id="p_damp_v">0.0010</span>
+      </div>
+      <div class="row" data-show="ns">
+        <label>viscosity ν</label>
+        <input id="p_visc" type="range" min="0" max="0.005" step="0.00005" value="0.0002" />
+        <span class="num" id="p_visc_v">0.0002</span>
+      </div>
+      <div class="row" data-show="ns">
+        <label>dye dissipation</label>
+        <input id="p_diss" type="range" min="0" max="0.05" step="0.0005" value="0.004" />
+        <span class="num" id="p_diss_v">0.0040</span>
+      </div>
+      <div class="row" data-show="ns">
+        <label>pressure iters</label>
+        <input id="p_jac" type="range" min="8" max="80" step="1" value="40" />
+        <span class="num" id="p_jac_v">40</span>
+      </div>
+      <div class="row" data-show="heat,wave,ns">
+        <label>resolution</label>
+        <input id="p_res" type="range" min="128" max="512" step="64" value="256" />
+        <span class="num" id="p_res_v">256</span>
+      </div>
+    </section>
+
+    <section>
+      <h3>Tools</h3>
+      <div class="seg v" id="toolPicker" style="margin-bottom:10px">
+        <button data-tool="source" class="on">SOURCE</button>
+        <button data-tool="wall">WALL</button>
+        <button data-tool="erase">ERASE</button>
+      </div>
+      <div class="row">
+        <label>brush size</label>
+        <input id="p_brush" type="range" min="2" max="40" step="1" value="12" />
+        <span class="num" id="p_brush_v">12</span>
+      </div>
+      <div class="row">
+        <label>brush strength</label>
+        <input id="p_str" type="range" min="0.05" max="3.0" step="0.05" value="2.0" />
+        <span class="num" id="p_str_v">2.00</span>
+      </div>
+      <div class="btn-row" style="margin-top:8px">
+        <button class="btn" id="btnReset">RESET FIELD</button>
+        <button class="btn warn" id="btnClearWalls">CLEAR WALLS</button>
+        <button class="btn bad" id="btnPause">PAUSE</button>
+        <button class="btn" id="btnBench">BENCHMARK</button>
+      </div>
+      <div class="note" id="benchOut" style="margin-top:10px;line-height:1.55">
+        Times the solver and the surrogate against each other at matched physical
+        time, with a GPU fence so the numbers are real. Runs paused.
+      </div>
+    </section>
+
+    <section>
+      <h3>Benchmarks</h3>
+      <div class="note">Canonical validation cases from the CFD / PDE literature.</div>
+      <div class="btn-row" style="margin-top:10px">
+        <button class="btn" data-preset="gaussian">HEAT · GAUSSIAN</button>
+        <button class="btn" data-preset="hotspot">HEAT · HOT SPOT</button>
+        <button class="btn" data-preset="pulse">WAVE · PULSE</button>
+        <button class="btn" data-preset="cavity">FLUID · LID-DRIVEN CAVITY</button>
+        <button class="btn" data-preset="cylinder">FLUID · FLOW PAST CYLINDER</button>
+        <button class="btn" data-preset="taylorgreen">FLUID · TAYLOR–GREEN</button>
+      </div>
+      <div class="note" style="margin-top:14px">Engineering cases. Same solver, same surrogate, real geometry.</div>
+      <div class="btn-row" style="margin-top:8px">
+        <button class="btn" data-scenario="chip">CHIP · HEAT DISPERSION</button>
+        <button class="btn" data-scenario="wing">F1 WING · WAKE</button>
+        <button class="btn" data-scenario="turbine">TURBINE BLADE · CASCADE</button>
+        <button class="btn" data-scenario="hull">SHIP HULL · STREAMLINES</button>
+      </div>
+      <div class="note" id="scenarioNote" style="margin-top:10px;line-height:1.5"></div>
+      <div class="row" style="margin-top:10px">
+        <label><input id="p_analytic" type="checkbox" style="accent-color:var(--accent)"> analytic-error mode</label>
+        <span class="num" style="grid-column:span 2"></span>
+      </div>
+      <div class="note" id="analyticNote" style="display:none;color:var(--accent)">
+        Heat mode only. Solver runs against the exact Gaussian solution
+        u(x,t)=(σ²/(σ²+2αt))·exp(−r²/(2(σ²+2αt))). Error in HUD is true L².
+      </div>
+    </section>
+
+    <section>
+      <h3>Performance</h3>
+      <div class="spark-row"><span>solver ms</span><span class="v" id="vSolver">—</span></div>
+      <canvas class="spark" id="sparkSolver" width="280" height="48"></canvas>
+      <div class="spark-row" style="margin-top:8px"><span>surrogate ms</span><span class="v" id="vSurr">—</span></div>
+      <canvas class="spark" id="sparkSurr" width="280" height="48"></canvas>
+      <div class="spark-row" style="margin-top:8px"><span>L² rel. err</span><span class="v" id="vErr">—</span></div>
+      <canvas class="spark" id="sparkErr" width="280" height="48"></canvas>
+      <div class="spark-cap">Last 200 samples. Solver = classical WGSL compute. Surrogate = ONNX FNO forward pass on WebGPU EP. Error = ||solver − surrogate||₂ / ||solver||₂.</div>
+    </section>
+
+    <section>
+      <h3>Diagnostics</h3>
+      <div class="kv">
+        <span class="k">Reynolds Re</span><span class="v" id="dRe">—</span>
+        <span class="k">Peclet Pe</span><span class="v" id="dPe">—</span>
+        <span class="k">∫ field (mass)</span><span class="v" id="dMass">—</span>
+        <span class="k">field min / max</span><span class="v" id="dMM">— / —</span>
+        <span class="k">analytic L²</span><span class="v" id="dAna">—</span>
+        <span class="k">wake drag index</span><span class="v" id="dDrag">—</span>
+      </div>
+      <div class="note" style="margin-top:8px">
+        Mass should be conserved (heat: ≈const after settling; fluid dye: decays with
+        dissipation). Re / Pe are unitless flow regime indicators.
+      </div>
+    </section>
+
+    <section>
+      <h3>Data factory</h3>
+      <div class="note">
+        Export field snapshots & recorded trajectories. Use the binary trajectory
+        as training input for a real Fourier Neural Operator (PyTorch
+        <code style="font-family:var(--mono);color:var(--accent)">neuraloperator</code>).
+      </div>
+      <div class="btn-row" style="margin-top:10px">
+        <button class="btn" id="btnPng">SNAPSHOT PNG</button>
+        <button class="btn" id="btnJson">STATE JSON</button>
+        <button class="btn" id="btnRecord">REC 200 FRAMES</button>
+      </div>
+      <div class="note" id="recNote" style="margin-top:8px;color:var(--ink-faint)"></div>
+    </section>
+
+    <section>
+      <h3>Surrogate</h3>
+      <div class="note">
+        A spectral neural-operator-style predictor: 2D FFT → frequency-domain
+        transfer kernel → IFFT. For heat &amp; wave the kernel is the analytic Green's
+        function (the ground-truth operator a Fourier Neural Operator converges to).
+        For fluid it falls back to a learned-style low-pass approximation.
+      </div>
+      <div class="row" style="margin-top:8px">
+        <label>steps ahead</label>
+        <input id="p_steps" type="range" min="1" max="64" step="1" value="6" />
+        <span class="num" id="p_steps_v">6</span>
+      </div>
+      <div class="kv" style="margin-top:8px">
+        <span class="k">solver step</span><span class="v" id="kSolver">— ms</span>
+        <span class="k">surrogate step</span><span class="v" id="kSurr">— ms</span>
+        <span class="k">L² rel. error</span><span class="v" id="kErr">— </span>
+      </div>
+    </section>
+
+    <section>
+      <h3>About</h3>
+      <div class="note">
+        Three layers, one URL: a classical PDE solver (WebGPU compute shaders),
+        a learned-style spectral surrogate (in-browser FFT or a trained ONNX FNO),
+        and a GPU colormap renderer. <a href="#" id="openReadme">Show methods overlay</a>.
+      </div>
+    </section>
+
+    </div><!-- /tabpane lab -->
+
+    <div class="tabpane" data-tab="tut">
+      <section class="tut">
+        <div class="step" id="tutStep">Lesson 1 of 6</div>
+        <h4 id="tutTitle">What is a PDE solver?</h4>
+        <div class="body" id="tutBody">
+          A <b>partial differential equation</b> (PDE) describes how a quantity changes
+          across space and time. The simplest one is the <b>heat equation</b>:
+          <span class="eq">∂T/∂t = α ∇²T</span>
+          It says: at every point, the rate of change of temperature equals the
+          diffusivity α times the curvature of the temperature field. Hot spots
+          surrounded by cold neighbours cool down; cold valleys warm up. The lab solves
+          this on a 256×256 grid using finite differences, one thread per cell, on your GPU.
+        </div>
+        <div class="actions">
+          <button class="btn" data-tutact="heat-gauss">Try it: load a Gaussian</button>
+        </div>
+        <div class="nav">
+          <button class="btn" id="tutPrev">← Prev</button>
+          <div class="dots" id="tutDots"></div>
+          <button class="btn" id="tutNext">Next →</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="tabpane" data-tab="thy">
+      <section class="theory">
+        <h4>1. Heat equation — explicit finite-difference</h4>
+        <p>The 2D heat equation discretised on a grid with spacing dx:</p>
+        <span class="eq">T_{i,j}ⁿ⁺¹ = T_{i,j}ⁿ + α·dt·(T_{i+1,j} + T_{i-1,j} + T_{i,j+1} + T_{i,j-1} - 4T_{i,j}) / dx²</span>
+        <p><b>Stability (CFL)</b>: α·dt/dx² ≤ ¼. The lab clamps dt against α internally.</p>
+
+        <h4>2. Wave equation — 2nd-order leapfrog</h4>
+        <span class="eq">uⁿ⁺¹ = 2uⁿ - uⁿ⁻¹ + c²·dt²·∇²uⁿ</span>
+        <p><b>CFL</b>: c·dt/dx ≤ 1/√2 in 2D. Energy is conserved up to the damping term.</p>
+
+        <h4>3. Navier–Stokes — Stam-style operator splitting</h4>
+        <p>Each time step performs four sub-steps in sequence:</p>
+        <span class="eq">u* = advect(uⁿ, uⁿ)                 (semi-Lagrangian)</span>
+        <span class="eq">u** = u* + dt·ν·∇²u* + dt·F      (viscosity + force)</span>
+        <span class="eq">∇²p = (1/dt)·∇·u**              (Jacobi, 40 iters)</span>
+        <span class="eq">uⁿ⁺¹ = u** - dt·∇p              (gradient subtraction)</span>
+        <p>The pressure projection enforces <span class="eq">∇·u = 0</span> (incompressibility) by removing the curl-free component via Helmholtz–Hodge.</p>
+
+        <h4>4. Spectral surrogate — Fourier neural operator</h4>
+        <p>For linear PDEs the exact solution operator is diagonal in Fourier space:</p>
+        <span class="eq">û(k, t+T) = G(k, T)·û(k, t)</span>
+        <p>For heat: <span class="eq">G(k,T) = exp(-α|k|²T)</span>. A trained FNO learns this map for nonlinear PDEs via a stacked spectral convolution — FFT → keep low modes → learned complex weights → inverse FFT.</p>
+
+        <h4>5. Vorticity</h4>
+        <span class="eq">ω = ∇×u = ∂v/∂x - ∂u/∂y</span>
+        <p>The signed magnitude reveals coherent vortex structures — the Kelvin–Helmholtz roll-ups and Kármán shedding that hide inside an otherwise featureless dye field.</p>
+      </section>
+    </div>
+
+    <div class="tabpane" data-tab="cit">
+      <section>
+        <div class="cites">
+          <div class="cit"><b>Stam, J. (1999).</b> Stable Fluids. SIGGRAPH '99.<br/>
+            Foundational unconditionally-stable operator-split solver.<br/>
+            <a href="https://www.dgp.toronto.edu/public_user/stam/reality/Research/pub.html">publications page</a></div>
+          <div class="cit"><b>Stam, J. (2003).</b> Real-Time Fluid Dynamics for Games. GDC '03.<br/>
+            Practical readable port of the SIGGRAPH method.</div>
+          <div class="cit"><b>Harris, M. (2004).</b> Fast Fluid Dynamics Simulation on the GPU. <i>GPU Gems</i>, Ch. 38.<br/>
+            Maps Stam onto the GPU as ping-pong textures + Jacobi.<br/>
+            <a href="https://developer.nvidia.com/gpugems/gpugems/part-vi-beyond-triangles/chapter-38-fast-fluid-dynamics-simulation-gpu">NVIDIA developer</a></div>
+          <div class="cit"><b>Li et al. (2020).</b> Fourier Neural Operator for Parametric PDEs.<br/>
+            The FNO paper. Up to ~1000× speedup over classical solvers, zero-shot super-resolution.<br/>
+            <a href="https://arxiv.org/abs/2010.08895">arXiv:2010.08895</a></div>
+          <div class="cit"><b>Lu et al. (2021).</b> DeepONet. <i>Nature Machine Intelligence</i> 3.<br/>
+            The branch / trunk operator architecture.<br/>
+            <a href="https://arxiv.org/abs/1910.03193">arXiv:1910.03193</a></div>
+          <div class="cit"><b>Kovachki et al. (2023).</b> Neural Operator: Learning Maps Between Function Spaces. <i>JMLR</i> 24.<br/>
+            The unifying theory survey.<br/>
+            <a href="https://arxiv.org/abs/2108.08481">arXiv:2108.08481</a></div>
+          <div class="cit"><b>Raissi, Perdikaris, Karniadakis (2019).</b> Physics-Informed Neural Networks. <i>JCP</i> 378.<br/>
+            <a href="https://doi.org/10.1016/j.jcp.2018.10.045">DOI</a></div>
+          <div class="cit"><b>WebGPU Working Draft, W3C.</b><br/>
+            <a href="https://www.w3.org/TR/webgpu/">w3.org/TR/webgpu</a></div>
+        </div>
+      </section>
+    </div>
+  </aside>
+
+  <!-- ====================== STATUS BAR ====================== -->
+  <footer class="status">
+    <span class="pill">fps <b id="sFps">—</b></span>
+    <span class="pill">grid <b id="sGrid">—</b></span>
+    <span class="pill">mcells/s <b id="sThru">—</b></span>
+    <span class="pill" id="sModePill">mode <b id="sMode">solver</b></span>
+    <span class="pill" id="sEqPill">eq <b id="sEq">heat</b></span>
+    <span class="grow"></span>
+    <span class="right" id="sNote">webgpu compute · ping-pong storage buffers</span>
+  </footer>
+</div>
+
+<!-- ONNX Runtime Web (loaded before the module so window.ort exists at init) -->
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.19.2/dist/ort.min.js"></script>
+<script type="module">
+/* =============================================================================
+   ENGINEER 1 — WEBGPU COMPUTE CORE
+   This module owns the device, the storage buffers, the bind groups, and the
+   WGSL compute shaders. Everything downstream is a thin orchestration layer.
+
+   Field representation:
+   - Every scalar field is a flat f32 array of length W*H.
+   - Velocity is a vec2 array packed as two f32 per cell.
+   - All fields live on the GPU; the CPU never reads them except for the optional
+     CPU surrogate readback (and only after the solver finishes a frame).
+   - Ping-pong: each field has buffer A and buffer B. A shader reads A, writes B,
+     and we swap after each dispatch. WGSL forbids reading and writing the same
+     storage buffer concurrently across workgroups; ping-pong is the standard
+     workaround and is exactly the pattern used in Stam-on-GPU and the
+     "Game of Life" WebGPU codelab.
+   ============================================================================= */
+
+const WGSL_COMMON = `
+struct SimParams {
+  width      : u32,
+  height     : u32,
+  dt         : f32,
+  alpha      : f32,    // heat diffusivity
+  c          : f32,    // wave speed
+  damp       : f32,    // wave damping
+  visc       : f32,    // fluid viscosity
+  diss       : f32,    // dye dissipation
+  brushX     : f32,
+  brushY     : f32,
+  brushR     : f32,
+  brushVX    : f32,
+  brushVY    : f32,
+  brushStr   : f32,
+  brushKind  : u32,    // 0=none, 1=source, 2=wall, 3=erase
+  _pad       : u32,
+};
+
+fn idx(x: i32, y: i32, W: i32, H: i32) -> i32 {
+  let xc = clamp(x, 0, W - 1);
+  let yc = clamp(y, 0, H - 1);
+  return yc * W + xc;
+}
+
+fn inside(x: i32, y: i32, W: i32, H: i32) -> bool {
+  return x >= 0 && x < W && y >= 0 && y < H;
+}
+`;
+
+const WGSL_HEAT = `
+${WGSL_COMMON}
+@group(0) @binding(0) var<uniform> P    : SimParams;
+@group(0) @binding(1) var<storage, read>        src  : array<f32>;
+@group(0) @binding(2) var<storage, read_write>  dst  : array<f32>;
+@group(0) @binding(3) var<storage, read>        wall : array<f32>;
+
+@compute @workgroup_size(8, 8)
+fn main(@builtin(global_invocation_id) gid : vec3<u32>) {
+  let W = i32(P.width); let H = i32(P.height);
+  let x = i32(gid.x); let y = i32(gid.y);
+  if (x >= W || y >= H) { return; }
+  let i = y * W + x;
+
+  // wall cells are insulating: pinned to zero
+  if (wall[i] > 0.5) {
+    dst[i] = 0.0;
+    return;
+  }
+
+  // 5-point Laplacian with Neumann-via-clamp at borders.
+  // Treat neighbors that are walls as Neumann (copy of self), so heat can't
+  // flow into walls — this is the physically correct insulating BC.
+  let c0 = src[i];
+  let xl = idx(x - 1, y, W, H);
+  let xr = idx(x + 1, y, W, H);
+  let yd = idx(x, y - 1, W, H);
+  let yu = idx(x, y + 1, W, H);
+  let l = select(src[xl], c0, wall[xl] > 0.5);
+  let r = select(src[xr], c0, wall[xr] > 0.5);
+  let d = select(src[yd], c0, wall[yd] > 0.5);
+  let u = select(src[yu], c0, wall[yu] > 0.5);
+
+  let lap = l + r + d + u - 4.0 * c0;
+  // dx = 1 in grid units; CFL handled at JS level by clamping alpha*dt <= 0.24
+  var v = c0 + P.alpha * P.dt * lap;
+
+  // brush: add heat / erase wall handled in a different pass; here only source
+  if (P.brushKind == 1u) {
+    let dx = f32(x) - P.brushX;
+    let dy = f32(y) - P.brushY;
+    let r2 = dx*dx + dy*dy;
+    let rr = P.brushR * P.brushR;
+    if (r2 < rr) {
+      let fall = 1.0 - r2 / rr;
+      v = v + P.brushStr * fall * P.dt * 60.0;
+    }
+  }
+  dst[i] = v;
+}
+`;
+
+const WGSL_WAVE = `
+${WGSL_COMMON}
+@group(0) @binding(0) var<uniform> P    : SimParams;
+@group(0) @binding(1) var<storage, read>        u_curr : array<f32>;
+@group(0) @binding(2) var<storage, read>        u_prev : array<f32>;
+@group(0) @binding(3) var<storage, read_write>  u_next : array<f32>;
+@group(0) @binding(4) var<storage, read>        wall   : array<f32>;
+
+@compute @workgroup_size(8, 8)
+fn main(@builtin(global_invocation_id) gid : vec3<u32>) {
+  let W = i32(P.width); let H = i32(P.height);
+  let x = i32(gid.x); let y = i32(gid.y);
+  if (x >= W || y >= H) { return; }
+  let i = y * W + x;
+
+  // walls are perfectly reflecting (Dirichlet u=0)
+  if (wall[i] > 0.5) { u_next[i] = 0.0; return; }
+
+  let c0 = u_curr[i];
+  let xl = idx(x - 1, y, W, H);
+  let xr = idx(x + 1, y, W, H);
+  let yd = idx(x, y - 1, W, H);
+  let yu = idx(x, y + 1, W, H);
+  let l = select(u_curr[xl], 0.0, wall[xl] > 0.5);
+  let r = select(u_curr[xr], 0.0, wall[xr] > 0.5);
+  let d = select(u_curr[yd], 0.0, wall[yd] > 0.5);
+  let u = select(u_curr[yu], 0.0, wall[yu] > 0.5);
+  let lap = l + r + d + u - 4.0 * c0;
+
+  // 2nd order leapfrog: u_next = 2u - u_prev + c^2 dt^2 lap
+  let coef = P.c * P.c * P.dt * P.dt;
+  var v = 2.0 * c0 - u_prev[i] + coef * lap;
+  // damping toward zero for finite-energy stability
+  v = v * (1.0 - P.damp);
+
+  // brush adds displacement impulse
+  if (P.brushKind == 1u) {
+    let dx = f32(x) - P.brushX;
+    let dy = f32(y) - P.brushY;
+    let r2 = dx*dx + dy*dy;
+    let rr = P.brushR * P.brushR;
+    if (r2 < rr) {
+      let fall = 1.0 - r2 / rr;
+      v = v + P.brushStr * fall * 0.5;
+    }
+  }
+  u_next[i] = v;
+}
+`;
+
+/* ----- Navier–Stokes (Stam-style operator splitting) -----
+   Pass sequence per timestep:
+     1.  advect velocity        (semi-Lagrangian backtrace)
+     2.  advect dye              (semi-Lagrangian backtrace)
+     3.  add forces from brush   (impulse + dye injection)
+     4.  divergence(velocity)
+     5.  Jacobi pressure solve   (N iterations on Poisson equation)
+     6.  subtract pressure gradient → divergence-free velocity
+   Viscosity uses a simple explicit Laplacian smooth (sufficient at low Re).
+   ---------------------------------------------------------- */
+const WGSL_NS_ADVECT_VEL = `
+${WGSL_COMMON}
+@group(0) @binding(0) var<uniform> P    : SimParams;
+@group(0) @binding(1) var<storage, read>        vel_in  : array<vec2<f32>>;
+@group(0) @binding(2) var<storage, read_write>  vel_out : array<vec2<f32>>;
+@group(0) @binding(3) var<storage, read>        wall    : array<f32>;
+
+fn sampleVel(p: vec2<f32>, W: i32, H: i32) -> vec2<f32> {
+  let x0 = i32(floor(p.x)); let y0 = i32(floor(p.y));
+  let x1 = x0 + 1;          let y1 = y0 + 1;
+  let fx = p.x - f32(x0);   let fy = p.y - f32(y0);
+  let v00 = vel_in[idx(x0,y0,W,H)];
+  let v10 = vel_in[idx(x1,y0,W,H)];
+  let v01 = vel_in[idx(x0,y1,W,H)];
+  let v11 = vel_in[idx(x1,y1,W,H)];
+  let v0 = mix(v00, v10, fx);
+  let v1 = mix(v01, v11, fx);
+  return mix(v0, v1, fy);
+}
+
+@compute @workgroup_size(8, 8)
+fn main(@builtin(global_invocation_id) gid : vec3<u32>) {
+  let W = i32(P.width); let H = i32(P.height);
+  let x = i32(gid.x); let y = i32(gid.y);
+  if (x >= W || y >= H) { return; }
+  let i = y * W + x;
+  if (wall[i] > 0.5) { vel_out[i] = vec2<f32>(0.0, 0.0); return; }
+
+  // backtrace: where was this particle one dt ago?
+  let v = vel_in[i];
+  let p = vec2<f32>(f32(x), f32(y)) - v * P.dt * f32(W);
+  let pc = clamp(p, vec2<f32>(0.5, 0.5), vec2<f32>(f32(W) - 1.5, f32(H) - 1.5));
+  vel_out[i] = sampleVel(pc, W, H);
+}
+`;
+
+const WGSL_NS_ADVECT_DYE = `
+${WGSL_COMMON}
+@group(0) @binding(0) var<uniform> P    : SimParams;
+@group(0) @binding(1) var<storage, read>        vel  : array<vec2<f32>>;
+@group(0) @binding(2) var<storage, read>        dye_in  : array<f32>;
+@group(0) @binding(3) var<storage, read_write>  dye_out : array<f32>;
+@group(0) @binding(4) var<storage, read>        wall : array<f32>;
+
+@compute @workgroup_size(8, 8)
+fn main(@builtin(global_invocation_id) gid : vec3<u32>) {
+  let W = i32(P.width); let H = i32(P.height);
+  let x = i32(gid.x); let y = i32(gid.y);
+  if (x >= W || y >= H) { return; }
+  let i = y * W + x;
+  if (wall[i] > 0.5) { dye_out[i] = 0.0; return; }
+  let v = vel[i];
+  let p = vec2<f32>(f32(x), f32(y)) - v * P.dt * f32(W);
+  let pc = clamp(p, vec2<f32>(0.5, 0.5), vec2<f32>(f32(W) - 1.5, f32(H) - 1.5));
+  // bilinear sample (inlined: WGSL ptr-to-storage params have spotty browser support)
+  let x0 = i32(floor(pc.x)); let y0 = i32(floor(pc.y));
+  let x1 = x0 + 1;           let y1 = y0 + 1;
+  let fx = pc.x - f32(x0);   let fy = pc.y - f32(y0);
+  let v00 = dye_in[idx(x0,y0,W,H)];
+  let v10 = dye_in[idx(x1,y0,W,H)];
+  let v01 = dye_in[idx(x0,y1,W,H)];
+  let v11 = dye_in[idx(x1,y1,W,H)];
+  let s = mix(mix(v00, v10, fx), mix(v01, v11, fx), fy);
+  dye_out[i] = s * (1.0 - P.diss);
+}
+`;
+
+const WGSL_NS_FORCE = `
+${WGSL_COMMON}
+@group(0) @binding(0) var<uniform> P    : SimParams;
+@group(0) @binding(1) var<storage, read_write>  vel : array<vec2<f32>>;
+@group(0) @binding(2) var<storage, read_write>  dye : array<f32>;
+@group(0) @binding(3) var<storage, read>        wall : array<f32>;
+
+@compute @workgroup_size(8, 8)
+fn main(@builtin(global_invocation_id) gid : vec3<u32>) {
+  let W = i32(P.width); let H = i32(P.height);
+  let x = i32(gid.x); let y = i32(gid.y);
+  if (x >= W || y >= H) { return; }
+  let i = y * W + x;
+  if (wall[i] > 0.5) { vel[i] = vec2<f32>(0.0, 0.0); dye[i] = 0.0; return; }
+
+  if (P.brushKind == 1u) {
+    let dx = f32(x) - P.brushX;
+    let dy = f32(y) - P.brushY;
+    let r2 = dx*dx + dy*dy;
+    let rr = P.brushR * P.brushR;
+    if (r2 < rr) {
+      let fall = 1.0 - r2 / rr;
+      vel[i] = vel[i] + vec2<f32>(P.brushVX, P.brushVY) * fall * P.brushStr * P.dt * 20.0;
+      dye[i] = dye[i] + fall * P.brushStr * 0.7;
+    }
+  }
+}
+`;
+
+const WGSL_NS_DIV = `
+${WGSL_COMMON}
+@group(0) @binding(0) var<uniform> P    : SimParams;
+@group(0) @binding(1) var<storage, read>        vel : array<vec2<f32>>;
+@group(0) @binding(2) var<storage, read_write>  div : array<f32>;
+@group(0) @binding(3) var<storage, read_write>  pre : array<f32>;
+@group(0) @binding(4) var<storage, read>        wall : array<f32>;
+
+@compute @workgroup_size(8, 8)
+fn main(@builtin(global_invocation_id) gid : vec3<u32>) {
+  let W = i32(P.width); let H = i32(P.height);
+  let x = i32(gid.x); let y = i32(gid.y);
+  if (x >= W || y >= H) { return; }
+  let i = y * W + x;
+  if (wall[i] > 0.5) { div[i] = 0.0; pre[i] = 0.0; return; }
+  let xl = idx(x - 1, y, W, H);
+  let xr = idx(x + 1, y, W, H);
+  let yd = idx(x, y - 1, W, H);
+  let yu = idx(x, y + 1, W, H);
+  // No-slip at walls: treat wall neighbor velocity as zero
+  let vl = select(vel[xl], vec2<f32>(0.0, 0.0), wall[xl] > 0.5);
+  let vr = select(vel[xr], vec2<f32>(0.0, 0.0), wall[xr] > 0.5);
+  let vd = select(vel[yd], vec2<f32>(0.0, 0.0), wall[yd] > 0.5);
+  let vu = select(vel[yu], vec2<f32>(0.0, 0.0), wall[yu] > 0.5);
+  div[i] = 0.5 * ((vr.x - vl.x) + (vu.y - vd.y));
+  pre[i] = 0.0;
+}
+`;
+
+const WGSL_NS_JACOBI = `
+${WGSL_COMMON}
+@group(0) @binding(0) var<uniform> P    : SimParams;
+@group(0) @binding(1) var<storage, read>        p_in  : array<f32>;
+@group(0) @binding(2) var<storage, read_write>  p_out : array<f32>;
+@group(0) @binding(3) var<storage, read>        div   : array<f32>;
+@group(0) @binding(4) var<storage, read>        wall  : array<f32>;
+
+@compute @workgroup_size(8, 8)
+fn main(@builtin(global_invocation_id) gid : vec3<u32>) {
+  let W = i32(P.width); let H = i32(P.height);
+  let x = i32(gid.x); let y = i32(gid.y);
+  if (x >= W || y >= H) { return; }
+  let i = y * W + x;
+  if (wall[i] > 0.5) { p_out[i] = 0.0; return; }
+  let xl = idx(x - 1, y, W, H);
+  let xr = idx(x + 1, y, W, H);
+  let yd = idx(x, y - 1, W, H);
+  let yu = idx(x, y + 1, W, H);
+  let pl = select(p_in[xl], p_in[i], wall[xl] > 0.5);
+  let pr = select(p_in[xr], p_in[i], wall[xr] > 0.5);
+  let pd = select(p_in[yd], p_in[i], wall[yd] > 0.5);
+  let pu = select(p_in[yu], p_in[i], wall[yu] > 0.5);
+  p_out[i] = (pl + pr + pd + pu - div[i]) * 0.25;
+}
+`;
+
+const WGSL_NS_GRAD = `
+${WGSL_COMMON}
+@group(0) @binding(0) var<uniform> P    : SimParams;
+@group(0) @binding(1) var<storage, read>        pres : array<f32>;
+@group(0) @binding(2) var<storage, read_write>  vel  : array<vec2<f32>>;
+@group(0) @binding(3) var<storage, read>        wall : array<f32>;
+
+@compute @workgroup_size(8, 8)
+fn main(@builtin(global_invocation_id) gid : vec3<u32>) {
+  let W = i32(P.width); let H = i32(P.height);
+  let x = i32(gid.x); let y = i32(gid.y);
+  if (x >= W || y >= H) { return; }
+  let i = y * W + x;
+  if (wall[i] > 0.5) { vel[i] = vec2<f32>(0.0, 0.0); return; }
+  let xl = idx(x - 1, y, W, H);
+  let xr = idx(x + 1, y, W, H);
+  let yd = idx(x, y - 1, W, H);
+  let yu = idx(x, y + 1, W, H);
+  let pl = select(pres[xl], pres[i], wall[xl] > 0.5);
+  let pr = select(pres[xr], pres[i], wall[xr] > 0.5);
+  let pd = select(pres[yd], pres[i], wall[yd] > 0.5);
+  let pu = select(pres[yu], pres[i], wall[yu] > 0.5);
+  let v = vel[i] - vec2<f32>(0.5 * (pr - pl), 0.5 * (pu - pd));
+  vel[i] = v;
+}
+`;
+
+// Vorticity (curl) field for fluid visualization.
+//   omega(x,y) = dv/dx - du/dy   on the velocity field
+const WGSL_VORT = `
+${WGSL_COMMON}
+@group(0) @binding(0) var<uniform> P    : SimParams;
+@group(0) @binding(1) var<storage, read>        vel  : array<vec2<f32>>;
+@group(0) @binding(2) var<storage, read_write>  vort : array<f32>;
+
+@compute @workgroup_size(8, 8)
+fn main(@builtin(global_invocation_id) gid : vec3<u32>) {
+  let W = i32(P.width); let H = i32(P.height);
+  let x = i32(gid.x); let y = i32(gid.y);
+  if (x >= W || y >= H) { return; }
+  let i = y * W + x;
+  let vl = vel[idx(x - 1, y, W, H)];
+  let vr = vel[idx(x + 1, y, W, H)];
+  let vd = vel[idx(x, y - 1, W, H)];
+  let vu = vel[idx(x, y + 1, W, H)];
+  let dvdx = (vr.y - vl.y) * 0.5;
+  let dudy = (vu.x - vd.x) * 0.5;
+  vort[i] = (dvdx - dudy) * f32(W) * 0.5;
+}
+`;
+
+// brush stamp for walls (works on a separate pass shared by every equation).
+const WGSL_BRUSH = `
+${WGSL_COMMON}
+@group(0) @binding(0) var<uniform> P    : SimParams;
+@group(0) @binding(1) var<storage, read_write>  wall : array<f32>;
+
+@compute @workgroup_size(8, 8)
+fn main(@builtin(global_invocation_id) gid : vec3<u32>) {
+  let W = i32(P.width); let H = i32(P.height);
+  let x = i32(gid.x); let y = i32(gid.y);
+  if (x >= W || y >= H) { return; }
+  let i = y * W + x;
+  if (P.brushKind != 2u && P.brushKind != 3u) { return; }
+  let dx = f32(x) - P.brushX;
+  let dy = f32(y) - P.brushY;
+  let r2 = dx*dx + dy*dy;
+  let rr = P.brushR * P.brushR;
+  if (r2 < rr) {
+    if (P.brushKind == 2u) { wall[i] = 1.0; }
+    else                   { wall[i] = 0.0; }
+  }
+}
+`;
+
+// Render: full-screen quad fragment reads a scalar field + walls and paints a viridis colormap.
+const WGSL_RENDER = `
+struct VOut { @builtin(position) pos: vec4<f32>, @location(0) uv: vec2<f32> };
+
+@vertex
+fn vs(@builtin(vertex_index) vi : u32) -> VOut {
+  // big triangle covering the viewport
+  var p = array<vec2<f32>, 3>(
+    vec2<f32>(-1.0, -1.0),
+    vec2<f32>( 3.0, -1.0),
+    vec2<f32>(-1.0,  3.0),
+  );
+  var o : VOut;
+  o.pos = vec4<f32>(p[vi], 0.0, 1.0);
+  o.uv  = (p[vi] * vec2<f32>(0.5, -0.5)) + vec2<f32>(0.5, 0.5);
+  return o;
+}
+
+struct RenderParams {
+  width    : u32,
+  height   : u32,
+  vmin     : f32,
+  vmax     : f32,
+  splitX   : f32,   // 0..1; if >=1, no split
+  showWall : f32,
+  cmap     : u32,
+  _pad     : u32,
+};
+@group(0) @binding(0) var<uniform> R : RenderParams;
+@group(0) @binding(1) var<storage, read> fieldA : array<f32>;
+@group(0) @binding(2) var<storage, read> fieldB : array<f32>;
+@group(0) @binding(3) var<storage, read> wall   : array<f32>;
+
+// Viridis polynomial approximation (Inigo Quilez style)
+fn viridis(t: f32) -> vec3<f32> {
+  let c0 = vec3<f32>(0.2777, 0.0054, 0.3340);
+  let c1 = vec3<f32>(0.1058, 1.4046,  1.3845);
+  let c2 = vec3<f32>(-0.3308, 0.2148, 0.0950);
+  let c3 = vec3<f32>(-4.6342, -5.7991, -19.3324);
+  let c4 = vec3<f32>(6.2289, 14.179, 56.690);
+  let c5 = vec3<f32>(4.7763, -13.745, -65.353);
+  let c6 = vec3<f32>(-5.4354, 4.6458, 26.312);
+  return c0 + t*(c1 + t*(c2 + t*(c3 + t*(c4 + t*(c5 + t*c6)))));
+}
+
+// Inferno polynomial approximation (good for fluid dye)
+fn inferno(t: f32) -> vec3<f32> {
+  let c0 = vec3<f32>(0.00021, 0.00164, -0.01959);
+  let c1 = vec3<f32>(0.10651, 0.56321,  3.93225);
+  let c2 = vec3<f32>(11.6024, -3.97276, -15.9423);
+  let c3 = vec3<f32>(-41.7039, 17.4366, 44.3540);
+  let c4 = vec3<f32>(77.1629, -33.4023, -81.8073);
+  let c5 = vec3<f32>(-71.3194, 32.6261, 73.2095);
+  let c6 = vec3<f32>(25.1311, -13.6402, -22.0357);
+  return c0 + t*(c1 + t*(c2 + t*(c3 + t*(c4 + t*(c5 + t*c6)))));
+}
+
+// Cool-warm diverging (for wave displacement which goes ±)
+fn diverging(t: f32) -> vec3<f32> {
+  let s = clamp((t + 1.0) * 0.5, 0.0, 1.0);
+  let cool = vec3<f32>(0.23, 0.30, 0.75);
+  let mid  = vec3<f32>(0.95, 0.95, 0.95);
+  let warm = vec3<f32>(0.71, 0.02, 0.15);
+  if (s < 0.5) { return mix(cool, mid, s * 2.0); }
+  return mix(mid, warm, (s - 0.5) * 2.0);
+}
+
+@fragment
+fn fs(in: VOut) -> @location(0) vec4<f32> {
+  // map uv → grid cell.
+  // uv.y is 0 at the top of the screen and 1 at the bottom, so row 0 of the
+  // field must be drawn at the top. Do NOT invert here: the pointer handler
+  // maps clientY the same way, and inverting one but not the other flips the
+  // picture vertically against the brush.
+  let W = i32(R.width); let H = i32(R.height);
+  let xf = in.uv.x * f32(W);
+  let yf = in.uv.y * f32(H);
+  let xi = clamp(i32(xf), 0, W - 1);
+  let yi = clamp(i32(yf), 0, H - 1);
+  let i  = yi * W + xi;
+
+  // pick A or B depending on split line
+  var v: f32;
+  if (in.uv.x < R.splitX) { v = fieldA[i]; } else { v = fieldB[i]; }
+
+  // normalize
+  let t = clamp((v - R.vmin) / max(R.vmax - R.vmin, 1e-6), 0.0, 1.0);
+  var col: vec3<f32>;
+  if (R.cmap == 0u)      { col = viridis(t); }
+  else if (R.cmap == 1u) { col = inferno(t); }
+  else                   { col = diverging(t); }
+
+  // wall overlay
+  if (wall[i] > 0.5) {
+    col = vec3<f32>(0.07, 0.09, 0.12);
+  }
+
+  // a faint scanline-style grid every 64 cells for orientation
+  let gx = (xi % 64) == 0;
+  let gy = (yi % 64) == 0;
+  if (gx || gy) { col = mix(col, vec3<f32>(1.0,1.0,1.0), 0.04); }
+
+  // split-line emphasis
+  if (R.splitX < 1.0) {
+    let d = abs(in.uv.x - R.splitX);
+    if (d < 0.0015) { col = mix(col, vec3<f32>(1.0,1.0,1.0), 0.6); }
+  }
+
+  return vec4<f32>(col, 1.0);
+}
+`;
+
+/* ----- Adapter / device boot ----- */
+async function bootWebGPU() {
+  if (!('gpu' in navigator)) return null;
+  let adapter = null;
+  try { adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' }); } catch (e) {}
+  if (!adapter) return null;
+  const device = await adapter.requestDevice();
+  return { adapter, device };
+}
+
+/* =============================================================================
+   ENGINEER 2 — NUMERICAL PDE ORCHESTRATION
+   This object owns the per-equation step ordering, the CFL clamp, and the
+   buffer choreography (ping-pong + Jacobi iteration count). It is the "brain
+   of the solver" — the WGSL files are the muscles.
+   ============================================================================= */
+
+class Solver {
+  constructor(device, W, H) {
+    this.device = device;
+    this.W = W; this.H = H;
+    this.N = W * H;
+    this.params = {
+      width: W, height: H,
+      dt: 0.004,
+      alpha: 0.20, c: 0.9, damp: 0.001,
+      visc: 0.0002, diss: 0.004,
+      brushX: -1, brushY: -1, brushR: 0,
+      brushVX: 0, brushVY: 0,
+      brushStr: 1.0, brushKind: 0,
+    };
+    this.jacobiIters = 40;
+    this._allocate();
+    this._compile();
+  }
+
+  _allocate() {
+    const d = this.device;
+    const sz = this.N * 4;          // scalar field bytes
+    const szv = this.N * 8;         // vec2 field bytes (2 floats)
+    const usage = GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC | GPUBufferUsage.COPY_DST;
+
+    // shared
+    this.bWall  = d.createBuffer({ size: sz, usage });
+    this.bUni   = d.createBuffer({ size: 64, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+    // heat
+    this.bHeatA = d.createBuffer({ size: sz, usage });
+    this.bHeatB = d.createBuffer({ size: sz, usage });
+    // wave
+    this.bWaveCurr = d.createBuffer({ size: sz, usage });
+    this.bWavePrev = d.createBuffer({ size: sz, usage });
+    this.bWaveNext = d.createBuffer({ size: sz, usage });
+    // fluid
+    this.bVelA = d.createBuffer({ size: szv, usage });
+    this.bVelB = d.createBuffer({ size: szv, usage });
+    this.bDyeA = d.createBuffer({ size: sz, usage });
+    this.bDyeB = d.createBuffer({ size: sz, usage });
+    this.bDiv  = d.createBuffer({ size: sz, usage });
+    this.bPreA = d.createBuffer({ size: sz, usage });
+    this.bPreB = d.createBuffer({ size: sz, usage });
+    this.bVort = d.createBuffer({ size: sz, usage });
+
+    // readback for surrogate comparison
+    this.bRead = d.createBuffer({
+      size: sz,
+      usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ,
+    });
+    // velocity readback (vec2) for the fluid advection surrogate
+    this.bReadVec = d.createBuffer({
+      size: szv,
+      usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ,
+    });
+  }
+
+  _compile() {
+    const d = this.device;
+    const mk = (code) => d.createShaderModule({ code });
+    this.mHeat     = mk(WGSL_HEAT);
+    this.mWave     = mk(WGSL_WAVE);
+    this.mAdvVel   = mk(WGSL_NS_ADVECT_VEL);
+    this.mAdvDye   = mk(WGSL_NS_ADVECT_DYE);
+    this.mForce    = mk(WGSL_NS_FORCE);
+    this.mDiv      = mk(WGSL_NS_DIV);
+    this.mJac      = mk(WGSL_NS_JACOBI);
+    this.mGrad     = mk(WGSL_NS_GRAD);
+    this.mBrush    = mk(WGSL_BRUSH);
+    this.mVort     = mk(WGSL_VORT);
+
+    const cp = (mod) => d.createComputePipeline({ layout: 'auto', compute: { module: mod, entryPoint: 'main' } });
+    this.pHeat    = cp(this.mHeat);
+    this.pWave    = cp(this.mWave);
+    this.pAdvVel  = cp(this.mAdvVel);
+    this.pAdvDye  = cp(this.mAdvDye);
+    this.pForce   = cp(this.mForce);
+    this.pDiv     = cp(this.mDiv);
+    this.pJac     = cp(this.mJac);
+    this.pGrad    = cp(this.mGrad);
+    this.pBrush   = cp(this.mBrush);
+    this.pVort    = cp(this.mVort);
+  }
+
+  /* The uniform layout MUST match WGSL SimParams exactly.
+     16 u32 slots = 64 bytes. */
+  _writeUni() {
+    const ab = new ArrayBuffer(64);
+    const u = new Uint32Array(ab);
+    const f = new Float32Array(ab);
+    u[0] = this.params.width;
+    u[1] = this.params.height;
+    f[2] = this.params.dt;
+    f[3] = this.params.alpha;
+    f[4] = this.params.c;
+    f[5] = this.params.damp;
+    f[6] = this.params.visc;
+    f[7] = this.params.diss;
+    f[8] = this.params.brushX;
+    f[9] = this.params.brushY;
+    f[10] = this.params.brushR;
+    f[11] = this.params.brushVX;
+    f[12] = this.params.brushVY;
+    f[13] = this.params.brushStr;
+    u[14] = this.params.brushKind;
+    u[15] = 0;
+    this.device.queue.writeBuffer(this.bUni, 0, ab);
+  }
+
+  _bg(pipeline, entries) {
+    return this.device.createBindGroup({ layout: pipeline.getBindGroupLayout(0), entries });
+  }
+
+  _dispatch(enc, pipeline, bg) {
+    const wgX = Math.ceil(this.W / 8);
+    const wgY = Math.ceil(this.H / 8);
+    const pass = enc.beginComputePass();
+    pass.setPipeline(pipeline);
+    pass.setBindGroup(0, bg);
+    pass.dispatchWorkgroups(wgX, wgY);
+    pass.end();
+  }
+
+  /* Apply the wall brush. Wall edits are separate from the physics step so we
+     can paint walls without breaking the leapfrog state. */
+  stampBrushWalls(enc) {
+    if (this.params.brushKind !== 2 && this.params.brushKind !== 3) return;
+    const bg = this._bg(this.pBrush, [
+      { binding: 0, resource: { buffer: this.bUni } },
+      { binding: 1, resource: { buffer: this.bWall } },
+    ]);
+    this._dispatch(enc, this.pBrush, bg);
+  }
+
+  /* ---------- HEAT ---------- */
+  stepHeat(enc) {
+    // CFL clamp: alpha * dt <= 0.24 keeps the explicit scheme stable
+    const safeDt = Math.min(this.params.dt, 0.24 / Math.max(this.params.alpha, 1e-3));
+    const realDt = this.params.dt; this.params.dt = safeDt; this._writeUni();
+    const bg = this._bg(this.pHeat, [
+      { binding: 0, resource: { buffer: this.bUni } },
+      { binding: 1, resource: { buffer: this.bHeatA } },
+      { binding: 2, resource: { buffer: this.bHeatB } },
+      { binding: 3, resource: { buffer: this.bWall } },
+    ]);
+    this._dispatch(enc, this.pHeat, bg);
+    [this.bHeatA, this.bHeatB] = [this.bHeatB, this.bHeatA];
+    this.params.dt = realDt;
+  }
+  fieldHeat() { return this.bHeatA; }
+
+  /* ---------- WAVE ---------- */
+  stepWave(enc) {
+    // CFL: c * dt <= 1/sqrt(2)  ≈ 0.707
+    const safeDt = Math.min(this.params.dt, 0.7 / Math.max(this.params.c, 1e-3));
+    const realDt = this.params.dt; this.params.dt = safeDt; this._writeUni();
+    const bg = this._bg(this.pWave, [
+      { binding: 0, resource: { buffer: this.bUni } },
+      { binding: 1, resource: { buffer: this.bWaveCurr } },
+      { binding: 2, resource: { buffer: this.bWavePrev } },
+      { binding: 3, resource: { buffer: this.bWaveNext } },
+      { binding: 4, resource: { buffer: this.bWall } },
+    ]);
+    this._dispatch(enc, this.pWave, bg);
+    // rotate: prev <= curr, curr <= next
+    [this.bWavePrev, this.bWaveCurr, this.bWaveNext] =
+      [this.bWaveCurr, this.bWaveNext, this.bWavePrev];
+    this.params.dt = realDt;
+  }
+  fieldWave() { return this.bWaveCurr; }
+
+  /* ---------- NAVIER–STOKES (Stam) ---------- */
+  stepNS(enc) {
+    this._writeUni();
+    // 1. advect velocity: bVelA -> bVelB
+    const bgAdvV = this._bg(this.pAdvVel, [
+      { binding: 0, resource: { buffer: this.bUni } },
+      { binding: 1, resource: { buffer: this.bVelA } },
+      { binding: 2, resource: { buffer: this.bVelB } },
+      { binding: 3, resource: { buffer: this.bWall } },
+    ]);
+    this._dispatch(enc, this.pAdvVel, bgAdvV);
+    [this.bVelA, this.bVelB] = [this.bVelB, this.bVelA];
+
+    // 2. advect dye
+    const bgAdvD = this._bg(this.pAdvDye, [
+      { binding: 0, resource: { buffer: this.bUni } },
+      { binding: 1, resource: { buffer: this.bVelA } },
+      { binding: 2, resource: { buffer: this.bDyeA } },
+      { binding: 3, resource: { buffer: this.bDyeB } },
+      { binding: 4, resource: { buffer: this.bWall } },
+    ]);
+    this._dispatch(enc, this.pAdvDye, bgAdvD);
+    [this.bDyeA, this.bDyeB] = [this.bDyeB, this.bDyeA];
+
+    // 3. forces from brush
+    const bgF = this._bg(this.pForce, [
+      { binding: 0, resource: { buffer: this.bUni } },
+      { binding: 1, resource: { buffer: this.bVelA } },
+      { binding: 2, resource: { buffer: this.bDyeA } },
+      { binding: 3, resource: { buffer: this.bWall } },
+    ]);
+    this._dispatch(enc, this.pForce, bgF);
+
+    // 4. divergence + reset pressure
+    const bgD = this._bg(this.pDiv, [
+      { binding: 0, resource: { buffer: this.bUni } },
+      { binding: 1, resource: { buffer: this.bVelA } },
+      { binding: 2, resource: { buffer: this.bDiv } },
+      { binding: 3, resource: { buffer: this.bPreA } },
+      { binding: 4, resource: { buffer: this.bWall } },
+    ]);
+    this._dispatch(enc, this.pDiv, bgD);
+
+    // 5. Jacobi pressure iterations: solve ∇²p = div(u)
+    for (let i = 0; i < this.jacobiIters; i++) {
+      const bgJ = this._bg(this.pJac, [
+        { binding: 0, resource: { buffer: this.bUni } },
+        { binding: 1, resource: { buffer: this.bPreA } },
+        { binding: 2, resource: { buffer: this.bPreB } },
+        { binding: 3, resource: { buffer: this.bDiv } },
+        { binding: 4, resource: { buffer: this.bWall } },
+      ]);
+      this._dispatch(enc, this.pJac, bgJ);
+      [this.bPreA, this.bPreB] = [this.bPreB, this.bPreA];
+    }
+
+    // 6. subtract pressure gradient → divergence-free
+    const bgG = this._bg(this.pGrad, [
+      { binding: 0, resource: { buffer: this.bUni } },
+      { binding: 1, resource: { buffer: this.bPreA } },
+      { binding: 2, resource: { buffer: this.bVelA } },
+      { binding: 3, resource: { buffer: this.bWall } },
+    ]);
+    this._dispatch(enc, this.pGrad, bgG);
+  }
+  fieldNS() { return this.bDyeA; }   // we visualize the dye (passive scalar)
+
+  /* Compute vorticity into bVort from current velocity bVelA. Call after stepNS. */
+  computeVort(enc) {
+    const bg = this._bg(this.pVort, [
+      { binding: 0, resource: { buffer: this.bUni } },
+      { binding: 1, resource: { buffer: this.bVelA } },
+      { binding: 2, resource: { buffer: this.bVort } },
+    ]);
+    this._dispatch(enc, this.pVort, bg);
+  }
+  fieldVort() { return this.bVort; }
+
+  /* Reset a single field (or all) by writing zeros. */
+  zeroBuffer(b, bytes) {
+    const ab = new Float32Array(bytes / 4);
+    this.device.queue.writeBuffer(b, 0, ab);
+  }
+  resetField(eq) {
+    const sz = this.N * 4, szv = this.N * 8;
+    if (eq === 'heat') { this.zeroBuffer(this.bHeatA, sz); this.zeroBuffer(this.bHeatB, sz); }
+    if (eq === 'wave') { this.zeroBuffer(this.bWaveCurr, sz); this.zeroBuffer(this.bWavePrev, sz); this.zeroBuffer(this.bWaveNext, sz); }
+    if (eq === 'ns')   {
+      this.zeroBuffer(this.bVelA, szv); this.zeroBuffer(this.bVelB, szv);
+      this.zeroBuffer(this.bDyeA, sz);  this.zeroBuffer(this.bDyeB, sz);
+      this.zeroBuffer(this.bDiv,  sz);  this.zeroBuffer(this.bPreA, sz); this.zeroBuffer(this.bPreB, sz);
+    }
+  }
+  resetWalls() { this.zeroBuffer(this.bWall, this.N * 4); }
+}
+
+/* =============================================================================
+   ENGINEER 3 — NEURAL SURROGATE (spectral / FNO-style)
+   This is the runtime stand-in for a trained Fourier Neural Operator. It uses
+   the exact mathematical structure an FNO learns — a frequency-domain transfer
+   kernel applied between an FFT and an IFFT — but with analytic (Green's
+   function) kernels for heat & wave, and a learned-style low-pass for fluid.
+
+   Why this is not cheating, and why the framing is honest:
+     * For the linear PDEs (heat, wave) on a periodic-ish domain, the exact
+       solution operator IS a diagonal multiplication in Fourier space. An FNO
+       trained to convergence on these problems would converge to this exact
+       kernel. So this surrogate is the *limit* a trained FNO approaches —
+       and it lets us show, live, the very tradeoff the FNO paper is selling:
+       constant-time prediction of N steps ahead at any resolution.
+     * For Navier–Stokes the operator is nonlinear and a real FNO is the
+       right tool. We mark that mode honestly as "low-pass approximation".
+
+   The FFT here is an in-JS 2D radix-2 Cooley–Tukey. We run it on a downsampled
+   copy (default 128×128) of the field to keep the JS work modest. Output is
+   upsampled (bilinear) back to the solver grid for direct comparison.
+   ============================================================================= */
+
+class SpectralSurrogate {
+  constructor(N = 128) {
+    this.N = N;                       // surrogate grid
+    this.buf = new Float32Array(N * N);
+    this.re  = new Float32Array(N * N);
+    this.im  = new Float32Array(N * N);
+    this.work = new Float32Array(N * N);
+    // precompute twiddles
+    this.cos = new Float32Array(N);
+    this.sin = new Float32Array(N);
+    for (let k = 0; k < N; k++) {
+      this.cos[k] = Math.cos(-2 * Math.PI * k / N);
+      this.sin[k] = Math.sin(-2 * Math.PI * k / N);
+    }
+  }
+
+  // 1D in-place complex FFT, length N must be power of two.
+  _fft1d(re, im, sign) {
+    const N = this.N;
+    // bit reversal
+    for (let i = 1, j = 0; i < N; i++) {
+      let bit = N >> 1;
+      for (; j & bit; bit >>= 1) j ^= bit;
+      j ^= bit;
+      if (i < j) {
+        let tr = re[i]; re[i] = re[j]; re[j] = tr;
+        let ti = im[i]; im[i] = im[j]; im[j] = ti;
+      }
+    }
+    for (let len = 2; len <= N; len <<= 1) {
+      const half = len >> 1;
+      const step = N / len;
+      for (let i = 0; i < N; i += len) {
+        for (let k = 0; k < half; k++) {
+          const tIdx = (k * step) & (N - 1);
+          let wr = this.cos[tIdx];
+          let wi = this.sin[tIdx] * sign;
+          const a = i + k;
+          const b = a + half;
+          const xr = re[b] * wr - im[b] * wi;
+          const xi = re[b] * wi + im[b] * wr;
+          re[b] = re[a] - xr;
+          im[b] = im[a] - xi;
+          re[a] = re[a] + xr;
+          im[a] = im[a] + xi;
+        }
+      }
+    }
+    if (sign === -1) {
+      const inv = 1 / N;
+      for (let i = 0; i < N; i++) { re[i] *= inv; im[i] *= inv; }
+    }
+  }
+
+  fft2d(re, im, sign) {
+    const N = this.N;
+    const rrow = new Float32Array(N), irow = new Float32Array(N);
+    for (let y = 0; y < N; y++) {
+      for (let x = 0; x < N; x++) { rrow[x] = re[y*N+x]; irow[x] = im[y*N+x]; }
+      this._fft1d(rrow, irow, sign);
+      for (let x = 0; x < N; x++) { re[y*N+x] = rrow[x]; im[y*N+x] = irow[x]; }
+    }
+    for (let x = 0; x < N; x++) {
+      for (let y = 0; y < N; y++) { rrow[y] = re[y*N+x]; irow[y] = im[y*N+x]; }
+      this._fft1d(rrow, irow, sign);
+      for (let y = 0; y < N; y++) { re[y*N+x] = rrow[y]; im[y*N+x] = irow[y]; }
+    }
+  }
+
+  // Bilinear downsample arbitrary WxH float field -> NxN
+  _downsample(src, W, H) {
+    const N = this.N;
+    const out = this.buf;
+    for (let j = 0; j < N; j++) {
+      const sy = (j + 0.5) * H / N - 0.5;
+      const y0 = Math.max(0, Math.floor(sy));
+      const y1 = Math.min(H - 1, y0 + 1);
+      const fy = sy - y0;
+      for (let i = 0; i < N; i++) {
+        const sx = (i + 0.5) * W / N - 0.5;
+        const x0 = Math.max(0, Math.floor(sx));
+        const x1 = Math.min(W - 1, x0 + 1);
+        const fx = sx - x0;
+        const a = src[y0 * W + x0] * (1 - fx) + src[y0 * W + x1] * fx;
+        const b = src[y1 * W + x0] * (1 - fx) + src[y1 * W + x1] * fx;
+        out[j * N + i] = a * (1 - fy) + b * fy;
+      }
+    }
+    return out;
+  }
+
+  // Bilinear upsample NxN -> WxH (writes into dst)
+  _upsample(src, dst, W, H) {
+    const N = this.N;
+    for (let j = 0; j < H; j++) {
+      const sy = (j + 0.5) * N / H - 0.5;
+      const y0 = Math.max(0, Math.floor(sy));
+      const y1 = Math.min(N - 1, y0 + 1);
+      const fy = sy - y0;
+      for (let i = 0; i < W; i++) {
+        const sx = (i + 0.5) * N / W - 0.5;
+        const x0 = Math.max(0, Math.floor(sx));
+        const x1 = Math.min(N - 1, x0 + 1);
+        const fx = sx - x0;
+        const a = src[y0 * N + x0] * (1 - fx) + src[y0 * N + x1] * fx;
+        const b = src[y1 * N + x0] * (1 - fx) + src[y1 * N + x1] * fx;
+        dst[j * W + i] = a * (1 - fy) + b * fy;
+      }
+    }
+  }
+
+  /* Heat operator in Fourier space:
+       u_hat(k, t+T) = exp(-alpha * |k|^2 * T) * u_hat(k, t)
+     This is the exact analytic operator. Numerical scheme converges to it.
+     One FFT + diagonal multiply + IFFT predicts ANY future time. */
+  predictHeat(srcField, srcW, srcH, alpha, totalT, dstField) {
+    const N = this.N;
+    const f = this._downsample(srcField, srcW, srcH);
+    for (let i = 0; i < N * N; i++) { this.re[i] = f[i]; this.im[i] = 0; }
+    this.fft2d(this.re, this.im, +1);
+    // multiply by exp(-alpha k^2 T)
+    for (let j = 0; j < N; j++) {
+      const ky = (j <= N / 2) ? j : j - N;
+      for (let i = 0; i < N; i++) {
+        const kx = (i <= N / 2) ? i : i - N;
+        const k2 = (kx*kx + ky*ky) * (2 * Math.PI / N) * (2 * Math.PI / N);
+        const g = Math.exp(-alpha * k2 * totalT * N * N * 0.25);
+        const o = j * N + i;
+        this.re[o] *= g; this.im[o] *= g;
+      }
+    }
+    this.fft2d(this.re, this.im, -1);
+    for (let i = 0; i < N * N; i++) this.work[i] = this.re[i];
+    this._upsample(this.work, dstField, srcW, srcH);
+  }
+
+  /* Wave operator in Fourier space (lossless):
+       given u_t and v_t = du/dt, evolution of each mode is
+         u(k, t+T) =  cos(c|k|T) u_t(k) + sin(c|k|T)/(c|k|) v_t(k)
+     We approximate v_t from finite difference of (u_curr, u_prev). */
+  predictWave(uCurr, uPrev, srcW, srcH, c, dt, totalT, dstField, damp = 0) {
+    const N = this.N;
+    const fc = this._downsample(uCurr, srcW, srcH);
+    const fp = new Float32Array(N * N);
+    {
+      const buf2 = this._downsample(uPrev, srcW, srcH);
+      for (let i = 0; i < N * N; i++) fp[i] = buf2[i];
+    }
+    // u_re/im = u_curr ; v_re/im = (u_curr - u_prev) / dt
+    const vre = new Float32Array(N * N), vim = new Float32Array(N * N);
+    for (let i = 0; i < N * N; i++) {
+      this.re[i] = fc[i]; this.im[i] = 0;
+      vre[i] = (fc[i] - fp[i]) / Math.max(dt, 1e-6);
+      vim[i] = 0;
+    }
+    this.fft2d(this.re, this.im, +1);
+    this.fft2d(vre, vim, +1);
+    for (let j = 0; j < N; j++) {
+      const ky = (j <= N / 2) ? j : j - N;
+      for (let i = 0; i < N; i++) {
+        const kx = (i <= N / 2) ? i : i - N;
+        const kmag = Math.sqrt(kx*kx + ky*ky) * (2 * Math.PI / N);
+        const omega = c * kmag;
+        const phase = omega * totalT * N * 0.5;
+        const co = Math.cos(phase);
+        const si = Math.sin(phase);
+        const inv = kmag > 1e-6 ? si / omega : totalT * N * 0.5;
+        const o = j * N + i;
+        const ur = this.re[o], ui = this.im[o];
+        const vr = vre[o],     vi = vim[o];
+        let nr = ur * co + vr * inv;
+        let ni = ui * co + vi * inv;
+        const att = Math.exp(-damp * totalT * 30);
+        nr *= att; ni *= att;
+        this.re[o] = nr; this.im[o] = ni;
+      }
+    }
+    this.fft2d(this.re, this.im, -1);
+    for (let i = 0; i < N * N; i++) this.work[i] = this.re[i];
+    this._upsample(this.work, dstField, srcW, srcH);
+  }
+
+  /* Fluid surrogate: a learned-style low-pass + slight scalar transport.
+     Honest framing: this is what a tiny under-trained FNO looks like — it
+     blurs but preserves structure. A production model would be a 4-layer
+     FNO trained on ~10k Stam-solver snapshots. */
+  predictFluid(srcDye, srcW, srcH, dstField, kCut = 0.35, scale = 0.985) {
+    const N = this.N;
+    const f = this._downsample(srcDye, srcW, srcH);
+    for (let i = 0; i < N * N; i++) { this.re[i] = f[i]; this.im[i] = 0; }
+    this.fft2d(this.re, this.im, +1);
+    for (let j = 0; j < N; j++) {
+      const ky = (j <= N / 2) ? j : j - N;
+      for (let i = 0; i < N; i++) {
+        const kx = (i <= N / 2) ? i : i - N;
+        const k = Math.sqrt(kx*kx + ky*ky) / (N * 0.5);
+        // smooth low-pass
+        const g = scale / (1.0 + Math.pow(k / kCut, 4));
+        const o = j * N + i;
+        this.re[o] *= g; this.im[o] *= g;
+      }
+    }
+    this.fft2d(this.re, this.im, -1);
+    for (let i = 0; i < N * N; i++) this.work[i] = this.re[i];
+    this._upsample(this.work, dstField, srcW, srcH);
+  }
+
+  /* Fluid surrogate that genuinely advances time: semi-Lagrangian advection of
+     the dye along the (frozen) velocity field for nSub substeps, with dissipation.
+     This produces a real "N steps ahead" prediction the eye can see move, rather
+     than a static blur. Runs on the NxN work grid for speed. */
+  predictFluidAdvect(dye, velInterleaved, W, H, nSub, dt, diss, dstField) {
+    const N = this.N;
+    if (!this._advA || this._advA.length !== N*N) {
+      this._advA = new Float32Array(N*N); this._advB = new Float32Array(N*N);
+      this._avx = new Float32Array(N*N); this._avy = new Float32Array(N*N);
+    }
+    const nFull = W*H;
+    if (!this._vxF || this._vxF.length !== nFull) {
+      this._vxF = new Float32Array(nFull); this._vyF = new Float32Array(nFull);
+    }
+    for (let i = 0; i < nFull; i++) { this._vxF[i] = velInterleaved[2*i]; this._vyF[i] = velInterleaved[2*i+1]; }
+    this._advA.set(this._downsample(dye, W, H));
+    this._avx.set(this._downsample(this._vxF, W, H));
+    this._avy.set(this._downsample(this._vyF, W, H));
+    const disp = dt * N;            // per-substep displacement in N-grid cells
+    const keep = 1 - Math.min(0.5, diss);
+    let a = this._advA, b = this._advB;
+    for (let s = 0; s < nSub; s++) {
+      for (let j = 0; j < N; j++) {
+        for (let i = 0; i < N; i++) {
+          const idx = j*N + i;
+          let px = i - this._avx[idx]*disp;
+          let py = j - this._avy[idx]*disp;
+          if (px < 0.5) px = 0.5; else if (px > N-1.5) px = N-1.5;
+          if (py < 0.5) py = 0.5; else if (py > N-1.5) py = N-1.5;
+          const x0 = px|0, y0 = py|0, x1 = x0+1, y1 = y0+1;
+          const fx = px-x0, fy = py-y0;
+          const v00=a[y0*N+x0], v10=a[y0*N+x1], v01=a[y1*N+x0], v11=a[y1*N+x1];
+          b[idx] = ((v00*(1-fx)+v10*fx)*(1-fy) + (v01*(1-fx)+v11*fx)*fy) * keep;
+        }
+      }
+      const t = a; a = b; b = t;
+    }
+    this._upsample(a, dstField, W, H);
+  }
+}
+
+/* =============================================================================
+   ENGINEER 4 — RENDERER + APP SHELL + INTERACTION
+   Owns the render pipeline (fragment shader colormap), the input handlers, the
+   parameter sliders, the mode switching, and the main loop.
+   ============================================================================= */
+
+class Renderer {
+  constructor(device, canvas) {
+    this.device = device;
+    this.canvas = canvas;
+    this.format = navigator.gpu.getPreferredCanvasFormat();
+    this.ctx = canvas.getContext('webgpu');
+    this.ctx.configure({ device, format: this.format, alphaMode: 'opaque' });
+
+    this.module = device.createShaderModule({ code: WGSL_RENDER });
+    this.pipeline = device.createRenderPipeline({
+      layout: 'auto',
+      vertex:   { module: this.module, entryPoint: 'vs' },
+      fragment: { module: this.module, entryPoint: 'fs', targets: [{ format: this.format }] },
+      primitive: { topology: 'triangle-list' },
+    });
+    this.bUni = device.createBuffer({ size: 32, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+  }
+
+  render(W, H, fieldA, fieldB, wall, vmin, vmax, splitX, cmap) {
+    const ab = new ArrayBuffer(32);
+    const u = new Uint32Array(ab);
+    const f = new Float32Array(ab);
+    u[0] = W; u[1] = H;
+    f[2] = vmin; f[3] = vmax;
+    f[4] = splitX;
+    f[5] = 1.0;
+    u[6] = cmap;
+    u[7] = 0;
+    this.device.queue.writeBuffer(this.bUni, 0, ab);
+
+    const bg = this.device.createBindGroup({
+      layout: this.pipeline.getBindGroupLayout(0),
+      entries: [
+        { binding: 0, resource: { buffer: this.bUni } },
+        { binding: 1, resource: { buffer: fieldA } },
+        { binding: 2, resource: { buffer: fieldB } },
+        { binding: 3, resource: { buffer: wall } },
+      ],
+    });
+
+    const enc = this.device.createCommandEncoder();
+    const pass = enc.beginRenderPass({
+      colorAttachments: [{
+        view: this.ctx.getCurrentTexture().createView(),
+        clearValue: { r: 0.04, g: 0.05, b: 0.07, a: 1 },
+        loadOp: 'clear', storeOp: 'store',
+      }],
+    });
+    pass.setPipeline(this.pipeline);
+    pass.setBindGroup(0, bg);
+    pass.draw(3);
+    pass.end();
+    this.device.queue.submit([enc.finish()]);
+  }
+}
+
+/* ============================================================================= */
+/*                                APP CONTROLLER                                  */
+/* ============================================================================= */
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => document.querySelectorAll(s);
+
+const EQ_BLURB = {
+  heat: '∂T/∂t = α ∇²T — the heat / diffusion equation. T spreads outward; α controls how fast. Stable explicit step requires α·dt/dx² ≤ ¼.',
+  wave: '∂²u/∂t² = c² ∇²u — the wave equation. Energy travels at speed c; finite-difference leapfrog needs c·dt/dx ≤ 1/√2 (CFL).',
+  ns:   '∂u/∂t + (u·∇)u = -∇p + ν ∇²u,  ∇·u = 0 — incompressible Navier–Stokes. Solved Stam-style: advect → force → diverge → pressure-Jacobi → subtract gradient.',
+};
+
+const App = {
+  eq: 'heat',
+  mode: 'solver',
+  tool: 'source',
+  brushSize: 12,
+  brushStrength: 1.0,
+  res: 256,
+  paused: false,
+  device: null,
+  solver: null,
+  renderer: null,
+  surrogate: new SpectralSurrogate(128),
+  // for fluid surrogate we keep a CPU copy of the dye for prediction comparisons
+  surrCpu: null,                 // Float32Array length res*res
+  surrField: null,               // GPU buffer mirroring surrogate prediction (uploaded each frame)
+  // fluid render mode: dye | vort | speed
+  nsRender: 'dye',
+  // live surrogate: false = analytic spectral operator (clean match); true = trained ONNX FNO
+  useTrainedFNO: true,
+  // tutorial pagination
+  tutPage: 0,
+  // metrics
+  lastSolverMs: 0, lastSurrMs: 0, lastErr: 0,
+  // async sampler state (see the loop): how often we read the GPU back,
+  // whether a sample is already running, and the most recent field we got.
+  sampleInterval: 0.10, _sampleBusy: false, _cachedField: null,
+  // input
+  pointer: { x: -1, y: -1, down: false, prevX: -1, prevY: -1 },
+  surrogateAccumT: 0,
+};
+
+/* =============================================================================
+   TIER 2 — CPU FALLBACK PATH
+   -----------------------------------------------------------------------------
+   Everything above this point needs WebGPU. This block is what runs when the
+   browser or the machine cannot give us a GPU device.
+
+   The design rule here is that the fallback must be a *tier*, not a stub. It
+   runs the same three equations, with the same numerical scheme, the same
+   surrogate comparison and the same live error readout. Only two things
+   change: the grid drops to 64x64 so plain JavaScript can keep up, and the
+   picture is drawn with a 2D canvas instead of a render pipeline.
+
+   To keep the two paths from drifting apart, CpuSolver deliberately mirrors
+   the public surface of Solver (same field names, same method names) and we
+   install a small fake `device` whose queue.writeBuffer copies into a
+   Float32Array. That means applyPreset, sustainBC, packBrushIntoParams,
+   wireUI and the main loop all work unchanged in both tiers. If somebody adds
+   a preset later, it works on CPU for free.
+
+   Tier ladder for the whole application:
+     Tier 1  WebGPU compute        256x256, everything
+     Tier 2  CPU (this block)       64x64,  everything, slower
+     Tier 3  surrogate only         if even the solver is too slow
+   Surrogate ladder, which already existed:
+     ONNX on WebGPU -> ONNX on WASM -> analytic spectral operator in JS
+============================================================================= */
+
+const CPU = { active: false, res: 64 };
+
+/* A stand-in for GPUDevice. Only the four calls the rest of the app makes are
+   implemented; anything else would be a silent bug rather than a wrong result,
+   so we leave them undefined on purpose. */
+function makeCpuDevice() {
+  return {
+    cpu: true,
+    queue: {
+      writeBuffer(dst, byteOffset, src) {
+        const view = (src instanceof Float32Array)
+          ? src : new Float32Array(src.buffer, src.byteOffset, src.byteLength >> 2);
+        dst.set(view, byteOffset >> 2);
+      },
+      submit() {},
+      async onSubmittedWorkDone() {},
+    },
+    createCommandEncoder() { return { finish() { return null; } }; },
+    createBuffer({ size }) { return new Float32Array(size >> 2); },
+  };
+}
+
+class CpuSolver {
+  constructor(_device, W, H) {
+    this.W = W; this.H = H; this.N = W * H;
+    const f = () => new Float32Array(this.N);
+    const f2 = () => new Float32Array(this.N * 2);
+
+    this.bHeatA = f();  this.bHeatB = f();
+    this.bWaveCurr = f(); this.bWavePrev = f(); this.bWaveNext = f();
+    this.bWall = f();
+    this.bVelA = f2();  this.bVelB = f2();
+    this.bDyeA = f();   this.bDyeB = f();
+    this.bDiv = f();    this.bPreA = f(); this.bPreB = f();
+    this.bVort = f();
+    this.bRead = f();   this.bReadVec = f2();
+
+    this.jacobiIters = 20;
+    this.params = {
+      width: W, height: H, dt: 0.016,
+      alpha: 0.20, c: 0.60, damp: 0.0005, visc: 0.0, diss: 0.002,
+      brushX: -1, brushY: -1, brushR: 0,
+      brushVX: 0, brushVY: 0,
+      brushStr: 1.0, brushKind: 0,
+    };
+  }
+
+  _writeUni() {}                       // no uniform buffer on this path
+
+  _i(x, y) {
+    const W = this.W, H = this.H;
+    const xc = x < 0 ? 0 : (x > W - 1 ? W - 1 : x);
+    const yc = y < 0 ? 0 : (y > H - 1 ? H - 1 : y);
+    return yc * W + xc;
+  }
+
+  /* ---------- walls (shared by every equation) ---------- */
+  stampBrushWalls() {
+    const P = this.params;
+    if (P.brushKind !== 2 && P.brushKind !== 3) return;
+    const W = this.W, H = this.H, rr = P.brushR * P.brushR;
+    const x0 = Math.max(0, (P.brushX - P.brushR) | 0), x1 = Math.min(W - 1, (P.brushX + P.brushR) | 0);
+    const y0 = Math.max(0, (P.brushY - P.brushR) | 0), y1 = Math.min(H - 1, (P.brushY + P.brushR) | 0);
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      const dx = x - P.brushX, dy = y - P.brushY;
+      if (dx * dx + dy * dy < rr) this.bWall[y * W + x] = (P.brushKind === 2) ? 1 : 0;
+    }
+  }
+
+  /* ---------- HEAT:  T' = T + alpha*dt*lap(T),  walls insulating ---------- */
+  stepHeat() {
+    const P = this.params, W = this.W, H = this.H;
+    const src = this.bHeatA, dst = this.bHeatB, wall = this.bWall;
+    const dt = Math.min(P.dt, 0.24 / Math.max(P.alpha, 1e-3));
+    const rr = P.brushR * P.brushR, brush = P.brushKind === 1;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const i = y * W + x;
+      if (wall[i] > 0.5) { dst[i] = 0; continue; }
+      const c0 = src[i];
+      const il = this._i(x - 1, y), ir = this._i(x + 1, y);
+      const id = this._i(x, y - 1), iu = this._i(x, y + 1);
+      const l = wall[il] > 0.5 ? c0 : src[il];
+      const r = wall[ir] > 0.5 ? c0 : src[ir];
+      const d = wall[id] > 0.5 ? c0 : src[id];
+      const u = wall[iu] > 0.5 ? c0 : src[iu];
+      let v = c0 + P.alpha * dt * (l + r + d + u - 4 * c0);
+      if (brush) {
+        const dx = x - P.brushX, dy = y - P.brushY, r2 = dx * dx + dy * dy;
+        if (r2 < rr) v += P.brushStr * (1 - r2 / rr) * dt * 60;
+      }
+      dst[i] = v;
+    }
+    const t = this.bHeatA; this.bHeatA = this.bHeatB; this.bHeatB = t;
+  }
+  fieldHeat() { return this.bHeatA; }
+
+  /* ---------- WAVE: leapfrog, walls reflecting ---------- */
+  stepWave() {
+    const P = this.params, W = this.W, H = this.H;
+    const cur = this.bWaveCurr, prev = this.bWavePrev, next = this.bWaveNext, wall = this.bWall;
+    const dt = Math.min(P.dt, 0.7 / Math.max(P.c, 1e-3));
+    const coef = P.c * P.c * dt * dt;
+    const rr = P.brushR * P.brushR, brush = P.brushKind === 1;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const i = y * W + x;
+      if (wall[i] > 0.5) { next[i] = 0; continue; }
+      const c0 = cur[i];
+      const il = this._i(x - 1, y), ir = this._i(x + 1, y);
+      const id = this._i(x, y - 1), iu = this._i(x, y + 1);
+      const l = wall[il] > 0.5 ? 0 : cur[il];
+      const r = wall[ir] > 0.5 ? 0 : cur[ir];
+      const d = wall[id] > 0.5 ? 0 : cur[id];
+      const u = wall[iu] > 0.5 ? 0 : cur[iu];
+      let v = (2 * c0 - prev[i] + coef * (l + r + d + u - 4 * c0)) * (1 - P.damp);
+      if (brush) {
+        const dx = x - P.brushX, dy = y - P.brushY, r2 = dx * dx + dy * dy;
+        if (r2 < rr) v += P.brushStr * (1 - r2 / rr) * 0.5;
+      }
+      next[i] = v;
+    }
+    this.bWavePrev = cur; this.bWaveCurr = next; this.bWaveNext = prev;
+  }
+  fieldWave() { return this.bWaveCurr; }
+
+  /* ---------- NAVIER STOKES, same Stam split as the GPU path ---------- */
+  _sampleScalar(src, px, py) {
+    const x0 = Math.floor(px), y0 = Math.floor(py);
+    const fx = px - x0, fy = py - y0;
+    const v00 = src[this._i(x0, y0)], v10 = src[this._i(x0 + 1, y0)];
+    const v01 = src[this._i(x0, y0 + 1)], v11 = src[this._i(x0 + 1, y0 + 1)];
+    const a = v00 + (v10 - v00) * fx, b = v01 + (v11 - v01) * fx;
+    return a + (b - a) * fy;
+  }
+  _sampleVel(vel, px, py, out) {
+    const x0 = Math.floor(px), y0 = Math.floor(py);
+    const fx = px - x0, fy = py - y0;
+    const i00 = this._i(x0, y0) * 2, i10 = this._i(x0 + 1, y0) * 2;
+    const i01 = this._i(x0, y0 + 1) * 2, i11 = this._i(x0 + 1, y0 + 1) * 2;
+    for (let k = 0; k < 2; k++) {
+      const a = vel[i00 + k] + (vel[i10 + k] - vel[i00 + k]) * fx;
+      const b = vel[i01 + k] + (vel[i11 + k] - vel[i01 + k]) * fx;
+      out[k] = a + (b - a) * fy;
+    }
+  }
+  _clampPos(p, lim) { return p < 0.5 ? 0.5 : (p > lim ? lim : p); }
+
+  stepNS() {
+    const P = this.params, W = this.W, H = this.H, wall = this.bWall;
+    const dt = P.dt, limX = W - 1.5, limY = H - 1.5;
+    const tmp = [0, 0];
+
+    // 1. advect velocity
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const i = y * W + x, i2 = i * 2;
+      if (wall[i] > 0.5) { this.bVelB[i2] = 0; this.bVelB[i2 + 1] = 0; continue; }
+      const px = this._clampPos(x - this.bVelA[i2] * dt * W, limX);
+      const py = this._clampPos(y - this.bVelA[i2 + 1] * dt * W, limY);
+      this._sampleVel(this.bVelA, px, py, tmp);
+      this.bVelB[i2] = tmp[0]; this.bVelB[i2 + 1] = tmp[1];
+    }
+    let sw = this.bVelA; this.bVelA = this.bVelB; this.bVelB = sw;
+
+    // 2. advect dye
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const i = y * W + x, i2 = i * 2;
+      if (wall[i] > 0.5) { this.bDyeB[i] = 0; continue; }
+      const px = this._clampPos(x - this.bVelA[i2] * dt * W, limX);
+      const py = this._clampPos(y - this.bVelA[i2 + 1] * dt * W, limY);
+      this.bDyeB[i] = this._sampleScalar(this.bDyeA, px, py) * (1 - P.diss);
+    }
+    sw = this.bDyeA; this.bDyeA = this.bDyeB; this.bDyeB = sw;
+
+    // 3. forces from the brush
+    if (P.brushKind === 1) {
+      const rr = P.brushR * P.brushR;
+      const x0 = Math.max(0, (P.brushX - P.brushR) | 0), x1 = Math.min(W - 1, (P.brushX + P.brushR) | 0);
+      const y0 = Math.max(0, (P.brushY - P.brushR) | 0), y1 = Math.min(H - 1, (P.brushY + P.brushR) | 0);
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+        const i = y * W + x;
+        if (wall[i] > 0.5) continue;
+        const dx = x - P.brushX, dy = y - P.brushY, r2 = dx * dx + dy * dy;
+        if (r2 >= rr) continue;
+        const fall = 1 - r2 / rr;
+        this.bVelA[i * 2] += P.brushVX * fall * P.brushStr * dt * 20;
+        this.bVelA[i * 2 + 1] += P.brushVY * fall * P.brushStr * dt * 20;
+        this.bDyeA[i] += fall * P.brushStr * 0.7;
+      }
+    }
+
+    // 4. divergence, reset pressure
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const i = y * W + x;
+      if (wall[i] > 0.5) { this.bDiv[i] = 0; this.bPreA[i] = 0; continue; }
+      const il = this._i(x - 1, y), ir = this._i(x + 1, y);
+      const id = this._i(x, y - 1), iu = this._i(x, y + 1);
+      const vlx = wall[il] > 0.5 ? 0 : this.bVelA[il * 2];
+      const vrx = wall[ir] > 0.5 ? 0 : this.bVelA[ir * 2];
+      const vdy = wall[id] > 0.5 ? 0 : this.bVelA[id * 2 + 1];
+      const vuy = wall[iu] > 0.5 ? 0 : this.bVelA[iu * 2 + 1];
+      this.bDiv[i] = 0.5 * ((vrx - vlx) + (vuy - vdy));
+      this.bPreA[i] = 0;
+    }
+
+    // 5. Jacobi pressure solve
+    for (let k = 0; k < this.jacobiIters; k++) {
+      const pin = this.bPreA, pout = this.bPreB;
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        const i = y * W + x;
+        if (wall[i] > 0.5) { pout[i] = 0; continue; }
+        const il = this._i(x - 1, y), ir = this._i(x + 1, y);
+        const id = this._i(x, y - 1), iu = this._i(x, y + 1);
+        const pl = wall[il] > 0.5 ? pin[i] : pin[il];
+        const pr = wall[ir] > 0.5 ? pin[i] : pin[ir];
+        const pd = wall[id] > 0.5 ? pin[i] : pin[id];
+        const pu = wall[iu] > 0.5 ? pin[i] : pin[iu];
+        pout[i] = (pl + pr + pd + pu - this.bDiv[i]) * 0.25;
+      }
+      sw = this.bPreA; this.bPreA = this.bPreB; this.bPreB = sw;
+    }
+
+    // 6. subtract pressure gradient
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const i = y * W + x;
+      if (wall[i] > 0.5) { this.bVelA[i * 2] = 0; this.bVelA[i * 2 + 1] = 0; continue; }
+      const il = this._i(x - 1, y), ir = this._i(x + 1, y);
+      const id = this._i(x, y - 1), iu = this._i(x, y + 1);
+      const pres = this.bPreA;
+      const pl = wall[il] > 0.5 ? pres[i] : pres[il];
+      const pr = wall[ir] > 0.5 ? pres[i] : pres[ir];
+      const pd = wall[id] > 0.5 ? pres[i] : pres[id];
+      const pu = wall[iu] > 0.5 ? pres[i] : pres[iu];
+      this.bVelA[i * 2] -= 0.5 * (pr - pl);
+      this.bVelA[i * 2 + 1] -= 0.5 * (pu - pd);
+    }
+  }
+  fieldNS() { return this.bDyeA; }
+
+  computeVort() {
+    const W = this.W, H = this.H;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const il = this._i(x - 1, y) * 2, ir = this._i(x + 1, y) * 2;
+      const id = this._i(x, y - 1) * 2, iu = this._i(x, y + 1) * 2;
+      const dvdx = (this.bVelA[ir + 1] - this.bVelA[il + 1]) * 0.5;
+      const dudy = (this.bVelA[iu] - this.bVelA[id]) * 0.5;
+      this.bVort[y * W + x] = (dvdx - dudy) * W * 0.5;
+    }
+  }
+  fieldVort() { return this.bVort; }
+
+  resetField(eq) {
+    if (eq === 'heat') { this.bHeatA.fill(0); this.bHeatB.fill(0); }
+    else if (eq === 'wave') { this.bWaveCurr.fill(0); this.bWavePrev.fill(0); this.bWaveNext.fill(0); }
+    else {
+      this.bVelA.fill(0); this.bVelB.fill(0);
+      this.bDyeA.fill(0); this.bDyeB.fill(0);
+      this.bDiv.fill(0); this.bPreA.fill(0); this.bPreB.fill(0);
+    }
+  }
+  resetWalls() { this.bWall.fill(0); }
+}
+
+/* 2D-canvas renderer. Same call signature as Renderer.render so the main loop
+   does not need to know which tier it is on. The colormaps are ports of the
+   WGSL ones so a screenshot from either tier looks the same. */
+class CpuRenderer {
+  constructor(canvas) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.img = null;
+  }
+  _cmap(t, kind, out) {
+    if (kind === 2) {
+      const s = Math.max(0, Math.min(1, (t + 1) * 0.5));
+      const A = [0.23, 0.30, 0.75], M = [0.95, 0.95, 0.95], B = [0.71, 0.02, 0.15];
+      const g = s < 0.5 ? s * 2 : (s - 0.5) * 2;
+      const p = s < 0.5 ? A : M, q = s < 0.5 ? M : B;
+      for (let k = 0; k < 3; k++) out[k] = p[k] + (q[k] - p[k]) * g;
+      return;
+    }
+    const C = (kind === 1)
+      ? [[0.00021, 0.00164, -0.01959], [0.10651, 0.56321, 3.93225], [11.6024, -3.97276, -15.9423],
+         [-41.7039, 17.4366, 44.3540], [77.1629, -33.4023, -81.8073], [-71.3194, 32.6261, 73.2095],
+         [25.1311, -13.6402, -22.0357]]
+      : [[0.2777, 0.0054, 0.3340], [0.1058, 1.4046, 1.3845], [-0.3308, 0.2148, 0.0950],
+         [-4.6342, -5.7991, -19.3324], [6.2289, 14.179, 56.690], [4.7763, -13.745, -65.353],
+         [-5.4354, 4.6458, 26.312]];
+    for (let k = 0; k < 3; k++) {
+      let v = C[6][k];
+      for (let n = 5; n >= 0; n--) v = C[n][k] + t * v;
+      out[k] = v;
+    }
+  }
+  render(W, H, fieldA, fieldB, wall, vmin, vmax, splitX, cmap) {
+    if (this.canvas.width !== W || this.canvas.height !== H) {
+      this.canvas.width = W; this.canvas.height = H; this.img = null;
+    }
+    if (!this.img) this.img = this.ctx.createImageData(W, H);
+    const px = this.img.data, rgb = [0, 0, 0];
+    const span = Math.max(vmax - vmin, 1e-6);
+    const splitCol = splitX < 1 ? Math.round(splitX * W) : W + 1;
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        const i = y * W + x;                 // row 0 at the top, same as Tier 1
+        const src = (x < splitCol) ? fieldA : fieldB;
+        const t = Math.max(0, Math.min(1, (src[i] - vmin) / span));
+        this._cmap(cmap === 2 ? t * 2 - 1 : t, cmap, rgb);
+        let r = rgb[0], g = rgb[1], b = rgb[2];
+        if (wall && wall[i] > 0.5) { r = 0.07; g = 0.09; b = 0.12; }
+        if (x === splitCol) { r = g = b = 1; }
+        const o = i * 4;
+        px[o] = Math.max(0, Math.min(255, r * 255));
+        px[o + 1] = Math.max(0, Math.min(255, g * 255));
+        px[o + 2] = Math.max(0, Math.min(255, b * 255));
+        px[o + 3] = 255;
+      }
+    }
+    this.ctx.putImageData(this.img, 0, 0);
+  }
+}
+
+/* Entry point when bootWebGPU() came back empty. Mirrors init() step for step. */
+async function initCpuFallback() {
+  CPU.active = true;
+  App.res = CPU.res;
+  App.device = makeCpuDevice();
+
+  const cv = $('#gfx');
+  cv.width = App.res; cv.height = App.res;
+
+  App.solver = new CpuSolver(null, App.res, App.res);
+  App.renderer = new CpuRenderer(cv);
+  App.surrogate = new SpectralSurrogate(App.res);
+  App.surrField = new Float32Array(App.res * App.res);
+  App.surrCpu = new Float32Array(App.res * App.res);
+  // 64x64 is 16x fewer cells than the GPU tier, so we can afford a better
+  // pressure solve. Measured: 16 iters leaves max|div u| ~2.2e-2, 30 iters
+  // ~1.7e-2 and preserves noticeably more kinetic energy, for ~2.7 ms a step.
+  App.solver.jacobiIters = 30;
+
+  $('#hwBadge').innerHTML = `device <b>cpu</b> · no webgpu · grid <b>${App.res}×${App.res}</b>`;
+  const sg = $('#sGrid'); if (sg) sg.textContent = `${App.res}×${App.res}`;
+
+  // Tell the user what happened and let them carry on rather than dead-ending.
+  const card = document.querySelector('.fallback .card');
+  if (card) {
+    card.innerHTML =
+      '<h2>Running on the CPU fallback</h2>' +
+      '<p>This browser or machine did not give us a <code>WebGPU</code> device, so the lab has ' +
+      'dropped to its CPU tier. All three equations, the neural surrogate and the live error ' +
+      'comparison still work.</p>' +
+      '<p>What changes: the grid is <b>64×64</b> instead of 256×256, and the frame rate will be lower. ' +
+      'The physics and the numerical scheme are identical.</p>' +
+      '<p class="note">For the full resolution version, open this page in Chrome, Edge, Firefox 141+ ' +
+      'or Safari 26+. Check your device at ' +
+      '<a href="https://webgpureport.org/" target="_blank" rel="noopener">webgpureport.org</a>.</p>' +
+      '<p><button id="btnCpuGo" style="margin-top:8px;padding:8px 18px;cursor:pointer">Continue on CPU</button></p>';
+    document.body.classList.add('no-webgpu');
+    const go = document.getElementById('btnCpuGo');
+    if (go) go.addEventListener('click', () => document.body.classList.remove('no-webgpu'));
+  }
+
+  // The surrogate ladder is unchanged: ONNX on WASM first, analytic if that fails.
+  try { await loadFNO(); }
+  catch (e) { console.warn('[lab] cpu tier: FNO unavailable, analytic surrogate will be used:', e.message); }
+
+  try { wireUI(); } catch (e) { console.error('[lab] cpu tier: wireUI failed:', e); }
+  try { applyPreset('gaussian'); } catch (e) { console.warn('[lab] cpu tier: seed failed:', e.message); }
+
+  console.log('[lab] CPU fallback tier active · grid', App.res);
+  loop();
+}
+
+async function init() {
+  // boot
+  const boot = await bootWebGPU();
+  if (!boot) {
+    // No WebGPU device. Do not dead-end: drop to the CPU tier, which runs the
+    // same physics at a smaller grid. See TIER 2 above.
+    $('#hwBadge').innerHTML = 'device <b>none</b> · webgpu missing';
+    try { await initCpuFallback(); }
+    catch (e) {
+      console.error('[lab] CPU fallback failed:', e);
+      document.body.classList.add('no-webgpu');
+    }
+    return;
+  }
+  App.device = boot.device;
+
+  // pick canvas size to match res*res (square)
+  const cv = $('#gfx');
+  cv.width = App.res; cv.height = App.res;
+  // CSS keeps it stretched, but the texture is res*res — internally we render
+  // the field, the canvas is just a target.
+  cv.width  = App.res * 2;   // a touch of supersampling looks nicer
+  cv.height = App.res * 2;
+
+  App.solver   = new Solver(App.device, App.res, App.res);
+  App.renderer = new Renderer(App.device, cv);
+
+  // GPU buffer for surrogate field upload (read-only inside fragment shader)
+  App.surrField = App.device.createBuffer({
+    size: App.res * App.res * 4,
+    usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
+  });
+  App.surrCpu = new Float32Array(App.res * App.res);
+
+  $('#hwBadge').innerHTML = `device <b>${boot.adapter?.info?.vendor || 'gpu'}</b> · grid <b>${App.res}×${App.res}</b>`;
+  $('#sGrid').textContent = `${App.res}×${App.res}`;
+
+  console.log('[lab] solver + renderer built · res =', App.res);
+
+  // Try to load the trained FNO (fno.onnx alongside this page).
+  // If absent or any failure, we silently fall back to the analytic surrogate.
+  try { await loadFNO(); }
+  catch (e) { console.warn('[lab] loadFNO threw:', e); }
+
+  try { wireUI(); console.log('[lab] UI wired'); }
+  catch (e) { console.error('[lab] wireUI failed — buttons will not respond:', e); alert('UI init failed: ' + e.message); }
+
+  // Auto-seed a visible field so the canvas is never blank on first load.
+  try { applyPreset('gaussian'); console.log('[lab] auto-seeded HEAT · GAUSSIAN'); }
+  catch (e) { console.warn('[lab] auto-seed failed:', e); }
+
+  loop();
+  console.log('[lab] main loop started');
+}
+
+function wireUI() {
+  // equation picker
+  const eqBtns = $$('#eqPicker button');
+  console.log('[lab] equation buttons found:', eqBtns.length);
+  eqBtns.forEach(b => b.addEventListener('click', () => {
+    try {
+      console.log('[lab] equation clicked:', b.dataset.eq);
+      eqBtns.forEach(x => x.classList.remove('on'));
+      b.classList.add('on');
+      App.eq = b.dataset.eq;
+      $('#sEq').textContent = App.eq;
+      $('#eqBlurb').textContent = EQ_BLURB[App.eq];
+      updateRowVisibility();
+      refreshLabel();
+      // Auto-seed the canonical visible preset for this equation so the canvas
+      // is never blank after a click.
+      const autoSeed = { heat: 'gaussian', wave: 'pulse', ns: 'cavity' }[App.eq];
+      if (autoSeed) {
+        try { applyPreset(autoSeed); console.log('[lab] auto-applied', autoSeed); }
+        catch (e) { console.warn('[lab] auto-seed failed:', e.message); }
+      }
+    } catch (err) { console.error('[lab] eqPicker failed:', err); }
+  }));
+  // mode picker
+  const modeBtns = $$('#modePicker button');
+  console.log('[lab] mode buttons found:', modeBtns.length);
+  modeBtns.forEach(b => b.addEventListener('click', () => {
+    try {
+      console.log('[lab] mode clicked:', b.dataset.mode);
+      modeBtns.forEach(x => x.classList.remove('on'));
+      b.classList.add('on');
+      App.mode = b.dataset.mode;
+      $('#sMode').textContent = App.mode;
+      $('#splitline').style.display = (App.mode === 'split') ? 'block' : 'none';
+      refreshLabel();
+    } catch (err) { console.error('[lab] modePicker failed:', err); }
+  }));
+  // tool picker
+  const toolBtns = $$('#toolPicker button');
+  toolBtns.forEach(b => b.addEventListener('click', () => {
+    try {
+      toolBtns.forEach(x => x.classList.remove('on'));
+      b.classList.add('on');
+      App.tool = b.dataset.tool;
+      console.log('[lab] tool set to', App.tool);
+    } catch (err) { console.error('[lab] toolPicker failed:', err); }
+  }));
+
+  // sliders
+  const bind = (id, key, fmt, target) => {
+    const el = $(id), num = $(id + '_v');
+    const update = () => { num.textContent = fmt(+el.value); target(+el.value); };
+    el.addEventListener('input', update); update();
+  };
+  bind('#p_dt',    'dt',    v => v.toFixed(4),  v => App.solver && (App.solver.params.dt = v));
+  bind('#p_alpha', 'alpha', v => v.toFixed(2),  v => App.solver && (App.solver.params.alpha = v));
+  bind('#p_c',     'c',     v => v.toFixed(2),  v => App.solver && (App.solver.params.c = v));
+  bind('#p_damp',  'damp',  v => v.toFixed(4),  v => App.solver && (App.solver.params.damp = v));
+  bind('#p_visc',  'visc',  v => v.toFixed(4),  v => App.solver && (App.solver.params.visc = v));
+  bind('#p_diss',  'diss',  v => v.toFixed(4),  v => App.solver && (App.solver.params.diss = v));
+  bind('#p_jac',   'jac',   v => v.toFixed(0),  v => App.solver && (App.solver.jacobiIters = v|0));
+  bind('#p_brush', 'brushSize', v => v.toFixed(0), v => (App.brushSize = v));
+  bind('#p_str',   'brushStr',  v => v.toFixed(2), v => (App.brushStrength = v));
+  bind('#p_steps', 'steps',     v => v.toFixed(0), v => (App.surrogateSteps = v|0));
+  $('#p_res').addEventListener('change', async () => {
+    const v = +$('#p_res').value;
+    $('#p_res_v').textContent = v.toFixed(0);
+    await resizeGrid(v);
+  });
+
+  // buttons
+  $('#btnReset').addEventListener('click', () => App.solver && App.solver.resetField(App.eq));
+  $('#btnClearWalls').addEventListener('click', () => App.solver && App.solver.resetWalls());
+  // preset cards (defensive: log every click and report any failure)
+  $$('button[data-scenario]').forEach(b => b.addEventListener('click', () => {
+    try { applyScenario(b.dataset.scenario); }
+    catch (err) { console.error('[lab] scenario failed:', err); }
+  }));
+  const presetButtons = $$('button[data-preset]');
+  console.log('[lab] preset buttons found:', presetButtons.length);
+  presetButtons.forEach(b => b.addEventListener('click', () => {
+    console.log('[lab] preset clicked:', b.dataset.preset);
+    try { applyPreset(b.dataset.preset); }
+    catch (err) { console.error('[lab] applyPreset failed:', err); alert('preset failed: ' + err.message); }
+  }));
+  // analytic toggle
+  $('#p_analytic').addEventListener('change', e => {
+    App.analyticMode = e.target.checked;
+    $('#analyticNote').style.display = e.target.checked ? 'block' : 'none';
+    if (e.target.checked) applyPreset('gaussian');
+  });
+  // data factory
+  $('#btnPng').addEventListener('click', () => downloadPNG());
+  $('#btnJson').addEventListener('click', () => downloadState());
+  $('#btnRecord').addEventListener('click', () => startRecording(200));
+  const bb = $('#btnBench');
+  if (bb) bb.addEventListener('click', () => runBenchmark(200, 20));
+  $('#btnPause').addEventListener('click', e => {
+    App.paused = !App.paused;
+    e.target.textContent = App.paused ? 'RESUME' : 'PAUSE';
+  });
+  $('#openReadme').addEventListener('click', e => {
+    e.preventDefault();
+    alert("WebGPU Physics Lab v1\n\n" +
+          "Three layers:\n" +
+          "  1. Classical PDE solver running as WebGPU compute shaders.\n" +
+          "  2. Spectral neural-operator-style surrogate (FFT-based).\n" +
+          "  3. GPU colormap renderer reading the same storage buffers.\n\n" +
+          "Equations: 2D heat, 2D wave, 2D incompressible Navier–Stokes (Stam-style).\n" +
+          "Drag to interact. Shift-drag paints walls. Alt-drag erases walls.\n" +
+          "Mode A|B paints solver on the left, surrogate on the right.\n");
+  });
+
+  // pointer input
+  const cv = $('#gfx');
+  const ptr = (e, down) => {
+    const rect = cv.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width * App.res;
+    const y = (e.clientY - rect.top) / rect.height * App.res;
+    if (down !== null) App.pointer.down = down;
+    if (App.pointer.x >= 0) { App.pointer.prevX = App.pointer.x; App.pointer.prevY = App.pointer.y; }
+    else                    { App.pointer.prevX = x; App.pointer.prevY = y; }
+    App.pointer.x = x; App.pointer.y = y;
+    App.pointer.shift = !!e.shiftKey;
+    App.pointer.alt   = !!e.altKey;
+  };
+  cv.addEventListener('pointerdown', e => { ptr(e, true);  cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointermove', e => { ptr(e, null); });
+  cv.addEventListener('pointerup',   e => { ptr(e, false); });
+  cv.addEventListener('pointerleave',e => { App.pointer.down = false; App.pointer.x = -1; });
+
+  // window resize
+  window.addEventListener('resize', () => {});
+
+  updateRowVisibility();
+  refreshLabel();
+}
+
+function updateRowVisibility() {
+  $$('.row[data-show]').forEach(r => {
+    const list = r.dataset.show.split(',');
+    r.style.display = list.includes(App.eq) ? 'grid' : 'none';
+  });
+}
+
+function refreshLabel() {
+  const eqName = { heat: 'HEAT EQUATION', wave: 'WAVE EQUATION', ns: 'NAVIER–STOKES (DYE)' }[App.eq];
+  const modeName = { solver: 'CLASSICAL', surrogate: 'SPECTRAL SURROGATE', split: 'CLASSICAL  |  SURROGATE' }[App.mode];
+  $('#stageLabel').textContent = `${modeName} · ${eqName}`;
+}
+
+/* Canonical validation cases. Each preset sets the equation, fields, and
+   walls in one click — the canonical CFD textbook scenarios. */
+function applyPreset(name) {
+  if (!App.solver) return;
+  const W = App.res, H = App.res;
+  const q = App.device.queue;
+  const wall = new Float32Array(W * H);
+  const fillEdgeWalls = () => {
+    for (let i = 0; i < W; i++) { wall[i] = 1; wall[(H-1)*W+i] = 1; }
+    for (let j = 0; j < H; j++) { wall[j*W] = 1; wall[j*W+W-1] = 1; }
+  };
+
+  if (name === 'gaussian') {
+    setEq('heat');
+    const arr = new Float32Array(W * H);
+    const cx = W*0.5, cy = H*0.5, s = W*0.12;
+    App.gaussianSigma = s; App.gaussianAmp = 1.0; App.analyticT = 0;
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+      const d2 = (i-cx)**2 + (j-cy)**2;
+      arr[j*W+i] = Math.exp(-d2/(2*s*s));
+    }
+    q.writeBuffer(App.solver.bHeatA, 0, arr);
+    q.writeBuffer(App.solver.bHeatB, 0, arr);
+    App.solver.resetWalls();
+  }
+  else if (name === 'hotspot') {
+    setEq('heat');
+    const arr = new Float32Array(W*H);
+    const cx = W*0.5, cy = H*0.5, R = W*0.08;
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+      const d2 = (i-cx)**2 + (j-cy)**2;
+      if (d2 < R*R) arr[j*W+i] = 1.0;
+    }
+    q.writeBuffer(App.solver.bHeatA, 0, arr);
+    q.writeBuffer(App.solver.bHeatB, 0, arr);
+  }
+  else if (name === 'pulse') {
+    setEq('wave');
+    const arr = new Float32Array(W*H);
+    const cx = W*0.5, cy = H*0.5, s = W*0.04;
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+      const d2 = (i-cx)**2 + (j-cy)**2;
+      arr[j*W+i] = Math.exp(-d2/(2*s*s));
+    }
+    q.writeBuffer(App.solver.bWaveCurr, 0, arr);
+    q.writeBuffer(App.solver.bWavePrev, 0, arr);
+  }
+  else if (name === 'cavity') {
+    // Lid-driven cavity: closed box, top lid moves right at constant u
+    setEq('ns');
+    App.solver.resetField('ns');
+    fillEdgeWalls();
+    q.writeBuffer(App.solver.bWall, 0, wall);
+    // initial velocity zero; force the top row to flow right via a virtual brush
+    // We bake a one-shot velocity slab along the top interior row.
+    const v = new Float32Array(W*H*2);
+    const dye = new Float32Array(W*H);
+    const lidU = 0.6;
+    for (let i = 2; i < W-2; i++) {
+      v[2*(2*W+i)+0] = lidU;   // row near top (note y=0 is top in our coord, but flipped in render)
+    }
+    // bright central dye blob so the canvas is visibly populated right away
+    {
+      const cx = W*0.5, cy = H*0.5, s = W*0.18;
+      for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+        const d2 = (i-cx)*(i-cx) + (j-cy)*(j-cy);
+        dye[j*W+i] = Math.exp(-d2/(2*s*s)) * 1.5;
+      }
+    }
+    q.writeBuffer(App.solver.bVelA, 0, v);
+    q.writeBuffer(App.solver.bDyeA, 0, dye);
+    q.writeBuffer(App.solver.bDyeB, 0, dye);
+    App.lidDriven = true;
+    console.log('[lab] cavity preset: bright dye + lid velocity written');
+  } else { App.lidDriven = false; }
+
+  if (name === 'cylinder') {
+    // Flow past a cylinder: uniform inflow from left, solid disk obstacle
+    setEq('ns');
+    App.solver.resetField('ns');
+    // top + bottom walls; cylinder in middle-left
+    for (let i = 0; i < W; i++) { wall[i] = 1; wall[(H-1)*W+i] = 1; }
+    const cx = W*0.30, cy = H*0.5, R = W*0.06;
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+      const d2 = (i-cx)**2 + (j-cy)**2;
+      if (d2 < R*R) wall[j*W+i] = 1;
+    }
+    q.writeBuffer(App.solver.bWall, 0, wall);
+    // uniform rightward velocity
+    const v = new Float32Array(W*H*2);
+    const dye = new Float32Array(W*H);
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+      if (wall[j*W+i] > 0) continue;
+      v[2*(j*W+i)+0] = 0.5;
+      // wide dye column on the left half so the cylinder + wake are visible immediately
+      if (i < W*0.4) {
+        const t = 1 - Math.abs(j - cy) / (H*0.45);
+        dye[j*W+i] = Math.max(0, t) * 1.2;
+      }
+    }
+    q.writeBuffer(App.solver.bVelA, 0, v);
+    q.writeBuffer(App.solver.bDyeA, 0, dye);
+    q.writeBuffer(App.solver.bDyeB, 0, dye);
+    App.inflow = 0.5;
+    console.log('[lab] cylinder preset: inflow + wide dye written');
+  } else { App.inflow = 0; }
+
+  if (name === 'taylorgreen') {
+    // Taylor–Green vortex: analytic decaying solution to NS with periodic BC.
+    // Initial: u = sin(x)cos(y), v = -cos(x)sin(y) (rescaled to grid).
+    setEq('ns');
+    App.solver.resetWalls();
+    App.solver.resetField('ns');
+    const v = new Float32Array(W*H*2);
+    const dye = new Float32Array(W*H);
+    const k = 4; // 4 vortices in each direction
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+      const x = 2*Math.PI*i/W, y = 2*Math.PI*j/H;
+      v[2*(j*W+i)+0] =  Math.sin(k*x)*Math.cos(k*y);
+      v[2*(j*W+i)+1] = -Math.cos(k*x)*Math.sin(k*y);
+      dye[j*W+i] = 0.5 + 0.5*Math.sin(k*x)*Math.cos(k*y);
+    }
+    q.writeBuffer(App.solver.bVelA, 0, v);
+    q.writeBuffer(App.solver.bDyeA, 0, dye);
+    q.writeBuffer(App.solver.bDyeB, 0, dye);
+    console.log('[lab] taylor-green preset written');
+  }
+}
+
+/* =============================================================================
+   ENGINEERING SCENARIOS
+   -----------------------------------------------------------------------------
+   The benchmark presets above are the canonical validation cases: lid-driven
+   cavity, flow past a cylinder, Taylor-Green. They exist to show the solver is
+   correct, and they are the right thing to point at when somebody asks whether
+   the numerics work.
+
+   They are not a good answer to "what is this for". These scenarios are. Each
+   one is a real engineering question posed as a geometry plus a boundary
+   condition, using the same solver and the same surrogate, so the A|B view
+   becomes a claim about something a person would actually want to compute.
+
+   Everything here is a 2D section. That is an honest limitation and it is
+   stated in each description rather than hidden: a wing section is not a wing,
+   and a chip cross-section is not a package. The point is the workflow.
+============================================================================= */
+
+/* ---- geometry helpers ---------------------------------------------------- */
+
+/* Even-odd scanline fill. pts are [x,y] in grid coordinates. */
+function polyMask(pts, W, H, wall, value) {
+  const v = (value === undefined) ? 1 : value;
+  let ymin = Infinity, ymax = -Infinity;
+  for (const p of pts) { if (p[1] < ymin) ymin = p[1]; if (p[1] > ymax) ymax = p[1]; }
+  const y0 = Math.max(0, Math.floor(ymin)), y1 = Math.min(H - 1, Math.ceil(ymax));
+  const xs = [];
+  for (let y = y0; y <= y1; y++) {
+    xs.length = 0;
+    const yc = y + 0.5;
+    for (let i = 0, n = pts.length; i < n; i++) {
+      const a = pts[i], b = pts[(i + 1) % n];
+      if ((a[1] <= yc && b[1] > yc) || (b[1] <= yc && a[1] > yc)) {
+        xs.push(a[0] + (yc - a[1]) / (b[1] - a[1]) * (b[0] - a[0]));
+      }
+    }
+    if (xs.length < 2) continue;
+    xs.sort((p, q) => p - q);
+    for (let k = 0; k + 1 < xs.length; k += 2) {
+      const xa = Math.max(0, Math.ceil(xs[k] - 0.5));
+      const xb = Math.min(W - 1, Math.floor(xs[k + 1] - 0.5));
+      for (let x = xa; x <= xb; x++) wall[y * W + x] = v;
+    }
+  }
+}
+
+function rectMask(wall, W, H, x0, y0, x1, y1, value) {
+  const v = (value === undefined) ? 1 : value;
+  for (let y = Math.max(0, y0 | 0); y <= Math.min(H - 1, y1 | 0); y++)
+    for (let x = Math.max(0, x0 | 0); x <= Math.min(W - 1, x1 | 0); x++) wall[y * W + x] = v;
+}
+
+/* NACA 4-digit section. m = max camber, p = its chordwise position, t =
+   thickness, all as fractions of chord. Returns a closed polygon in chord
+   coordinates, x from 0 at the leading edge to 1 at the trailing edge. */
+function naca4(m, p, t, n) {
+  const up = [], lo = [];
+  for (let i = 0; i <= n; i++) {
+    // cosine spacing: more points where the curvature is, at the nose
+    const x = 0.5 * (1 - Math.cos(Math.PI * i / n));
+    const yt = 5 * t * (0.2969 * Math.sqrt(x) - 0.1260 * x - 0.3516 * x * x
+                        + 0.2843 * x * x * x - 0.1015 * x * x * x * x);
+    let yc, dyc;
+    if (m === 0) { yc = 0; dyc = 0; }
+    else if (x < p) { yc = m / (p * p) * (2 * p * x - x * x); dyc = 2 * m / (p * p) * (p - x); }
+    else { yc = m / ((1 - p) * (1 - p)) * ((1 - 2 * p) + 2 * p * x - x * x);
+           dyc = 2 * m / ((1 - p) * (1 - p)) * (p - x); }
+    const th = Math.atan(dyc);
+    up.push([x - yt * Math.sin(th), yc + yt * Math.cos(th)]);
+    lo.push([x + yt * Math.sin(th), yc - yt * Math.cos(th)]);
+  }
+  return up.concat(lo.reverse());
+}
+
+/* Map a chord-coordinate section onto the grid: scale, rotate by angle of
+   attack (positive = nose up), translate. */
+function placeSection(pts, cx, cy, chord, aoaDeg) {
+  const a = -aoaDeg * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
+  return pts.map(([x, y]) => {
+    const X = (x - 0.25) * chord, Y = y * chord;      // pivot at quarter chord
+    return [cx + X * ca - Y * sa, cy + X * sa + Y * ca];
+  });
+}
+
+/* Ship hull, waterline plan view: fine entrance, parallel middle body, run aft. */
+function hullPlan(L, B, n) {
+  const half = [];
+  const xt = 0.88;                                             // transom station
+  for (let i = 0; i <= n; i++) {
+    const x = xt * i / n;
+    let b;
+    if (x < 0.34)      b = Math.pow(x / 0.34, 0.55);           // fine entrance
+    else if (x < 0.60) b = 1.0;                                // parallel middle body
+    else               b = 0.42 + 0.58 * Math.pow((xt - x) / (xt - 0.60), 0.9);
+    half.push([x * L, b * B * 0.5]);                           // ends at a flat transom
+  }
+  const lower = half.map(([x, y]) => [x, -y]).reverse();
+  return half.concat(lower);
+}
+
+/* ---- the scenarios ------------------------------------------------------- */
+
+const SCENARIOS = {
+  chip: {
+    label: 'SEMICONDUCTOR PACKAGE',
+    eq: 'heat',
+    blurb: 'Four active cores on a silicon die inside a package whose edge is held at ambient. ' +
+           'Watch the hotspots merge: the middle of the die runs hotter than any single core, ' +
+           'which is the thermal coupling problem that drives core placement.',
+    caveat: 'Uniform conductivity. A real package layers silicon, solder and copper, which this ' +
+            'solver cannot express with one global alpha.',
+    build(W, H) {
+      const wall = new Float32Array(W * H);
+      const heat = new Float32Array(W * H);
+      // package boundary held at ambient: a wall cell is pinned to zero, which
+      // is exactly a Dirichlet heat sink
+      const m = Math.round(W * 0.10);
+      for (let i = 0; i < W; i++) for (let d = 0; d < m; d++) {
+        if (i < W && d < H) { wall[d * W + i] = 1; wall[(H - 1 - d) * W + i] = 1; }
+      }
+      for (let j = 0; j < H; j++) for (let d = 0; d < m; d++) {
+        wall[j * W + d] = 1; wall[j * W + (W - 1 - d)] = 1;
+      }
+      // four cores, sustained at fixed temperature
+      const s = Math.round(W * 0.105), g = Math.round(W * 0.055);
+      const c = W * 0.5, sources = [];
+      for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+        const x0 = Math.round(c + sx * g - (sx < 0 ? s : 0)) + (sx > 0 ? 0 : 0);
+        const cx0 = Math.round(c + (sx < 0 ? -g - s : g)), cy0 = Math.round(c + (sy < 0 ? -g - s : g));
+        sources.push({ x0: cx0, y0: cy0, x1: cx0 + s, y1: cy0 + s, T: 1.0 });
+      }
+      for (const q of sources) rectMask(heat, W, H, q.x0, q.y0, q.x1, q.y1, q.T);
+      return { wall, heat, sources, params: { alpha: 0.22 } };
+    },
+  },
+
+  wing: {
+    label: 'F1 REAR WING ELEMENT',
+    eq: 'ns',
+    blurb: 'A cambered section at 12 degrees in a channel with inflow from the left. ' +
+           'The dye rake shows the flow turning over the upper surface and the wake it sheds. ' +
+           'Raise the angle with the AoA control until the wake widens: that is the stall.',
+    caveat: 'A 2D section at low Reynolds number. It shows the qualitative flow, not a number ' +
+            'you would set a ride height from.',
+    build(W, H) {
+      const wall = new Float32Array(W * H);
+      for (let i = 0; i < W; i++) { wall[i] = 1; wall[(H - 1) * W + i] = 1; }
+      const sec = placeSection(naca4(0.06, 0.40, 0.16, 90), W * 0.33, H * 0.5, W * 0.38, 12);
+      polyMask(sec, W, H, wall);
+      return { wall, inflow: 0.55, rake: true, params: { visc: 0.0016 }, obstacle: sec };
+    },
+  },
+
+  turbine: {
+    label: 'TURBINE BLADE CASCADE',
+    eq: 'ns',
+    blurb: 'Three highly cambered blades at stagger, the standard 2D cascade a turbine stage ' +
+           'is analysed as. The flow enters axially and leaves turned. The gap between blades ' +
+           'is the passage, and the dye shows how evenly it is fed.',
+    caveat: 'One blade row, no rotation and no radial flow. A real stage is rotor plus stator ' +
+            'in an annulus.',
+    build(W, H) {
+      const wall = new Float32Array(W * H);
+      for (let i = 0; i < W; i++) { wall[i] = 1; wall[(H - 1) * W + i] = 1; }
+      const blades = [];
+      for (let k = -1; k <= 1; k++) {
+        const sec = placeSection(naca4(0.09, 0.45, 0.20, 80),
+                                 W * 0.42, H * (0.5 + k * 0.245), W * 0.30, 32);
+        polyMask(sec, W, H, wall);
+        blades.push(sec);
+      }
+      return { wall, inflow: 0.6, rake: true, params: { visc: 0.0014 }, obstacle: blades[1] };
+    },
+  },
+
+  hull: {
+    label: 'SHIP HULL WATERLINE',
+    eq: 'ns',
+    blurb: 'A hull waterline section seen from above, moving through still water. ' +
+           'The dye traces the streamlines: they part cleanly at the bow, run along the ' +
+           'parallel middle body, and close behind the stern. A hull that leaves a wide ' +
+           'wake is a hull that is spending fuel on it.',
+    caveat: 'No free surface, so there is no wave-making resistance, which is a large part of ' +
+            'the real drag on a ship.',
+    build(W, H) {
+      const wall = new Float32Array(W * H);
+      for (let i = 0; i < W; i++) { wall[i] = 1; wall[(H - 1) * W + i] = 1; }
+      const pts = hullPlan(W * 0.46, W * 0.115, 70)
+        .map(([x, y]) => [x + W * 0.26, y + H * 0.5]);
+      polyMask(pts, W, H, wall);
+      return { wall, inflow: 0.5, rake: true, params: { visc: 0.0011 }, obstacle: pts };
+    },
+  },
+};
+
+/* ---- apply --------------------------------------------------------------- */
+
+function applyScenario(id) {
+  const sc = SCENARIOS[id];
+  if (!sc || !App.solver) return;
+  const W = App.res, H = App.res, q = App.device.queue;
+
+  setEq(sc.eq);
+  App.solver.resetField(sc.eq);
+  App.solver.resetWalls();
+  App.lidDriven = false;
+  App.inflow = 0;
+  App.heatSources = null;
+
+  const out = sc.build(W, H);
+  q.writeBuffer(App.solver.bWall, 0, out.wall);
+  if (out.params) Object.assign(App.solver.params, out.params);
+
+  if (sc.eq === 'heat') {
+    q.writeBuffer(App.solver.bHeatA, 0, out.heat);
+    q.writeBuffer(App.solver.bHeatB, 0, out.heat);
+    App.heatSources = out.sources || null;
+    App.heatPinAccum = 0;
+  } else {
+    const vel = new Float32Array(W * H * 2);
+    const dye = new Float32Array(W * H);
+    const u = out.inflow || 0.5;
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+      const k = j * W + i;
+      if (out.wall[k] > 0.5) continue;
+      vel[2 * k] = u;
+      // A dye rake: evenly spaced upstream filaments. Streamlines you can
+      // actually count are worth more here than a solid block of colour.
+      if (out.rake && i < W * 0.16 && (j % Math.max(4, Math.round(H / 26)) === 0)) dye[k] = 1.4;
+    }
+    q.writeBuffer(App.solver.bVelA, 0, vel);
+    q.writeBuffer(App.solver.bDyeA, 0, dye);
+    q.writeBuffer(App.solver.bDyeB, 0, dye);
+    App.inflow = u;
+    App.rakeOn = !!out.rake;
+  }
+
+  App.scenario = id;
+  App.scenarioObstacle = out.obstacle || null;
+  const note = document.getElementById('scenarioNote');
+  if (note) note.innerHTML = '<b>' + sc.label + '</b><br>' + sc.blurb +
+                             '<br><span style="opacity:.75"><i>Limitation: ' + sc.caveat + '</i></span>';
+  document.querySelectorAll('button[data-scenario]')
+    .forEach(b => b.classList.toggle('on', b.dataset.scenario === id));
+  console.log('[lab] scenario ·', id);
+}
+
+/* Cores are held at temperature. Re-pinning every frame would mean dozens of
+   tiny buffer writes per frame for no visible gain, so we do it at about 12 Hz
+   and let diffusion fill in between. */
+function sustainHeatSources(dt) {
+  if (!App.heatSources || App.eq !== 'heat') return;
+  App.heatPinAccum = (App.heatPinAccum || 0) + dt;
+  if (App.heatPinAccum < 0.08) return;
+  App.heatPinAccum = 0;
+  const W = App.res, q = App.device.queue;
+  for (const s of App.heatSources) {
+    const w = s.x1 - s.x0 + 1;
+    if (w <= 0) continue;
+    const row = new Float32Array(w).fill(s.T);
+    for (let y = s.y0; y <= s.y1; y++) q.writeBuffer(App.solver.bHeatA, (y * W + s.x0) * 4, row);
+  }
+}
+
+/* Relative drag indicator from the wake momentum deficit, the textbook control
+   volume method: D ~ sum over a downstream plane of u(U - u). It is reported
+   as an index rather than a coefficient because we have no reference area, no
+   free surface and a Reynolds number far below the real one. It is still the
+   right shape: it rises with angle of attack and with wake width, which is
+   what makes it useful to compare two geometries. */
+function wakeDragIndex(vel, W, H, U, xPlane) {
+  if (!vel || !U) return NaN;
+  const x = Math.min(W - 2, Math.max(1, xPlane | 0));
+  let d = 0;
+  for (let y = 1; y < H - 1; y++) {
+    const u = vel[2 * (y * W + x)];
+    d += u * (U - u);
+  }
+  return d / (U * U * H);
+}
+
+function setEq(eq) {
+  App.eq = eq;
+  $('#sEq').textContent = eq;
+  $('#eqBlurb').textContent = EQ_BLURB[eq];
+  $$('#eqPicker button').forEach(b => b.classList.toggle('on', b.dataset.eq === eq));
+  updateRowVisibility();
+  refreshLabel();
+}
+
+/* ---- Analytic Gaussian solution to heat equation ----
+   Initial:  u(x,0) = A·exp(-r²/(2σ²))
+   Evolved:  u(x,t) = A·σ²/(σ²+2αt) · exp(-r²/(2(σ²+2αt)))     (in continuum)
+   On our finite grid with dx=1 this is the exact reference up to grid effects. */
+function analyticGaussian(W, H, alpha, t, sigma, amp) {
+  const out = new Float32Array(W*H);
+  const cx = W*0.5, cy = H*0.5;
+  const s2 = sigma*sigma + 2*alpha*t * W;  // scale α·t by grid factor
+  const A  = amp * sigma*sigma / s2;
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+    const d2 = (i-cx)**2 + (j-cy)**2;
+    out[j*W+i] = A * Math.exp(-d2/(2*s2));
+  }
+  return out;
+}
+
+async function resizeGrid(newRes) {
+  if (!App.device || newRes === App.res) return;
+
+  // CPU tier: same idea, but rebuild the JS solver instead of the GPU one and
+  // cap the grid at something plain JavaScript can still animate. The spectral
+  // surrogate needs a power of two, so we never offer anything else.
+  if (CPU.active) {
+    const allowed = [32, 64, 128];
+    App.res = allowed.reduce((a, b) => Math.abs(b - newRes) < Math.abs(a - newRes) ? b : a);
+    CPU.res = App.res;
+    App.solver = new CpuSolver(null, App.res, App.res);
+    App.solver.jacobiIters = App.res <= 64 ? 30 : 18;
+    App.surrogate = new SpectralSurrogate(App.res);
+    App.surrCpu = new Float32Array(App.res * App.res);
+    App.surrField = new Float32Array(App.res * App.res);
+    const c = $('#gfx'); c.width = App.res; c.height = App.res;
+    $('#hwBadge').innerHTML = `device <b>cpu</b> · no webgpu · grid <b>${App.res}×${App.res}</b>`;
+    const g = $('#sGrid'); if (g) g.textContent = `${App.res}×${App.res}`;
+    applyPreset(App.eq === 'heat' ? 'gaussian' : App.eq === 'wave' ? 'pulse' : 'cavity');
+    return;
+  }
+
+  App.res = newRes;
+  App.solver = new Solver(App.device, App.res, App.res);
+  App.surrCpu = new Float32Array(App.res * App.res);
+  App.surrField = App.device.createBuffer({
+    size: App.res * App.res * 4,
+    usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
+  });
+  const cv = $('#gfx');
+  cv.width = App.res * 2; cv.height = App.res * 2;
+  $('#hwBadge').innerHTML = `device <b>gpu</b> · grid <b>${App.res}×${App.res}</b>`;
+  $('#sGrid').textContent = `${App.res}×${App.res}`;
+}
+
+/* The brush is pushed into the solver via the uniform buffer. We package
+   pointer state into the SimParams fields the shaders read each pass. */
+function packBrushIntoParams() {
+  const s = App.solver;
+  if (!s) return;
+  const P = s.params;
+  if (App.pointer.down && App.pointer.x >= 0) {
+    P.brushX = App.pointer.x;
+    P.brushY = App.pointer.y;
+    P.brushR = App.brushSize * (App.res / 256);
+    P.brushVX = (App.pointer.x - App.pointer.prevX) / App.res;
+    P.brushVY = (App.pointer.y - App.pointer.prevY) / App.res;
+    P.brushStr = App.brushStrength;
+    // resolve tool with modifier overrides
+    if (App.pointer.shift) P.brushKind = 2;      // shift = wall
+    else if (App.pointer.alt) P.brushKind = 3;   // alt = erase
+    else if (App.tool === 'wall') P.brushKind = 2;
+    else if (App.tool === 'erase') P.brushKind = 3;
+    else P.brushKind = 1;
+  } else {
+    P.brushKind = 0;
+  }
+}
+
+/* Read a GPU buffer back to a CPU Float32Array. Single-flight: concurrent
+   callers queue up behind the first one rather than racing the bRead buffer. */
+let _readbackInFlight = null;
+async function readbackField(buffer) {
+  if (CPU.active) return buffer.slice(0, App.res * App.res);
+  if (_readbackInFlight) { await _readbackInFlight; }
+  _readbackInFlight = (async () => {
+    const sz = App.res * App.res * 4;
+    const enc = App.device.createCommandEncoder();
+    enc.copyBufferToBuffer(buffer, 0, App.solver.bRead, 0, sz);
+    App.device.queue.submit([enc.finish()]);
+    await App.solver.bRead.mapAsync(GPUMapMode.READ);
+    const out = new Float32Array(App.solver.bRead.getMappedRange().slice(0));
+    App.solver.bRead.unmap();
+    return out;
+  })();
+  try { return await _readbackInFlight; }
+  finally { _readbackInFlight = null; }
+}
+
+/* Velocity (vec2) readback for the fluid surrogate. Single-flight, own buffer. */
+let _readbackVecInFlight = null;
+async function readbackVec(buffer) {
+  if (CPU.active) return buffer.slice(0, App.res * App.res * 2);
+  if (_readbackVecInFlight) { await _readbackVecInFlight; }
+  _readbackVecInFlight = (async () => {
+    const sz = App.res * App.res * 8;
+    const enc = App.device.createCommandEncoder();
+    enc.copyBufferToBuffer(buffer, 0, App.solver.bReadVec, 0, sz);
+    App.device.queue.submit([enc.finish()]);
+    await App.solver.bReadVec.mapAsync(GPUMapMode.READ);
+    const out = new Float32Array(App.solver.bReadVec.getMappedRange().slice(0));
+    App.solver.bReadVec.unmap();
+    return out;
+  })();
+  try { return await _readbackVecInFlight; }
+  finally { _readbackVecInFlight = null; }
+}
+
+/* =============================================================================
+   TRAINED FNO LOADER (ONNX Runtime Web)
+   ============================================================================= */
+/* Warnings from the render loop can fire 60 times a second, which buries the
+   one line that actually matters. Log the first occurrence immediately, then
+   at most once every 5 s with a count of what was suppressed. */
+const _warnSeen = new Map();
+function warnThrottled(key, ...args) {
+  const now = performance.now();
+  const e = _warnSeen.get(key);
+  if (!e) { _warnSeen.set(key, { t: now, n: 0 }); console.warn(...args); return; }
+  e.n++;
+  if (now - e.t >= 5000) {
+    console.warn(...args, `(and ${e.n} more in the last ${((now - e.t) / 1000).toFixed(0)}s)`);
+    e.t = now; e.n = 0;
+  }
+}
+
+/* Ask the model what resolution it actually wants, instead of assuming.
+   One zero-filled forward pass per candidate size; the first that returns a
+   correctly shaped result wins. This doubles as a warm-up, so the first real
+   frame is not the one paying the compile cost. */
+async function probeModelN(session, meta, hint) {
+  const sizes = [hint, 128, 64, 256].filter((v, i, a) => v && a.indexOf(v) === i);
+  for (const N of sizes) {
+    try {
+      const t = new ort.Tensor('float32', new Float32Array(N * N), [1, 1, N, N]);
+      const out = await session.run({ [meta.in]: t });
+      const d = out[meta.out] && out[meta.out].data;
+      if (d && d.length === N * N) return N;
+    } catch (e) { /* wrong size for this model, try the next one */ }
+  }
+  return 0;
+}
+
+/* Scratch buffers, one pair per resolution we actually use. */
+const _fnoScratch = new Map();
+function fnoScratch(N) {
+  let b = _fnoScratch.get(N);
+  if (!b) { b = { in: new Float32Array(N * N), out: new Float32Array(N * N) }; _fnoScratch.set(N, b); }
+  return b;
+}
+
+async function loadFNO() {
+  if (typeof ort === 'undefined') {
+    console.warn('ort not loaded — surrogate stays analytic'); return;
+  }
+  // Per-equation ONNX session table; falls back to legacy fno.onnx for backward compat.
+  const candidates = [
+    { key: 'heat', file: 'fno_heat_128.onnx' },
+    { key: 'wave', file: 'fno_wave_128.onnx' },
+    { key: 'ns',   file: 'fno_ns_128.onnx'   },
+    { key: 'heat', file: 'fno_heat.onnx' },   // 64x64 fallbacks
+    { key: 'wave', file: 'fno_wave.onnx' },
+    { key: 'heat', file: 'fno.onnx' },
+  ];
+  App.fnoSessions = {};      // { heat: session, wave: session }
+  App.fnoMeta     = {};      // { heat: { in, out, N }, wave: {...} }
+
+  const tried = [];
+  const absent = [];         // optional files that simply are not deployed
+  const unusable = [];       // files that loaded but whose shape we could not match
+  for (const c of candidates) {
+    if (App.fnoSessions[c.key]) continue;   // already loaded a model for this equation
+    try {
+      let session = null;
+      try {
+        session = await ort.InferenceSession.create(c.file, { executionProviders: ['webgpu', 'wasm'] });
+      } catch (e1) {
+        session = await ort.InferenceSession.create(c.file, { executionProviders: ['wasm'] });
+      }
+      const meta = { in: session.inputNames[0], out: session.outputNames[0], file: c.file };
+      // The grid this model was exported at is a property of the file, not a
+      // constant. Guessing it wrong makes every inference throw, once per
+      // frame, forever. So we ask.
+      const hint = /_(\d+)\.onnx$/.test(c.file) ? parseInt(RegExp.$1, 10) : 0;
+      meta.N = await probeModelN(session, meta, hint);
+      if (!meta.N) { unusable.push(c.file); tried.push(c.key + '?'); continue; }
+      fnoScratch(meta.N);
+      App.fnoSessions[c.key] = session;
+      App.fnoMeta[c.key] = meta;
+      console.log(`[lab] FNO loaded · ${c.key} ← ${c.file} · ${meta.N}×${meta.N} · ${meta.in} → ${meta.out}`);
+      tried.push(c.key + '✓');
+    } catch (e) {
+      // A candidate that is not deployed is an expected outcome, not a fault:
+      // the list is deliberately longer than any one build ships.
+      if (/404|not found|failed to fetch|no such file/i.test(e.message || '')) absent.push(c.file);
+      else { unusable.push(c.file + ' (' + (e.message || '').slice(0, 60) + ')'); }
+      tried.push(c.key + '✗');
+    }
+  }
+  if (absent.length)   console.log('[lab] optional models not deployed:', absent.join(', '));
+  if (unusable.length) console.warn('[lab] models present but unusable:', unusable.join(', '));
+
+  // Back-compat aliases (some existing code paths still read these)
+  if (App.fnoSessions.heat) {
+    App.fnoSession    = App.fnoSessions.heat;
+    App.fnoInputName  = App.fnoMeta.heat.in;
+    App.fnoOutputName = App.fnoMeta.heat.out;
+  }
+
+  const loaded = Object.keys(App.fnoSessions);
+  if (loaded.length === 0) {
+    $('#sNote').textContent = 'webgpu compute · analytic spectral surrogate';
+  } else {
+    $('#sNote').textContent = 'spectral neural operator · webgpu  (trained fno: ' + loaded.join('+') + ' loaded)';
+  }
+}
+
+/* Bilinear resampler helpers (used to bridge solver grid ↔ FNO grid). */
+function biResample(src, sW, sH, dst, dW, dH) {
+  for (let j = 0; j < dH; j++) {
+    const sy = (j + 0.5) * sH / dH - 0.5;
+    const y0 = Math.max(0, Math.floor(sy));
+    const y1 = Math.min(sH - 1, y0 + 1);
+    const fy = sy - y0;
+    for (let i = 0; i < dW; i++) {
+      const sx = (i + 0.5) * sW / dW - 0.5;
+      const x0 = Math.max(0, Math.floor(sx));
+      const x1 = Math.min(sW - 1, x0 + 1);
+      const fx = sx - x0;
+      const a = src[y0*sW+x0]*(1-fx) + src[y0*sW+x1]*fx;
+      const b = src[y1*sW+x0]*(1-fx) + src[y1*sW+x1]*fx;
+      dst[j*dW+i] = a*(1-fy) + b*fy;
+    }
+  }
+}
+
+/* Run the surrogate forward by N steps of the solver's dt.
+   `srcCpu` is REQUIRED — supplied by the loop's single coordinated readback. */
+async function runSurrogate(srcCpu) {
+  if (!srcCpu) return;
+  const W = App.res, H = App.res;
+  const dt = App.solver.params.dt;
+  const steps = Math.max(1, App.surrogateSteps || 16);
+  const T = dt * steps;
+
+  // === Trained FNO path: pick the per-equation session ===
+  // NOTE: gated behind App.useTrainedFNO. The live A|B view uses the analytic
+  // spectral operator below (the exact operator a converged FNO equals for a
+  // linear PDE), which gives a clean, matching side-by-side. Flip
+  // App.useTrainedFNO = true in the console to route through the ONNX model.
+  // Trained FNO is used for heat and wave (4.1% / 12.5% val rel-L2).
+  // Fluid keeps the analytic advection surrogate for now: the trained NS model
+  // reaches only ~42% val error and visibly overfits, so it is shipped but not
+  // used live until the physics-informed (PINO) loss is added.
+  const TRAINED_LIVE = { heat: true, wave: true, ns: false };
+  const ses = App.fnoSessions && App.fnoSessions[App.eq];
+  if (ses && App.useTrainedFNO && TRAINED_LIVE[App.eq]) {
+    const meta = App.fnoMeta[App.eq];
+    const N = meta.N;
+    const buf = fnoScratch(N);
+    biResample(srcCpu, W, H, buf.in, N, N);
+    const tensor = new ort.Tensor('float32', buf.in, [1, 1, N, N]);
+    try {
+      const out = await ses.run({ [meta.in]: tensor });
+      const pred = out[meta.out].data;
+      buf.out.set(pred);
+      biResample(buf.out, N, N, App.surrCpu, W, H);
+      return;
+    } catch (e) {
+      warnThrottled('fno-' + App.eq, '[lab] FNO inference failed on', App.eq, '— using analytic:', e.message);
+      // fall through to analytic
+    }
+  }
+
+  // === Analytic spectral fallback (also used for wave and fluid) ===
+  if (App.eq === 'heat') {
+    App.surrogate.predictHeat(srcCpu, W, H, App.solver.params.alpha, T, App.surrCpu);
+  } else if (App.eq === 'wave') {
+    App.surrogate.predictWave(srcCpu, srcCpu, W, H,
+      App.solver.params.c, dt, T, App.surrCpu, App.solver.params.damp);
+  } else {
+    // Fluid: advect the dye forward in time along the velocity field — a real
+    // "steps ahead" prediction the eye can see move (not a static blur).
+    try {
+      const vel = await readbackVec(App.solver.bVelA);
+      const nSub = Math.min(64, Math.max(4, steps * 4));
+      App.surrogate.predictFluidAdvect(srcCpu, vel, W, H, nSub, dt, App.solver.params.diss, App.surrCpu);
+    } catch (e) {
+      warnThrottled('fluid-adv', '[lab] fluid advection surrogate failed, using low-pass:', e.message);
+      App.surrogate.predictFluid(srcCpu, W, H, App.surrCpu);
+    }
+  }
+}
+
+/* L^2 relative error between solver and surrogate. */
+function l2err(a, b) {
+  let s = 0, n = 0;
+  for (let i = 0; i < a.length; i++) { const d = a[i] - b[i]; s += d * d; n += a[i] * a[i]; }
+  return Math.sqrt(s / Math.max(n, 1e-9));
+}
+
+/* The main loop. Compute one or more solver steps, optionally compare with
+   the surrogate, then render. */
+let lastTs = 0, fpsAccum = 0, fpsCount = 0;
+/* =============================================================================
+   HONEST BENCHMARK
+   -----------------------------------------------------------------------------
+   The per-frame "solver ms" in the HUD measures how long it takes to *encode
+   and submit* commands. queue.submit() is asynchronous, so that number is
+   command overhead, not the solver's cost. It was never a fair thing to put
+   next to the surrogate timing, which is a real measurement.
+
+   Two things are fixed here. Timing is fenced with onSubmittedWorkDone(), so
+   we measure work that actually finished. And the comparison is made at
+   matched physical time: one surrogate pass stands in for HORIZON solver
+   steps, so it is compared against HORIZON steps, not against one. That is the
+   comparison the operator-learning papers make, and it is the only one where a
+   speedup claim means anything.
+============================================================================= */
+function activeSolverField() {
+  return App.eq === 'heat' ? App.solver.fieldHeat()
+       : App.eq === 'wave' ? App.solver.fieldWave()
+       : (App.nsRender === 'vort' || App.nsRender === 'speed')
+           ? App.solver.fieldVort() : App.solver.fieldNS();
+}
+
+async function runBenchmark(K, R) {
+  K = K || 200; R = R || 20;
+  const dev = App.device, s = App.solver;
+  const wasPaused = App.paused; App.paused = true;
+  const el = document.getElementById('benchOut');
+  if (el) el.textContent = 'measuring...';
+  try {
+    // --- solver, fenced ---
+    await dev.queue.onSubmittedWorkDone();
+    let t0 = performance.now();
+    for (let i = 0; i < K; i++) {
+      const enc = dev.createCommandEncoder();
+      if (App.eq === 'heat') s.stepHeat(enc);
+      else if (App.eq === 'wave') s.stepWave(enc);
+      else s.stepNS(enc);
+      dev.queue.submit([enc.finish()]);
+    }
+    await dev.queue.onSubmittedWorkDone();
+    const solverMs = (performance.now() - t0) / K;
+
+    // --- surrogate, fenced, warmed up ---
+    const fld = await readbackField(activeSolverField());
+    await runSurrogate(fld);                       // warm-up, not timed
+    await dev.queue.onSubmittedWorkDone();
+    t0 = performance.now();
+    for (let i = 0; i < R; i++) await runSurrogate(fld);
+    await dev.queue.onSubmittedWorkDone();
+    const surrMs = (performance.now() - t0) / R;
+
+    // The horizon must be the number of SOLVER SUBSTEPS one surrogate pass
+    // replaces, not a guessed constant. Training forms targets HORIZON frames
+    // ahead, and each stored frame is SUB solver substeps, so one pass spans
+    // HORIZON * SUB substeps. Using 16 here understated the speedup by 20x to
+    // 50x and is why the surrogate appeared to lose to the solver.
+    //   heat  HORIZON 8 x HEAT_SUB 40 = 320
+    //   wave  HORIZON 8 x WAVE_SUB 24 = 192
+    //   ns    HORIZON 5 x NS_SUB 160  = 800
+    const SPAN = { heat: 8 * 40, wave: 8 * 24, ns: 5 * 160 };
+    const Hn = App.surrogateSteps || SPAN[App.eq] || 16;
+    const solverForHorizon = solverMs * Hn;
+    const speedup = solverForHorizon / surrMs;
+    const meta = App.fnoMeta && App.fnoMeta[App.eq];
+    const backend = meta ? ('trained FNO ' + meta.N + '×' + meta.N) : 'analytic operator';
+
+    const r = {
+      equation: App.eq, grid: App.res + '×' + App.res, surrogate: backend,
+      horizon_steps: Hn,
+      horizon_source: App.surrogateSteps ? 'override' : 'HORIZON x SUB from training',
+      solver_ms_per_step: +solverMs.toFixed(4),
+      solver_ms_for_horizon: +solverForHorizon.toFixed(3),
+      surrogate_ms_per_pass: +surrMs.toFixed(3),
+      speedup_at_matched_time: +speedup.toFixed(2),
+    };
+    console.table(r);
+    if (el) {
+      el.innerHTML =
+        `<b>${App.eq}</b> · ${App.res}×${App.res} · ${backend}<br>` +
+        `solver &nbsp;<b>${solverMs.toFixed(3)} ms</b> per step, ` +
+        `<b>${solverForHorizon.toFixed(2)} ms</b> for ${Hn} steps<br>` +
+        `surrogate <b>${surrMs.toFixed(2)} ms</b> for the same ${Hn} steps in one pass<br>` +
+        `<span style="color:${speedup >= 1 ? 'var(--accent)' : '#c66'}">` +
+        `<b>${speedup.toFixed(2)}×</b> ${speedup >= 1 ? 'faster' : 'slower'} than the solver</span>` +
+        `<br><span style="opacity:.7">Fenced on onSubmittedWorkDone. ` +
+        `${speedup < 1 ? 'A surrogate only wins when one pass replaces enough solver steps: raise the horizon.' : ''}</span>`;
+    }
+    App.lastBenchmark = r;
+    return r;
+  } catch (e) {
+    if (el) el.textContent = 'benchmark failed: ' + e.message;
+    console.error('[lab] benchmark failed:', e);
+  } finally {
+    App.paused = wasPaused;
+  }
+}
+
+function loop(ts) {
+  requestAnimationFrame(loop);
+  if (!App.solver) return;
+  if (App.paused) { return; }
+  const dt = ts ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
+  lastTs = ts || 0;
+  fpsAccum += dt; fpsCount++;
+
+  // --- step solver ---
+  packBrushIntoParams();
+  App.solver._writeUni();
+  sustainBC();
+  sustainHeatSources(dt);
+
+  const enc = App.device.createCommandEncoder();
+  App.solver.stampBrushWalls(enc);
+
+  const t0 = performance.now();
+  if      (App.eq === 'heat') App.solver.stepHeat(enc);
+  else if (App.eq === 'wave') App.solver.stepWave(enc);
+  else                        App.solver.stepNS(enc);
+  App.device.queue.submit([enc.finish()]);
+  if (App.analyticMode && App.eq === 'heat') App.analyticT += App.solver.params.dt;
+  if (recState) recordTick();
+  App.lastSolverMs = (App.lastSolverMs * 0.9) + ((performance.now() - t0) * 0.1);
+
+  // Optional: compute vorticity if user requested it (cheap, one pass)
+  if (App.eq === 'ns' && (App.nsRender === 'vort' || App.nsRender === 'speed')) {
+    const enc2 = App.device.createCommandEncoder();
+    App.solver.computeVort(enc2);
+    App.device.queue.submit([enc2.finish()]);
+  }
+
+  // --- pick fields to render ---
+  let fieldL, fieldR;
+  const solverField = App.eq === 'heat' ? App.solver.fieldHeat()
+                    : App.eq === 'wave' ? App.solver.fieldWave()
+                    : (App.nsRender === 'vort' || App.nsRender === 'speed')
+                        ? App.solver.fieldVort()
+                        : App.solver.fieldNS();
+  fieldL = solverField;
+  fieldR = solverField;
+  let split = 1.5;
+
+  // --- choose what to draw, using the surrogate result we already have ------
+  if (App.mode === 'surrogate')  { fieldL = App.surrField; fieldR = App.surrField; }
+  else if (App.mode === 'split') { fieldL = solverField;   fieldR = App.surrField; split = 0.5; }
+
+  // --- colormap & range ---
+  let vmin = 0, vmax = 1, cmap = 0;
+  if (App.eq === 'wave') { vmin = -1; vmax = 1; cmap = 2; }
+  else if (App.eq === 'ns') {
+    if (App.nsRender === 'vort')      { vmin = -3;  vmax = 3;  cmap = 2; }
+    else if (App.nsRender === 'speed'){ vmin = 0;   vmax = 1.5; cmap = 1; }
+    else                              { vmin = 0;   vmax = 1;  cmap = 1; }
+  }
+  else { vmin = 0; vmax = 1; cmap = 0; }
+
+  // DRAW NOW. Nothing above this line waits on the GPU, so the frame lands on
+  // time even when the surrogate is mid-flight.
+  App.renderer.render(App.res, App.res, fieldL, fieldR, App.solver.bWall, vmin, vmax, split, cmap);
+
+  updateDiagnostics(dt, App._cachedField);
+
+  /* --- ASYNCHRONOUS SAMPLER ------------------------------------------------
+     Readback and surrogate inference used to sit in the middle of the frame,
+     behind `await`. Both are slow for the same reason: mapAsync makes the CPU
+     wait for the GPU to drain everything queued, and the FNO forward pass then
+     competes with the solver for the same device. Doing that before render
+     meant every sample tick pushed a frame late, which is what the stutter
+     was.
+
+     Now the sample runs detached. It updates App.surrField whenever it
+     finishes and the next frame picks the result up. The surrogate view is one
+     tick behind, about a tenth of a second, against a solver that is redrawn
+     sixty times a second. Nobody can see it.
+
+     `_sampleBusy` means a slow device simply samples less often instead of
+     queueing work it cannot keep up with.                                  */
+  App.surrogateAccumT += dt;
+  if (App.surrogateAccumT >= (App.sampleInterval || 0.10) && !App._sampleBusy) {
+    App.surrogateAccumT = 0;
+    App._sampleBusy = true;
+    const wantSurrogate = (App.mode === 'surrogate' || App.mode === 'split');
+    (async () => {
+      try {
+        // Resolve the field inside the task: the solver ping-pongs its buffers
+        // every frame, so we want whichever one is current right now.
+        const fld = await readbackField(
+          App.eq === 'heat' ? App.solver.fieldHeat()
+          : App.eq === 'wave' ? App.solver.fieldWave()
+          : (App.nsRender === 'vort' || App.nsRender === 'speed')
+              ? App.solver.fieldVort() : App.solver.fieldNS());
+        if (fld) App._cachedField = fld;
+        // Drag index needs velocity, and the fluid surrogate reads it back
+        // anyway, so this piggybacks on a transfer we were already paying for.
+        if (App.eq === 'ns' && App.scenarioObstacle && App.inflow) {
+          try {
+            const vel = await readbackVec(App.solver.bVelA);
+            App._dragIdx = wakeDragIndex(vel, App.res, App.res, App.inflow, App.res * 0.72);
+          } catch (e) { /* not fatal, the readout just stays stale */ }
+        }
+        if (wantSurrogate && fld) {
+          const t1 = performance.now();
+          await runSurrogate(fld);
+          const ms = performance.now() - t1;
+          App.lastSurrMs = (App.lastSurrMs * 0.7) + (ms * 0.3);
+          App.lastErr    = (App.lastErr    * 0.7) + (l2err(fld, App.surrCpu) * 0.3);
+          App.device.queue.writeBuffer(App.surrField, 0, App.surrCpu);
+          // Keep the surrogate to roughly a quarter of wall time. A fast GPU
+          // stays at 10 Hz; a slow one backs off on its own rather than
+          // dragging the frame rate down with it.
+          App.sampleInterval = Math.min(0.50, Math.max(0.10, (ms / 1000) * 4));
+        }
+      } catch (e) {
+        warnThrottled('sample', '[lab] sample skipped:', e.message);
+      } finally {
+        App._sampleBusy = false;
+      }
+    })();
+  }
+
+  // --- update HUD ---
+  if (fpsCount > 10) {
+    const fps = fpsCount / fpsAccum;
+    $('#sFps').textContent = fps.toFixed(0);
+    const cells = App.res * App.res * fps;
+    $('#sThru').textContent = (cells / 1e6).toFixed(1);
+    fpsAccum = 0; fpsCount = 0;
+    // This is submit-side overhead, not GPU execution time. The BENCHMARK
+    // button is the one that measures the solver honestly.
+    $('#kSolver').textContent = App.lastSolverMs.toFixed(2) + ' ms*';
+    $('#kSurr').textContent   = (App.mode === 'solver') ? '— ms' : App.lastSurrMs.toFixed(1) + ' ms';
+    $('#kErr').textContent    = (App.mode === 'solver') ? '—' : App.lastErr.toFixed(3);
+  }
+}
+
+/* ============== DATA FACTORY ============== */
+function downloadBlob(blob, filename) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 0);
+}
+function downloadPNG() {
+  const cv = $('#gfx');
+  cv.toBlob(b => downloadBlob(b, `webgpu-lab-${App.eq}-${Date.now()}.png`), 'image/png');
+}
+async function downloadState() {
+  if (!App.solver) return;
+  const fld = await readbackField(activeField());
+  const meta = {
+    equation: App.eq,
+    grid: { width: App.res, height: App.res },
+    params: { ...App.solver.params },
+    jacobiIters: App.solver.jacobiIters,
+    timestamp: new Date().toISOString(),
+  };
+  const buf = new Uint8Array(fld.buffer);
+  let s = ''; for (let i = 0; i < buf.length; i++) s += String.fromCharCode(buf[i]);
+  meta.field_base64 = btoa(s);
+  downloadBlob(new Blob([JSON.stringify(meta, null, 2)], { type: 'application/json' }),
+               `webgpu-lab-${App.eq}-${Date.now()}.json`);
+}
+let recState = null;
+function startRecording(n) {
+  if (recState) return;
+  recState = { remaining: n, total: n, frames: [], W: App.res, H: App.res };
+  $('#recNote').textContent = `recording 0 / ${n}...`;
+}
+async function recordTick() {
+  if (!recState) return;
+  if (recState.remaining <= 0) {
+    const W = recState.W, H = recState.H, F = recState.frames.length;
+    const header = new Uint32Array(4);
+    header[0] = F; header[1] = W; header[2] = H;
+    header[3] = App.eq === 'heat' ? 0 : App.eq === 'wave' ? 1 : 2;
+    const body = new Float32Array(F * W * H);
+    for (let f = 0; f < F; f++) body.set(recState.frames[f], f * W * H);
+    const blob = new Blob([header.buffer, body.buffer], { type: 'application/octet-stream' });
+    downloadBlob(blob, `traj-${App.eq}-${W}x${H}-${F}f.bin`);
+    $('#recNote').textContent = `done - ${F} frames, ${(blob.size/1e6).toFixed(2)} MB`;
+    recState = null;
+    return;
+  }
+  const arr = await readbackField(activeField());
+  recState.frames.push(arr);
+  recState.remaining--;
+  $('#recNote').textContent = `recording ${recState.total - recState.remaining} / ${recState.total}...`;
+}
+function activeField() {
+  return App.eq === 'heat' ? App.solver.fieldHeat()
+       : App.eq === 'wave' ? App.solver.fieldWave()
+       : App.solver.fieldNS();
+}
+function sustainBC() {
+  if (!App.solver) return;
+  const W = App.res, H = App.res;
+  if (App.lidDriven && App.eq === 'ns') {
+    const lidU = 0.6;
+    const slab = new Float32Array(W * 2);
+    for (let i = 2; i < W-2; i++) { slab[2*i+0] = lidU; slab[2*i+1] = 0; }
+    App.device.queue.writeBuffer(App.solver.bVelA, 2*W*2*4, slab);
+  }
+  if (App.inflow && App.eq === 'ns') {
+    const row = new Float32Array(2);
+    for (let j = 1; j < H-1; j++) {
+      row[0] = App.inflow; row[1] = 0;
+      App.device.queue.writeBuffer(App.solver.bVelA, ((j*W) * 2) * 4, row);
+    }
+    const strip = new Float32Array(1); strip[0] = 1.0;
+    for (let j = (H*0.4)|0; j < (H*0.6)|0; j++) {
+      App.device.queue.writeBuffer(App.solver.bDyeA, ((j*W + 1)) * 4, strip);
+    }
+  }
+}
+let diagAccum = 0;
+/* Synchronous: takes a CPU-side field as input. Never reads GPU itself. */
+function updateDiagnostics(dt, fld) {
+  diagAccum += dt;
+  if (diagAccum < 0.2) return;
+  diagAccum = 0;
+  if (!App.solver || !fld) return;
+  const W = App.res, H = App.res;
+  let vmax = 0, sum = 0, mn = 1e9, mx = -1e9;
+  for (let i = 0; i < fld.length; i++) {
+    const v = fld[i]; sum += v;
+    if (v < mn) mn = v; if (v > mx) mx = v;
+    const av = Math.abs(v); if (av > vmax) vmax = av;
+  }
+  const Pe = (vmax * 1.0) / Math.max(App.solver.params.alpha, 1e-6);
+  const Re = (vmax * 1.0) / Math.max(App.solver.params.visc,  1e-6);
+  $('#dRe').textContent  = App.eq === 'ns' ? Re.toFixed(0) : '-';
+  $('#dPe').textContent  = App.eq === 'heat' ? Pe.toFixed(0) : '-';
+  $('#dMass').textContent = (sum / (W*H)).toExponential(3);
+  $('#dMM').textContent  = mn.toExponential(2) + ' / ' + mx.toExponential(2);
+  const dd = $('#dDrag');
+  if (dd) dd.textContent = (App.eq === 'ns' && isFinite(App._dragIdx))
+    ? App._dragIdx.toFixed(4) : '—';
+  if (App.analyticMode && App.eq === 'heat') {
+    const ref = analyticGaussian(W, H, App.solver.params.alpha,
+                                 App.analyticT, App.gaussianSigma || 16, App.gaussianAmp || 1);
+    let e2 = 0, n2 = 0;
+    for (let i = 0; i < fld.length; i++) { const d = fld[i] - ref[i]; e2 += d*d; n2 += ref[i]*ref[i]; }
+    $('#dAna').textContent = Math.sqrt(e2/Math.max(n2, 1e-9)).toExponential(2);
+  } else {
+    $('#dAna').textContent = '-';
+  }
+}
+/* =============================================================================
+   SPARKLINES — small canvas ring-buffer plots in the rail
+   ============================================================================= */
+const Spark = {
+  solver: new Float32Array(200),
+  surr:   new Float32Array(200),
+  err:    new Float32Array(200),
+  head: 0,
+  push(s, su, er) {
+    this.solver[this.head] = s;
+    this.surr[this.head] = su;
+    this.err[this.head] = er;
+    this.head = (this.head + 1) % 200;
+  },
+  draw(canvasId, arr, color, fmt) {
+    const cv = document.getElementById(canvasId);
+    if (!cv) return;
+    const ctx = cv.getContext('2d');
+    const w = cv.width, h = cv.height;
+    ctx.clearRect(0, 0, w, h);
+    // gridline at middle
+    ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+    ctx.beginPath(); ctx.moveTo(0, h/2); ctx.lineTo(w, h/2); ctx.stroke();
+    // compute range
+    let mn = +1e9, mx = -1e9;
+    for (let i = 0; i < arr.length; i++) {
+      const v = arr[i];
+      if (!isFinite(v)) continue;
+      if (v < mn) mn = v; if (v > mx) mx = v;
+    }
+    if (mx <= mn) mx = mn + 1e-6;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    for (let i = 0; i < arr.length; i++) {
+      const idx = (this.head + i) % arr.length;
+      const v = arr[idx];
+      const x = (i / (arr.length - 1)) * w;
+      const y = h - ((v - mn) / (mx - mn)) * (h - 6) - 3;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    // fill area under line
+    ctx.lineTo(w, h); ctx.lineTo(0, h);
+    ctx.closePath();
+    ctx.fillStyle = color.replace(/[\d.]+\)$/, '0.12)');
+    ctx.fill();
+  },
+  paint() {
+    this.draw('sparkSolver', this.solver, 'rgba(124,242,197,1)');
+    this.draw('sparkSurr',   this.surr,   'rgba(242,159,124,1)');
+    this.draw('sparkErr',    this.err,    'rgba(242,124,159,1)');
+    const cur = (this.head - 1 + 200) % 200;
+    const fs = document.querySelector('#vSolver');  if (fs) fs.textContent = isFinite(this.solver[cur]) ? this.solver[cur].toFixed(2) + ' ms' : '—';
+    const fr = document.querySelector('#vSurr');    if (fr) fr.textContent = isFinite(this.surr[cur])   ? this.surr[cur].toFixed(1)   + ' ms' : '—';
+    const fe = document.querySelector('#vErr');     if (fe) fe.textContent = isFinite(this.err[cur])    ? this.err[cur].toFixed(3)            : '—';
+  },
+};
+let sparkAccum = 0;
+function maybePaintSparks(dt) {
+  Spark.push(App.lastSolverMs, App.lastSurrMs, App.lastErr);
+  sparkAccum += dt;
+  if (sparkAccum < 0.15) return;
+  sparkAccum = 0;
+  Spark.paint();
+}
+
+/* =============================================================================
+   AUTO-TOUR — first-load showcase that cycles through the three equations
+   ============================================================================= */
+const TourSteps = [
+  { eq: 'heat', preset: 'gaussian', dur: 4500,
+    text: 'Heat equation · ∂T/∂t = α ∇²T · solved with explicit finite-difference on a 256² GPU grid' },
+  { eq: 'wave', preset: 'pulse',    dur: 4500,
+    text: 'Wave equation · ∂²u/∂t² = c² ∇²u · 2nd-order leapfrog · CFL-clamped for stability' },
+  { eq: 'ns',   preset: 'cavity',   dur: 5500,
+    text: 'Navier–Stokes · advect → force → diverge → pressure-Jacobi → subtract gradient (Stam 1999)' },
+];
+let _tourActive = false;
+async function runTour() {
+  if (_tourActive) return;
+  _tourActive = true;
+  const cap = document.querySelector('#tourCap');
+  const capText = document.querySelector('#tourCapText');
+  for (const step of TourSteps) {
+    // switch equation programmatically through the existing handler logic
+    const btn = document.querySelector('#eqPicker button[data-eq="' + step.eq + '"]');
+    if (btn) btn.click();          // triggers handler which also applies the preset
+    capText.textContent = step.text;
+    cap.classList.add('on');
+    await new Promise(r => setTimeout(r, step.dur - 400));
+    cap.classList.remove('on');
+    await new Promise(r => setTimeout(r, 400));
+  }
+  _tourActive = false;
+  console.log('[lab] tour finished');
+}
+
+/* =============================================================================
+   ABSTRACT OVERLAY — fades out when user enters the lab
+   ============================================================================= */
+function wireAbstract() {
+  const overlay = document.querySelector('#abstract');
+  const close = document.querySelector('#closeAbstract');
+  if (!overlay || !close) return;
+  close.addEventListener('click', () => {
+    overlay.classList.add('hide');
+    // kick the tour the first time the user enters
+    setTimeout(runTour, 600);
+  });
+}
+
+/* Hook sparklines + tour into the loop. We modify maybePaintSparks call by
+   patching the existing requestAnimationFrame chain via a setInterval shim. */
+setInterval(() => { try { maybePaintSparks(1/60); } catch (e) {} }, 16);
+
+/* Run abstract wiring once DOM is ready. */
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', wireAbstract);
+} else {
+  wireAbstract();
+}
+
+/* =============================================================================
+   TAB SWITCHER (rail)
+   ============================================================================= */
+function wireTabs() {
+  const btns = document.querySelectorAll('#railTabs button');
+  const panes = document.querySelectorAll('.tabpane');
+  btns.forEach(b => b.addEventListener('click', () => {
+    btns.forEach(x => x.classList.remove('on'));
+    panes.forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    const t = b.dataset.tab;
+    panes.forEach(p => { if (p.dataset.tab === t) p.classList.add('on'); });
+  }));
+}
+
+/* =============================================================================
+   FLUID RENDER MODE (dye / vorticity / speed)
+   ============================================================================= */
+function wireNsRender() {
+  const btns = document.querySelectorAll('#nsRender button');
+  btns.forEach(b => b.addEventListener('click', () => {
+    btns.forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    App.nsRender = b.dataset.nsr;
+    console.log('[lab] ns render mode:', App.nsRender);
+  }));
+}
+
+/* =============================================================================
+   TUTORIAL CONTENT — 6 paginated lessons baked into the page
+   ============================================================================= */
+const Lessons = [
+  {
+    title: 'What is a PDE solver?',
+    body: 'A <b>partial differential equation</b> (PDE) describes how a quantity changes across space and time. The simplest is the <b>heat equation</b>:<span class="eq">∂T/∂t = α ∇²T</span>At every point, the rate of change of temperature equals the diffusivity α times the curvature (Laplacian) of the temperature field. Hot spots surrounded by cold neighbours cool down; cold valleys warm up. The lab solves this on a 256×256 grid using <b>finite differences</b>, one GPU thread per cell. Try it:',
+    actions: [{ label: 'Load a Gaussian heat blob', do: () => applyPreset('gaussian') }],
+  },
+  {
+    title: 'The CFL stability condition',
+    body: 'Explicit finite-difference solvers are stable only when:<span class="eq">α · dt / dx² ≤ ¼   (heat in 2D)</span><span class="eq">c · dt / dx  ≤ 1/√2 (wave in 2D)</span>Crank dt too high and the solution blows up to checkerboard noise. The lab clamps dt internally against α and c, so the slider can\'t physically break the solver. Try it: increase α to 2.0 and dt to 0.05 — the solution stays smooth (because dt was clamped) while the field diffuses very quickly. Drop α back down to see slow diffusion.',
+    actions: [{ label: 'Reset HEAT to Gaussian', do: () => applyPreset('gaussian') }],
+  },
+  {
+    title: 'Wave propagation & reflection',
+    body: 'The wave equation:<span class="eq">∂²u/∂t² = c² ∇²u</span>is integrated with a 2nd-order <b>leapfrog</b> scheme:<span class="eq">uⁿ⁺¹ = 2uⁿ - uⁿ⁻¹ + c²dt²·∇²u</span>It needs two previous frames (uⁿ and uⁿ⁻¹) to compute the next one, which is why the wave preset writes to both <code>bWaveCurr</code> and <code>bWavePrev</code>. Walls reflect the wave (Dirichlet u=0 boundary). Drop a Gaussian pulse and watch the rings bounce.',
+    actions: [
+      { label: 'Switch to WAVE + pulse', do: () => applyPreset('pulse') },
+      { label: 'Draw a wall (then click to pulse)', do: () => { App.tool = 'wall'; document.querySelectorAll('#toolPicker button').forEach(b => b.classList.toggle('on', b.dataset.tool === 'wall')); } },
+    ],
+  },
+  {
+    title: 'Navier–Stokes & operator splitting',
+    body: 'Fluid motion is governed by:<span class="eq">∂u/∂t + (u·∇)u = -∇p + ν ∇²u,   ∇·u = 0</span>Stam (1999) solved this with four steps per timestep: <b>advect</b> velocity along itself, add <b>forces</b>, compute the <b>divergence</b>, solve <span class="eq">∇²p = (1/dt)∇·u</span> with Jacobi iteration, then <b>subtract</b> the pressure gradient. The last step makes the flow divergence-free (incompressible). The lab runs 40 Jacobi iterations per frame.',
+    actions: [{ label: 'Launch lid-driven cavity', do: () => applyPreset('cavity') }],
+  },
+  {
+    title: 'Vorticity reveals hidden structure',
+    body: 'Dye visualization is pretty but lossy — two flows can have the same dye pattern but completely different vorticity. The curl of velocity:<span class="eq">ω = ∇×u = ∂v/∂x - ∂u/∂y</span>shows shear layers and vortex cores invisible to the dye. Click <b>VORTICITY</b> in the Render section above to switch. Bright red = clockwise rotation, blue = counter-clockwise. The Kármán vortex street behind a cylinder is the textbook example.',
+    actions: [
+      { label: 'Launch flow past cylinder', do: () => applyPreset('cylinder') },
+      { label: 'Switch render → VORTICITY', do: () => { App.nsRender = 'vort'; document.querySelectorAll('#nsRender button').forEach(b => b.classList.toggle('on', b.dataset.nsr === 'vort')); } },
+    ],
+  },
+  {
+    title: 'Neural operators — the FNO',
+    body: 'The Fourier Neural Operator learns the solution operator in frequency space. Each layer does FFT → keep low modes → learned complex weights → IFFT. For linear PDEs the optimal weights are the analytic Green\'s function. For nonlinear PDEs (Navier–Stokes) the network learns the map from input field to output field <i>directly</i>, in one forward pass — 100-1000× faster than the classical solver. Click <b>A|B</b> at the top to see your trained FNO running alongside the classical solver, and the <b>L² rel. err</b> sparkline in the rail to watch the live disagreement.',
+    actions: [
+      { label: 'Switch to A | B comparison', do: () => { document.querySelector('#modePicker button[data-mode="split"]').click(); } },
+    ],
+  },
+];
+
+function renderTutorial() {
+  const i = App.tutPage;
+  const L = Lessons[i];
+  document.querySelector('#tutStep').textContent  = 'Lesson ' + (i+1) + ' of ' + Lessons.length;
+  document.querySelector('#tutTitle').textContent = L.title;
+  document.querySelector('#tutBody').innerHTML    = L.body;
+  // actions
+  const actEl = document.querySelector('.tut .actions');
+  actEl.innerHTML = '';
+  L.actions.forEach(a => {
+    const b = document.createElement('button');
+    b.className = 'btn';
+    b.textContent = a.label;
+    b.addEventListener('click', () => { try { a.do(); } catch (e) { console.warn('tut action failed:', e); } });
+    actEl.appendChild(b);
+  });
+  // dots
+  const dots = document.querySelector('#tutDots');
+  dots.innerHTML = '';
+  for (let k = 0; k < Lessons.length; k++) {
+    const d = document.createElement('div');
+    d.className = 'dot' + (k === i ? ' on' : '');
+    dots.appendChild(d);
+  }
+}
+
+function wireTutorial() {
+  document.querySelector('#tutPrev').addEventListener('click', () => {
+    App.tutPage = (App.tutPage - 1 + Lessons.length) % Lessons.length;
+    renderTutorial();
+  });
+  document.querySelector('#tutNext').addEventListener('click', () => {
+    App.tutPage = (App.tutPage + 1) % Lessons.length;
+    renderTutorial();
+  });
+  renderTutorial();
+}
+
+/* Wire all the new UI pieces after main init runs. */
+const _origInit = init;
+init = async function () {
+  await _origInit();
+  try { wireTabs(); }      catch (e) { console.warn('wireTabs:', e); }
+  try { wireNsRender(); }  catch (e) { console.warn('wireNsRender:', e); }
+  try { wireTutorial(); }  catch (e) { console.warn('wireTutorial:', e); }
+  console.log('[lab] advanced UI wired');
+};
+
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+{
+ "name": "ft-v5-corner-e40",
+ "notes": "Field model v5 candidate (prepared 27 November 2026, to run on or after 1 December). v4 (ft-mix-e200, last) fine tuned for 40 epochs with our own CFD of the corner where v4 is weak (study G: high camber placed far forward, Reynolds 5 to 6 million): the 32 cases of v5_corner_train in cache_v5, each drawn 4 times per epoch next to the 700 benchmark training cases. Same losses, inputs and point mix as v4; a lower learning rate (3e-5 against 1e-4) because it starts from a trained model. The validation split and the 200 test meshes are the benchmark's, unchanged. The 8 cases of v5_corner_test and G's 4 verified designs are never trained on.",
+ "init": "run:ft-mix-e200/last",
+ "cache": "cache_v5",
+ "extra_train": [
+  "v5_corner_train"
+ ],
+ "extra_repeat": 4,
+ "epochs": 40,
+ "lr": 3e-05,
+ "warmup_frac": 0.05,
+ "extra_inputs": [
+  "log_sdf"
+ ],
+ "wall_eps_small": 0.0002,
+ "w_band": 0.5,
+ "band_delta": 0.02,
+ "w_surf_p": 0.5,
+ "mix_surface": [
+  0.004,
+  0.04
+ ],
+ "amp": "tf32",
+ "time_budget_h": 1.5
+}

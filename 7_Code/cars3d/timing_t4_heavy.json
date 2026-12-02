@@ -1,0 +1,85 @@
+{
+ "date": "2026-11-11",
+ "gpu": "Tesla T4 (Modal)",
+ "torch": "2.5.1",
+ "npts": 32000,
+ "batch": 1,
+ "note": "one training step of one car with fp16 autocast and an fp32 residual stream; copied from the run log (the local write failed on a torch version object, fixed)",
+ "configs": [
+  {
+   "cfg": {
+    "d": 384,
+    "layers": 12
+   },
+   "params": 11230369,
+   "train_step_s": 0.3915,
+   "peak_mem_gb": 5.92,
+   "predict_500k_gpu_s": 2.085
+  },
+  {
+   "cfg": {
+    "d": 512,
+    "layers": 12
+   },
+   "params": 19925601,
+   "train_step_s": 0.4862,
+   "peak_mem_gb": 7.35,
+   "predict_500k_gpu_s": 2.644
+  },
+  {
+   "cfg": {
+    "d": 512,
+    "layers": 12,
+    "ckpt": true
+   },
+   "params": 19925601,
+   "train_step_s": 0.6285,
+   "peak_mem_gb": 1.75,
+   "predict_500k_gpu_s": 2.65
+  },
+  {
+   "cfg": {
+    "d": 512,
+    "layers": 16
+   },
+   "params": 26302081,
+   "train_step_s": 0.6462,
+   "peak_mem_gb": 9.67,
+   "predict_500k_gpu_s": 3.526
+  },
+  {
+   "cfg": {
+    "d": 512,
+    "layers": 16,
+    "ckpt": true
+   },
+   "params": 26302081,
+   "train_step_s": 0.8349,
+   "peak_mem_gb": 2.06,
+   "predict_500k_gpu_s": 3.537
+  },
+  {
+   "cfg": {
+    "d": 640,
+    "layers": 12,
+    "ckpt": true
+   },
+   "params": 31096865,
+   "train_step_s": 0.8039,
+   "peak_mem_gb": 2.21,
+   "predict_500k_gpu_s": 3.412
+  },
+  {
+   "cfg": {
+    "d": 512,
+    "layers": 12,
+    "slices": 96
+   },
+   "params": 19950561,
+   "train_step_s": 0.5594,
+   "peak_mem_gb": 8.25,
+   "predict_500k_gpu_s": 2.96
+  }
+ ],
+ "decision": "d 512, 16 layers (26.3 M parameters, 2.3 times the deployed model): 9.7 GB without activation checkpointing, 0.65 s a step on one T4, about 0.74 s a step of two cars on Kaggle's two T4 (about 36 minutes an epoch), so two sessions give about 35 epochs"
+}

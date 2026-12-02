@@ -1,0 +1,29 @@
+{
+ "since": "2026-11-01",
+ "until": "2026-11-21T08:15+00:00",
+ "total_usd": 26.3,
+ "by_day": {
+  "2026-11-01": 0.11,
+  "2026-11-02": 0.02,
+  "2026-11-10": 0.08,
+  "2026-11-11": 9.73,
+  "2026-11-12": 0.89,
+  "2026-11-13": 0.1,
+  "2026-11-14": 14.96,
+  "2026-11-15": 0.36,
+  "2026-11-16": 0.05,
+  "2026-11-17": 0.01
+ },
+ "by_app": {
+  "neuraflow-train": 20.41,
+  "neuraflow-studio": 5.24,
+  "neuraflow-cars3d-nbtest-heavy": 0.22,
+  "neuraflow-ci": 0.16,
+  "neuraflow-cars3d-nbtest": 0.11,
+  "neuraflow-web": 0.09,
+  "neuraflow-cars3d-nbtest-eval": 0.04,
+  "neuraflow-cars3d-timing": 0.02,
+  "neuraflow-cars3d-fp16-sums": 0.02,
+  "neuraflow-cars3d-memtest": 0.01
+ }
+}

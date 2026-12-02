@@ -1,0 +1,70 @@
+{
+ "data": {
+  "designs": 4165,
+  "features": [
+   "B_Ramp_Angle",
+   "B_Diffusor_Angle",
+   "B_Trunklid_Angle",
+   "C_Side_Mirrors_Rotation",
+   "D_Rear_Window_Inclination",
+   "D_Winscreen_Inclination",
+   "C_Side_Mirrors_Translate_X",
+   "C_Side_Mirrors_Translate_Z",
+   "D_Winscreen_Length",
+   "D_Rear_Window_Length",
+   "E_A_B_C_Pillar_Thickness",
+   "G_Trunklid_Curvature",
+   "G_Trunklid_Length",
+   "H_Front_Bumper_Curvature",
+   "H_Front_Bumper_Length",
+   "F_Door_Handles_Thickness",
+   "F_Door_Handles_Z_Position",
+   "E_Fenders_Arch_Offset",
+   "A_Car_Length",
+   "F_Door_Handles_X_Position",
+   "A_Car_Width",
+   "A_Car_Roof_Height",
+   "A_Car_Green_House_Angle",
+   "body_E",
+   "body_F",
+   "body_N",
+   "wheels_WW",
+   "wheels_WWC",
+   "wheels_WWS"
+  ],
+  "n_train": 3606,
+  "n_test": 559,
+  "unassigned": 0,
+  "cd_range": [
+   0.1998517627541528,
+   0.3198101698903654
+  ],
+  "cfd_iteration_scatter_mean_std_cd": 0.006368160997469784
+ },
+ "mean_predictor": {
+  "r2": -0.0019683847911333707,
+  "mae": 0.01915522432945746,
+  "max_abs_err": 0.058926888555880574,
+  "mape": 0.07536889172474671,
+  "spearman": NaN,
+  "n": 559
+ },
+ "ridge": {
+  "r2": 0.8485769934622986,
+  "mae": 0.007180938341640263,
+  "max_abs_err": 0.03428945320832044,
+  "mape": 0.02817084895624225,
+  "spearman": 0.9222578996397449,
+  "n": 559
+ },
+ "gbm_ensemble": {
+  "r2": 0.9064628313160716,
+  "mae": 0.005483353799678747,
+  "max_abs_err": 0.02716083131717728,
+  "mape": 0.021422006295615866,
+  "spearman": 0.952947165362769,
+  "n": 559,
+  "coverage_2std": 0.5491949910554562,
+  "mean_std": 0.002708029455083158
+ }
+}

@@ -1,0 +1,375 @@
+{
+ "cfd": {
+  "n_cases": 22,
+  "cores": 16,
+  "solver": "OpenFOAM v2112 simpleFoam, k omega SST, 20,000 iterations",
+  "left_out_resumed": [
+   "airFoil2D_SST_46.494_7.49_4.829_3.226_13.131",
+   "airFoil2D_SST_46.494_7.963_3.76_2.778_12.189"
+  ],
+  "solver_seconds": {
+   "median": 1403.105,
+   "mean": 1537.1477272727273,
+   "min": 1017.27,
+   "max": 2478.34,
+   "n": 22
+  },
+  "wall_seconds_with_meshing": {
+   "median": 1467.8300401564998,
+   "mean": 1628.1208081989998,
+   "min": 1062.6646779110001,
+   "max": 2620.241186983,
+   "n": 22
+  },
+  "seconds_to_stay_within": {
+   "0.001": {
+    "median": 821.16,
+    "mean": 875.9863636363635,
+    "min": 293.24,
+    "max": 1740.71,
+    "n": 22
+   },
+   "0.0025": {
+    "median": 643.0250000000001,
+    "mean": 684.4586363636364,
+    "min": 226.95,
+    "max": 1343.75,
+    "n": 22
+   },
+   "0.005": {
+    "median": 478.435,
+    "mean": 542.7740909090909,
+    "min": 210.53,
+    "max": 1055.83,
+    "n": 22
+   },
+   "0.01": {
+    "median": 374.58500000000004,
+    "mean": 406.4881818181817,
+    "min": 190.65,
+    "max": 737.33,
+    "n": 22
+   },
+   "0.02": {
+    "median": 275.85,
+    "mean": 292.1404545454546,
+    "min": 139.23,
+    "max": 474.33,
+    "n": 22
+   },
+   "0.033": {
+    "median": 188.985,
+    "mean": 229.24500000000006,
+    "min": 104.33,
+    "max": 467.32,
+    "n": 22
+   },
+   "0.05": {
+    "median": 143.41500000000002,
+    "mean": 183.48363636363638,
+    "min": 54.37,
+    "max": 431.13,
+    "n": 22
+   },
+   "0.1": {
+    "median": 104.61,
+    "mean": 159.99590909090907,
+    "min": 33.79,
+    "max": 407.32,
+    "n": 22
+   },
+   "0.2": {
+    "median": 72.735,
+    "mean": 135.55909090909088,
+    "min": 33.79,
+    "max": 387.87,
+    "n": 22
+   }
+  }
+ },
+ "emulator": {
+  "model": "airfrans-emulator (Gaussian process, ADR 0008)",
+  "seconds_per_design": 0.001402957609971054,
+  "timing": "one design at a time, Python, laptop CPU (i7 1260P)",
+  "error": {
+   "median": 0.010638658453895795,
+   "mean": 0.010363252335188004,
+   "min": 0.0047078188027144625,
+   "max": 0.018318563305630926,
+   "n": 9
+  },
+  "cfd_seconds_to_match": {
+   "median": 354.54,
+   "mean": 403.81333333333333,
+   "min": 261.61,
+   "max": 716.75,
+   "n": 9
+  },
+  "speedup": {
+   "median": 252708.9895519473,
+   "mean": 287830.03168689104,
+   "min": 186470.35244735412,
+   "max": 510885.00101923116,
+   "n": 9
+  },
+  "rows": [
+   {
+    "study": "maxLD_Re3e6_t12_cl05_emulator",
+    "name": "airFoil2D_SST_46.494_7.914_4.245_3.813_12.066",
+    "error": 0.010638658453895795,
+    "cfd_seconds": 360.7,
+    "speedup": 257099.71380207417
+   },
+   {
+    "study": "maxLD_Re3e6_t12_cl05_emulator",
+    "name": "airFoil2D_SST_46.494_7.696_5.147_3.066_12.029",
+    "error": 0.006213370318385419,
+    "cfd_seconds": 716.75,
+    "speedup": 510885.00101923116
+   },
+   {
+    "study": "maxLD_Re5e6_t12_cl05_emulator",
+    "name": "airFoil2D_SST_77.491_6.728_5.936_3.442_11.989",
+    "error": 0.007843067133851907,
+    "cfd_seconds": 373.24,
+    "speedup": 266037.9738826897
+   },
+   {
+    "study": "maxLD_Re5e6_t12_cl05_emulator",
+    "name": "airFoil2D_SST_77.491_6.736_5.938_3.126_12.021",
+    "error": 0.00936237145587162,
+    "cfd_seconds": 261.61,
+    "speedup": 186470.35244735412
+   },
+   {
+    "study": "minCd_Re3e6_t12_cl09_5digit_emulator",
+    "name": "airFoil2D_SST_46.494_4.797_3.768_7.274_0.0_12.078",
+    "error": 0.0047078188027144625,
+    "cfd_seconds": 555.76,
+    "speedup": 396134.5631900215
+   },
+   {
+    "study": "minCd_Re3e6_t12_cl09_5digit_emulator",
+    "name": "airFoil2D_SST_46.494_4.373_3.967_7.997_0.0_12.313",
+    "error": 0.011691302182897887,
+    "cfd_seconds": 310.34,
+    "speedup": 221204.1174974652
+   },
+   {
+    "study": "minCd_Re3e6_t12_cl09_emulator",
+    "name": "airFoil2D_SST_46.494_3.638_5.099_3.294_12.226",
+    "error": 0.011589302641609933,
+    "cfd_seconds": 352.05,
+    "speedup": 250934.16757421743
+   },
+   {
+    "study": "minCd_Re3e6_t12_cl09_emulator",
+    "name": "airFoil2D_SST_46.494_3.147_5.757_2.85_12.219",
+    "error": 0.018318563305630926,
+    "cfd_seconds": 354.54,
+    "speedup": 252708.9895519473
+   },
+   {
+    "study": "minCd_Re3e6_t12_cl12_emulator",
+    "name": "airFoil2D_SST_46.494_7.877_3.776_3.235_12.125",
+    "error": 0.012904816721834087,
+    "cfd_seconds": 349.33,
+    "speedup": 248995.4062170185
+   }
+  ]
+ },
+ "field_model_v2": {
+  "model": "ft-wall-e100:last with the 32k matched surface pass",
+  "seconds_per_design": 28.6,
+  "timing": "28 s meshing on 2 cores plus 0.6 s on a T4 (measured October 2026)",
+  "error": {
+   "median": 0.030601365079614085,
+   "mean": 0.03477843549402052,
+   "min": 0.005559003947739782,
+   "max": 0.08570262514356575,
+   "n": 22
+  },
+  "cfd_seconds_to_match": {
+   "median": 258.33,
+   "mean": 252.4068181818182,
+   "min": 51.22,
+   "max": 496.67,
+   "n": 22
+  },
+  "speedup": {
+   "median": 9.03251748251748,
+   "mean": 8.825413223140494,
+   "min": 1.7909090909090908,
+   "max": 17.366083916083916,
+   "n": 22
+  },
+  "rows": [
+   {
+    "study": "maxLD_Re3e6_t12_cl05",
+    "name": "airFoil2D_SST_46.494_5.426_1.14_3.545_12.919",
+    "error": 0.007264010257689746,
+    "cfd_seconds": 255.78,
+    "speedup": 8.943356643356642
+   },
+   {
+    "study": "maxLD_Re3e6_t12_cl05",
+    "name": "airFoil2D_SST_46.494_5.541_5.738_5.636_13.553",
+    "error": 0.023013299771754703,
+    "cfd_seconds": 301.56,
+    "speedup": 10.544055944055943
+   },
+   {
+    "study": "maxLD_Re3e6_t12_cl05",
+    "name": "airFoil2D_SST_46.494_7.389_3.958_5.627_12.897",
+    "error": 0.04299141515599336,
+    "cfd_seconds": 260.88,
+    "speedup": 9.12167832167832
+   },
+   {
+    "study": "maxLD_Re3e6_t12_cl05",
+    "name": "airFoil2D_SST_46.494_7.505_5.892_5.612_12.799",
+    "error": 0.016291291034954747,
+    "cfd_seconds": 416.77,
+    "speedup": 14.572377622377621
+   },
+   {
+    "study": "maxLD_Re3e6_t12_cl05",
+    "name": "airFoil2D_SST_46.494_7.72_5.972_5.618_13.797",
+    "error": 0.03328940009245529,
+    "cfd_seconds": 467.32,
+    "speedup": 16.33986013986014
+   },
+   {
+    "study": "maxLD_Re3e6_t12_cl05",
+    "name": "airFoil2D_SST_46.494_7.988_5.513_5.501_12.127",
+    "error": 0.02791333006677288,
+    "cfd_seconds": 371.56,
+    "speedup": 12.991608391608391
+   },
+   {
+    "study": "maxLD_Re3e6_t12_cl05_emulator",
+    "name": "airFoil2D_SST_46.494_7.696_5.147_3.066_12.029",
+    "error": 0.0517672147661955,
+    "cfd_seconds": 142.77,
+    "speedup": 4.991958041958042
+   },
+   {
+    "study": "maxLD_Re3e6_t12_cl05_emulator",
+    "name": "airFoil2D_SST_46.494_7.914_4.245_3.813_12.066",
+    "error": 0.04342918805455365,
+    "cfd_seconds": 315.0,
+    "speedup": 11.013986013986013
+   },
+   {
+    "study": "maxLD_Re5e6_t12_cl05_emulator",
+    "name": "airFoil2D_SST_77.491_6.728_5.936_3.442_11.989",
+    "error": 0.0656692782245949,
+    "cfd_seconds": 64.43,
+    "speedup": 2.2527972027972027
+   },
+   {
+    "study": "maxLD_Re5e6_t12_cl05_emulator",
+    "name": "airFoil2D_SST_77.491_6.736_5.938_3.126_12.021",
+    "error": 0.07559377365794151,
+    "cfd_seconds": 78.58,
+    "speedup": 2.7475524475524473
+   },
+   {
+    "study": "minCd_Re3e6_t12_cl09_5digit_emulator",
+    "name": "airFoil2D_SST_46.494_4.373_3.967_7.997_0.0_12.313",
+    "error": 0.014287599475871438,
+    "cfd_seconds": 277.31,
+    "speedup": 9.696153846153846
+   },
+   {
+    "study": "minCd_Re3e6_t12_cl09_5digit_emulator",
+    "name": "airFoil2D_SST_46.494_4.797_3.768_7.274_0.0_12.078",
+    "error": 0.02325212478939198,
+    "cfd_seconds": 248.26,
+    "speedup": 8.68041958041958
+   },
+   {
+    "study": "minCd_Re3e6_t12_cl09_chance",
+    "name": "airFoil2D_SST_46.494_2.485_5.885_5.927_13.249",
+    "error": 0.04468771696952312,
+    "cfd_seconds": 99.94,
+    "speedup": 3.494405594405594
+   },
+   {
+    "study": "minCd_Re3e6_t12_cl09_chance",
+    "name": "airFoil2D_SST_46.494_3.337_5.907_5.851_12.519",
+    "error": 0.043546699806609634,
+    "cfd_seconds": 142.27,
+    "speedup": 4.974475524475524
+   },
+   {
+    "study": "minCd_Re3e6_t12_cl09_chance",
+    "name": "airFoil2D_SST_46.494_4.965_3.661_4.043_13.436",
+    "error": 0.023221026913191833,
+    "cfd_seconds": 180.37,
+    "speedup": 6.306643356643357
+   },
+   {
+    "study": "minCd_Re3e6_t12_cl09_chance",
+    "name": "airFoil2D_SST_46.494_6.204_3.087_3.479_12.131",
+    "error": 0.005559003947739782,
+    "cfd_seconds": 210.53,
+    "speedup": 7.361188811188811
+   },
+   {
+    "study": "minCd_Re3e6_t12_cl09_emulator",
+    "name": "airFoil2D_SST_46.494_3.147_5.757_2.85_12.219",
+    "error": 0.011221049218387291,
+    "cfd_seconds": 496.67,
+    "speedup": 17.366083916083916
+   },
+   {
+    "study": "minCd_Re3e6_t12_cl09_emulator",
+    "name": "airFoil2D_SST_46.494_3.638_5.099_3.294_12.226",
+    "error": 0.08570262514356575,
+    "cfd_seconds": 51.22,
+    "speedup": 1.7909090909090908
+   },
+   {
+    "study": "minCd_Re3e6_t12_cl12_chance",
+    "name": "airFoil2D_SST_46.494_7.353_5.29_2.958_12.642",
+    "error": 0.06449055031991258,
+    "cfd_seconds": 101.71,
+    "speedup": 3.556293706293706
+   },
+   {
+    "study": "minCd_Re3e6_t12_cl12_chance",
+    "name": "airFoil2D_SST_46.494_7.48_5.349_3.404_12.498",
+    "error": 0.017244378823621176,
+    "cfd_seconds": 326.18,
+    "speedup": 11.404895104895104
+   },
+   {
+    "study": "minCd_Re3e6_t12_cl12_chance",
+    "name": "airFoil2D_SST_46.494_7.895_4.525_3.374_14.171",
+    "error": 0.01129230034682771,
+    "cfd_seconds": 427.82,
+    "speedup": 14.958741258741258
+   },
+   {
+    "study": "minCd_Re3e6_t12_cl12_emulator",
+    "name": "airFoil2D_SST_46.494_7.877_3.776_3.235_12.125",
+    "error": 0.03339830403090294,
+    "cfd_seconds": 316.02,
+    "speedup": 11.04965034965035
+   }
+  ]
+ },
+ "note": "CFD time to match = solver time after which the drag stays within the AI's error of the converged drag; CFD runs on 16 cores. Speed up = that time over the AI's time per design.",
+ "cars": {
+  "cfd_cpu_hours_per_car": 375.0,
+  "cfd_source": "DrivAerNet++ paper (arXiv 2406.09624): 3,000,000 CPU hours for the 8,000 designs",
+  "ai_gpu_seconds_per_car": 2.3737437113200817,
+  "ai_read_seconds_per_car": 2.9124035835266113,
+  "points_per_car": 490473.88666666666,
+  "cpu_core_seconds_over_gpu_seconds": 568721.8858388215,
+  "pressure_rel_l2_median_test": 13.436615467071533,
+  "pressure_drag_r2_full_res": 0.8536287191451781,
+  "n_full_res": 150
+ }
+}

@@ -1,0 +1,243 @@
+{
+ "spec": {
+  "name": "minCd_Re3e6_t12_cl09_5digit_web",
+  "objective": "min_cd",
+  "n_initial": 100,
+  "batch_size": 16,
+  "max_evaluations": 200,
+  "shortlist_size": 3,
+  "diversity": 0.05,
+  "patience_batches": 200,
+  "require_mesh_ok": false,
+  "seed": 3,
+  "robust": "calibrated",
+  "calibrator": "airfrans-emulator-v2",
+  "space": {
+   "family": 5,
+   "m": [
+    0,
+    6
+   ],
+   "p4": [
+    2,
+    6
+   ],
+   "l": [
+    0,
+    4
+   ],
+   "p5": [
+    3,
+    8
+   ],
+   "q_values": [
+    0
+   ],
+   "xx": [
+    10,
+    18
+   ],
+   "reynolds": [
+    3000000,
+    3000000
+   ],
+   "aoa": [
+    0,
+    8
+   ],
+   "constraints": [
+    {
+     "quantity": "thickness",
+     "kind": "min",
+     "bound": 0.12
+    },
+    {
+     "quantity": "cl",
+     "kind": "min",
+     "bound": 0.9
+    }
+   ]
+  }
+ },
+ "trials": [
+  {
+   "number": 143,
+   "params": {
+    "L": 2.461,
+    "P": 6.264,
+    "XX": 12.528,
+    "aoa": 6.255
+   },
+   "design": {
+    "digits": [
+     2.461,
+     6.264,
+     0,
+     12.528
+    ],
+    "aoa_deg": 6.255,
+    "reynolds": 3000000,
+    "label": "NACA 2.461 6.264 0 12.528"
+   },
+   "status": "complete",
+   "values": [
+    0.01169556834008095
+   ],
+   "cl": 0.9020878297528071,
+   "cd": 0.01169556834008095,
+   "ld": 77.13073905620591,
+   "thickness": 0.12528,
+   "violation": 0,
+   "in_distribution": true,
+   "mesh_ok": null,
+   "error": null,
+   "result": {
+    "name": "NACA 2.461 6.264 0 12.528",
+    "flags": {
+     "in_distribution": true
+    }
+   },
+   "uq": {
+    "cl": 0.9020878297528071,
+    "cd": 0.01169556834008095,
+    "ld": 77.13073905620591,
+    "cl_lo": 0.9009872477286125,
+    "cl_hi": 0.9030544919871104,
+    "cd_lo": 0.01163428929995952,
+    "cd_hi": 0.011796710779922578,
+    "ld_lo": 76.3761411580971,
+    "ld_hi": 77.62008221595903,
+    "in_range": true,
+    "confidence_each": 0.9,
+    "confidence_ld": 0.8,
+    "calibrator": "airfrans-emulator-v2"
+   }
+  },
+  {
+   "number": 173,
+   "params": {
+    "L": 3.244,
+    "P": 6.332,
+    "XX": 12.56,
+    "aoa": 5.524
+   },
+   "design": {
+    "digits": [
+     3.244,
+     6.332,
+     0,
+     12.56
+    ],
+    "aoa_deg": 5.524,
+    "reynolds": 3000000,
+    "label": "NACA 3.244 6.332 0 12.56"
+   },
+   "status": "complete",
+   "values": [
+    0.011674345875926568
+   ],
+   "cl": 0.9017088565539951,
+   "cd": 0.011674345875926568,
+   "ld": 77.23849080173225,
+   "thickness": 0.12560000000000002,
+   "violation": 0,
+   "in_distribution": true,
+   "mesh_ok": null,
+   "error": null,
+   "result": {
+    "name": "NACA 3.244 6.332 0 12.56",
+    "flags": {
+     "in_distribution": true
+    }
+   },
+   "uq": {
+    "cl": 0.9017088565539951,
+    "cd": 0.011674345875926568,
+    "ld": 77.23849080173225,
+    "cl_lo": 0.9005768845831752,
+    "cl_hi": 0.902703089178576,
+    "cd_lo": 0.011590788971842379,
+    "cd_hi": 0.011812610299414165,
+    "ld_lo": 76.23860110138726,
+    "ld_hi": 77.88107361556851,
+    "in_range": true,
+    "confidence_each": 0.9,
+    "confidence_ld": 0.8,
+    "calibrator": "airfrans-emulator-v2"
+   }
+  },
+  {
+   "number": 196,
+   "params": {
+    "L": 2.839,
+    "P": 6.297,
+    "XX": 12.7,
+    "aoa": 5.938
+   },
+   "design": {
+    "digits": [
+     2.839,
+     6.297,
+     0,
+     12.7
+    ],
+    "aoa_deg": 5.938,
+    "reynolds": 3000000,
+    "label": "NACA 2.839 6.297 0 12.7"
+   },
+   "status": "complete",
+   "values": [
+    0.011742779387074222
+   ],
+   "cl": 0.9046812191244403,
+   "cd": 0.011742779387074222,
+   "ld": 77.04148986399775,
+   "thickness": 0.127,
+   "violation": 0,
+   "in_distribution": true,
+   "mesh_ok": null,
+   "error": null,
+   "result": {
+    "name": "NACA 2.839 6.297 0 12.7",
+    "flags": {
+     "in_distribution": true
+    }
+   },
+   "uq": {
+    "cl": 0.9046812191244403,
+    "cd": 0.011742779387074222,
+    "ld": 77.04148986399775,
+    "cl_lo": 0.9035773555789519,
+    "cl_hi": 0.9056507635816367,
+    "cd_lo": 0.011677388097647325,
+    "cd_hi": 0.011850756353900153,
+    "ld_lo": 76.24638703179306,
+    "ld_hi": 77.55593596860076,
+    "in_range": true,
+    "confidence_each": 0.9,
+    "confidence_ld": 0.8,
+    "calibrator": "airfrans-emulator-v2"
+   }
+  }
+ ],
+ "best": [
+  173
+ ],
+ "shortlist": [
+  173,
+  143,
+  196
+ ],
+ "history": [
+  -0.011674345875926568,
+  -0.011674345875926568,
+  -0.011674345875926568,
+  -0.011674345875926568,
+  -0.011674345875926568
+ ],
+ "stopped_because": "evaluation budget reached",
+ "seconds": 0.383742033,
+ "screening_model": "airfrans-emulator-v2",
+ "cost_usd": 0,
+ "created_in": "NeuraFlow Studio web app"
+}

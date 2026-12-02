@@ -1,0 +1,1 @@
+{"id": "F_D_WM_WW_1877", "kind": "car", "label": "F D WM WW 1877", "up": "z", "fields": ["cfd", "ai", "err"], "lazy": "data/view3d/F_D_WM_WW_1877.js", "lo": [-1.065188, -1.01571, 0.0], "hi": [4.038712, 1.0156, 1.59609], "stats": {"n_full": 431380, "n_tri_full": 862736, "n_tri": 449998, "rel_l2": 0.1341}, "source": "render", "source_mtime": 1793567700.3586648}

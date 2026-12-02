@@ -1,0 +1,24 @@
+{
+ "name": "ft-force-l1-e40",
+ "notes": "Field model v3 candidate, aimed at the pressure part of drag. Starts from v2 (run ft-wall-e100, last checkpoint) and adds a loss on the pressure parts of drag and lift integrated over the section with the benchmark's own rule (training.py, force_error), absolute relative error, with every surface node in each batch. Keeps v2's near wall and surface pressure losses. 40 epochs, peak learning rate 2e-5 after a 10 percent warm up. A first try with the squared error, weight 0.2 and peak 5e-5 (run ft-force-e40) diverged in its second epoch and was stopped.",
+ "init": "run:ft-wall-e100/last",
+ "epochs": 40,
+ "lr": 2e-05,
+ "warmup_frac": 0.1,
+ "lr_floor": 0.05,
+ "w_band": 0.5,
+ "band_delta": 0.02,
+ "w_surf_p": 0.5,
+ "w_force": 0.1,
+ "force_floor_cd": 0.001,
+ "force_floor_cl": 0.1,
+ "force_cap": 2.0,
+ "all_surface": true,
+ "extra_inputs": [
+  "log_sdf"
+ ],
+ "wall_eps_small": 0.0002,
+ "amp": "tf32",
+ "time_budget_h": 2.5,
+ "force_power": 1
+}

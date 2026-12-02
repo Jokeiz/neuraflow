@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NeuraFlow Studio · Study report</title>
+<style>
+  :root {
+    --ink: #14123A; --ink2: #262A5E; --teal: #21918C; --teal-l: #e3f2f1; --yel: #FDE725;
+    --amber: #E0A12B; --red: #C8553D; --text: #1E2235; --muted: #5F6473; --line: #E3E5EE; --bg: #F6F7FB;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Calibri, Arial, sans-serif; color: var(--text); background: var(--bg); }
+  header { background: var(--ink); color: #fff; padding: 22px 32px 18px; }
+  header .kicker { color: var(--yel); font-weight: 700; letter-spacing: .18em; font-size: 12px; }
+  header h1 { margin: 6px 0 4px; font-size: 26px; }
+  header .sub { color: #C9CCE3; font-size: 14px; }
+  main { max-width: 1240px; margin: 0 auto; padding: 22px 24px 48px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .card .v { font-size: 26px; font-weight: 700; color: var(--teal); }
+  .card .v.ink { color: var(--ink); }
+  .card .l { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 900px) { .grid2 { grid-template-columns: 1fr; } }
+  section.panel { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; margin-bottom: 16px; }
+  section.panel h2 { font-size: 15px; margin: 0 0 4px; }
+  section.panel .note { font-size: 12.5px; color: var(--muted); margin: 0 0 10px; }
+  svg { width: 100%; height: auto; display: block; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+  th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; }
+  .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600; }
+  .ok { background: var(--teal-l); color: var(--teal); }
+  .warn { background: #fdf3df; color: #9a6a10; }
+  .bad { background: #fbe6e1; color: var(--red); }
+  .rec { border-left: 4px solid var(--teal); }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; background: var(--c); }
+  footer { color: var(--muted); font-size: 12px; margin-top: 10px; line-height: 1.5; }
+  .tip { position: fixed; pointer-events: none; background: var(--ink); color: #fff; font-size: 12px; padding: 6px 8px; border-radius: 6px; opacity: 0; transition: opacity .1s; }
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">NEURAFLOW STUDIO · STUDY REPORT</div>
+  <h1 id="title"></h1>
+  <div class="sub" id="subtitle"></div>
+</header>
+<main>
+  <div class="cards" id="cards"></div>
+  <section class="panel rec" id="recPanel" style="display:none">
+    <h2>Recommendation</h2>
+    <p class="note">The best design after CFD verification. Screening numbers are never reported as results.</p>
+    <div class="grid2">
+      <div id="recText" style="font-size:14px;line-height:1.6"></div>
+      <svg id="shape" viewBox="0 0 520 200"></svg>
+    </div>
+  </section>
+  <div class="grid2">
+    <section class="panel">
+      <h2>Search progress</h2>
+      <p class="note" id="historyNote">Lift to drag of every screened design, and the best feasible value so far.</p>
+      <svg id="history" viewBox="0 0 560 300"></svg>
+      <div class="legend"><span style="--c:#21918C">feasible</span><span style="--c:#C9CBD6">infeasible</span><span style="--c:#14123A">best so far</span></div>
+    </section>
+    <section class="panel">
+      <h2>Lift against drag</h2>
+      <p class="note">Each screened design; shortlisted designs ringed, CFD verified values in amber.</p>
+      <svg id="polar" viewBox="0 0 560 300"></svg>
+      <div class="legend"><span style="--c:#21918C">feasible</span><span style="--c:#C9CBD6">infeasible</span><span style="--c:#E0A12B">verified with CFD</span></div>
+    </section>
+  </div>
+  <section class="panel">
+    <h2>Shortlist and CFD verification</h2>
+    <p class="note">OpenFOAM v2112, simpleFoam, k omega SST, the AirfRANS setup reproduced to within 0.4 percent in drag.</p>
+    <div style="overflow-x:auto"><table id="verTable"></table></div>
+  </section>
+  <footer id="footer"></footer>
+</main>
+<div class="tip" id="tip"></div>
+<script>
+const DATA = __STUDY_JSON__;
+
+const $ = (id) => document.getElementById(id);
+const fmt = (v, d = 4) => (v === null || v === undefined || Number.isNaN(v)) ? "n/a" : Number(v).toFixed(d);
+const pct = (v) => (v === null || v === undefined) ? "n/a" : (v >= 0 ? "+" : "") + (100 * v).toFixed(1) + "%";
+const spec = DATA.spec, sp = spec.space, trials = DATA.trials || [];
+const byNum = Object.fromEntries(trials.map(t => [t.number, t]));
+const short = new Set(DATA.shortlist || []);
+const ver = (DATA.verifications || []).filter(r => r.verified);
+const verByTrial = Object.fromEntries(ver.map(r => [r.trial, r]));
+const feasible = (t) => t.status === "complete" && (t.violation || 0) === 0;
+
+// ---------------------------------------------------------------- header and cards
+$("title").textContent = spec.name.replace(/_/g, " ");
+const cons = (sp.constraints || []).map(c => `${c.quantity} ${c.kind === "min" ? "≥" : "≤"} ${c.bound}`).join(", ") || "none";
+const modeTxt = { none: "", corrected: " · acting on calibrated values", lcb: " · acting on conformal lower bounds",
+  chance: " · constraints held at their conformal bound" }[spec.robust || "none"] || "";
+$("subtitle").textContent = `Objective ${spec.objective} · NACA ${sp.family} digit · Re ${(+sp.reynolds[0]).toExponential(1)}`
+  + (sp.reynolds[1] > sp.reynolds[0] ? ` to ${(+sp.reynolds[1]).toExponential(1)}` : "")
+  + ` · incidence ${sp.aoa[0]} to ${sp.aoa[1]}° · constraints: ${cons}` + modeTxt;
+const screened = trials.filter(t => t.status === "complete" || t.status === "failed").length;
+const nFeas = trials.filter(feasible).length;
+const best = (DATA.best || []).map(n => byNum[n]).filter(Boolean)[0];
+const rec = DATA.recommendation;
+const cards = [
+  [trials.length, "designs proposed", "ink"],
+  [screened, "screened by the surrogate"],
+  [nFeas, "feasible"],
+  [best ? fmt(best.ld, 1) : "n/a", "best predicted L/D (screening)"],
+  [rec ? fmt(rec.verified.ld, 1) : "n/a", "best verified L/D (CFD)"],
+  [rec ? fmt(rec.regret !== undefined ? rec.regret : rec.regret_ld, 2) : "n/a", "optimiser regret in L/D"],
+  ["$" + fmt(DATA.cost_usd || 0, 2), "compute cost (estimate)", "ink"],
+  [fmt((DATA.seconds || 0) / 60, 1) + " min", "search wall time", "ink"],
+];
+const checked = ver.filter(r => r.bounds_hold && r.converged);
+if (checked.length) cards.push([`${checked.filter(r => r.bounds_hold.ld_lo).length} of ${checked.length}`,
+  "L/D lower bounds that held in CFD"]);
+if (spec.objective === "min_cd" && rec) cards.splice(3, 3,
+  [best ? fmt(best.cd, 5) : "n/a", "lowest predicted Cd (screening)"],
+  [fmt(rec.verified.cd, 5), "Cd of the recommendation (CFD)"],
+  [`${rec.n_meeting_requirements} of ${rec.n_verified}`, "verified designs meeting every requirement"],
+  [fmt(rec.regret, 5), "optimiser regret in Cd"]);
+$("cards").innerHTML = cards.map(([v, l, c]) => `<div class="card"><div class="v ${c || ""}">${v}</div><div class="l">${l}</div></div>`).join("");
+
+// ---------------------------------------------------------------- tooltip
+const tip = $("tip");
+function showTip(e, html) { tip.innerHTML = html; tip.style.left = (e.clientX + 12) + "px"; tip.style.top = (e.clientY + 12) + "px"; tip.style.opacity = 1; }
+function hideTip() { tip.style.opacity = 0; }
+const describe = (t) => `<b>${t.design.label}</b> at ${t.design.aoa_deg}°<br>Cl ${fmt(t.cl)} · Cd ${fmt(t.cd, 5)} · L/D ${fmt(t.ld, 1)}<br>thickness ${fmt(t.thickness, 3)}${feasible(t) ? "" : " · infeasible"}`;
+
+// ---------------------------------------------------------------- tiny SVG plotting
+function axes(svg, W, H, m, xr, yr, xlab, ylab) {
+  const X = (v) => m.l + (v - xr[0]) / (xr[1] - xr[0]) * (W - m.l - m.r);
+  const Y = (v) => H - m.b - (v - yr[0]) / (yr[1] - yr[0]) * (H - m.t - m.b);
+  let s = "";
+  const ticks = (a, b, n) => { const st = (b - a) / n; return Array.from({ length: n + 1 }, (_, i) => a + i * st); };
+  for (const v of ticks(yr[0], yr[1], 4)) s += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#E3E5EE"/><text x="${m.l - 6}" y="${Y(v) + 4}" font-size="11" text-anchor="end" fill="#5F6473">${+v.toPrecision(3)}</text>`;
+  for (const v of ticks(xr[0], xr[1], 5)) s += `<text x="${X(v)}" y="${H - m.b + 16}" font-size="11" text-anchor="middle" fill="#5F6473">${+v.toPrecision(3)}</text>`;
+  s += `<text x="${(W + m.l - m.r) / 2}" y="${H - 4}" font-size="12" text-anchor="middle" fill="#1E2235">${xlab}</text>`;
+  s += `<text transform="translate(13,${(H - m.b + m.t) / 2}) rotate(-90)" font-size="12" text-anchor="middle" fill="#1E2235">${ylab}</text>`;
+  svg.innerHTML = s;
+  return { X, Y };
+}
+function dot(svg, x, y, r, fill, stroke, t) {
+  const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+  c.setAttribute("cx", x); c.setAttribute("cy", y); c.setAttribute("r", r); c.setAttribute("fill", fill);
+  if (stroke) { c.setAttribute("stroke", stroke); c.setAttribute("stroke-width", 2); }
+  if (t) { c.addEventListener("mousemove", (e) => showTip(e, describe(t))); c.addEventListener("mouseleave", hideTip); c.style.cursor = "pointer"; }
+  svg.appendChild(c); return c;
+}
+const pad = (a, b, f = 0.08) => { const d = (b - a) || Math.abs(a) || 1; return [a - f * d, b + f * d]; };
+
+// history (the study's own objective: lift to drag, lift or drag)
+(function () {
+  const svg = $("history"), W = 560, H = 300, m = { l: 52, r: 14, t: 12, b: 38 };
+  const key = { min_cd: "cd", max_cl: "cl" }[spec.objective] || "ld";
+  const sign = key === "cd" ? -1 : 1;
+  const done = trials.filter(t => t.status === "complete" && Number.isFinite(t[key]));
+  if (!done.length) return;
+  const vals = done.map(t => t[key]);
+  const label = { cd: "Cd (screening)", cl: "Cl (screening)", ld: "L/D (screening)" }[key];
+  $("historyNote").textContent = { cd: "Drag of every screened design, and the lowest feasible value so far.",
+    cl: "Lift of every screened design, and the best feasible value so far.",
+    ld: "Lift to drag of every screened design, and the best feasible value so far." }[key];
+  const { X, Y } = axes(svg, W, H, m, [0, trials.length], pad(Math.min(...vals), Math.max(...vals)), "evaluation", label);
+  let bestSoFar = null, path = "";
+  trials.forEach((t, i) => {
+    if (t.status === "complete" && Number.isFinite(t[key])) dot(svg, X(i + 1), Y(t[key]), 3.2, feasible(t) ? "#21918C" : "#C9CBD6", null, t);
+    if (feasible(t) && (bestSoFar === null || sign * t[key] > sign * bestSoFar)) bestSoFar = t[key];
+    if (bestSoFar !== null) path += (path ? "L" : "M") + X(i + 1) + "," + Y(bestSoFar);
+  });
+  const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  p.setAttribute("d", path); p.setAttribute("fill", "none"); p.setAttribute("stroke", "#14123A"); p.setAttribute("stroke-width", 2);
+  svg.appendChild(p);
+})();
+
+// lift against drag
+(function () {
+  const svg = $("polar"), W = 560, H = 300, m = { l: 52, r: 14, t: 12, b: 38 };
+  const done = trials.filter(t => t.status === "complete" && Number.isFinite(t.cd));
+  if (!done.length) return;
+  const cds = done.map(t => t.cd).concat(ver.map(r => r.verified.cd));
+  const cls = done.map(t => t.cl).concat(ver.map(r => r.verified.cl));
+  const { X, Y } = axes(svg, W, H, m, pad(Math.min(...cds), Math.max(...cds)), pad(Math.min(...cls), Math.max(...cls)), "Cd", "Cl");
+  done.forEach(t => dot(svg, X(t.cd), Y(t.cl), short.has(t.number) ? 5 : 3.2, feasible(t) ? "#21918C" : "#C9CBD6", short.has(t.number) ? "#14123A" : null, t));
+  ver.forEach(r => {
+    const t = byNum[r.trial];
+    const l = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    l.setAttribute("x1", X(t.cd)); l.setAttribute("y1", Y(t.cl)); l.setAttribute("x2", X(r.verified.cd)); l.setAttribute("y2", Y(r.verified.cl));
+    l.setAttribute("stroke", "#E0A12B"); l.setAttribute("stroke-dasharray", "4 3"); svg.appendChild(l);
+    dot(svg, X(r.verified.cd), Y(r.verified.cl), 5.5, "#E0A12B", "#fff", { ...t, cl: r.verified.cl, cd: r.verified.cd, ld: r.verified.ld, design: { ...t.design, label: t.design.label + " (CFD)" } });
+  });
+})();
+
+// ---------------------------------------------------------------- verification table
+(function () {
+  const rows = DATA.verifications || [];
+  const cal = rows.some(r => r.calibrated);
+  const picks = DATA.comparison ? DATA.comparison.picked_by || {} : {};
+  const reqs = (sp.constraints || []).filter(c => c.quantity !== "thickness");
+  const meets = (v) => reqs.every(c => c.kind === "min" ? v[c.quantity] >= c.bound : v[c.quantity] <= c.bound);
+  const head = "<tr><th>Trial</th><th>Design</th>" + (DATA.comparison ? "<th>Picked by</th>" : "")
+    + "<th>Cl screened</th><th>Cl CFD</th><th>Cd screened</th><th>Cd CFD</th><th>Cd error</th><th>L/D screened</th><th>L/D CFD</th>"
+    + (cal ? "<th>L/D corrected</th><th>L/D bound</th><th>Bound held</th>" : "")
+    + (reqs.length ? "<th>Requirements</th>" : "") + "<th>Converged</th><th>Mesh</th></tr>";
+  const meshTxt = (m) => !m ? "n/a" : m.mesh_ok ? '<span class="pill ok">ok</span>'
+    : ((m.failed_checks || []).every(c => c.includes("High aspect ratio")) ? '<span class="pill warn">aspect ratio</span>' : '<span class="pill bad">failed</span>');
+  const yes = (b, y = "yes", n = "no") => b ? `<span class="pill ok">${y}</span>` : `<span class="pill bad">${n}</span>`;
+  const nums = [...new Set([...(DATA.shortlist || []), ...rows.map(r => r.trial)])].sort((a, b) => a - b);
+  const body = nums.map(n => {
+    const t = byNum[n], r = rows.find(x => x.trial === n);
+    const lead = `<tr><td>${n}${short.has(n) ? " ★" : ""}</td><td>${t.design.label}, ${t.design.aoa_deg}°</td>` + (DATA.comparison ? `<td>${picks[n] || ""}</td>` : "");
+    if (!r) return lead + `<td>${fmt(t.cl)}</td><td style="color:#5F6473">not verified</td><td>${fmt(t.cd, 5)}</td><td></td><td></td><td>${fmt(t.ld, 1)}</td><td colspan="9"></td></tr>`;
+    if (!r.verified) return lead + `<td>${fmt(t.cl)}</td><td colspan="12" style="text-align:left"><span class="pill bad">${r.error_kind}</span></td></tr>`;
+    const cdErr = r.error ? r.error.cd : null, c = r.calibrated || {};
+    return lead + `<td>${fmt(t.cl)}</td><td><b>${fmt(r.verified.cl)}</b></td><td>${fmt(t.cd, 5)}</td><td><b>${fmt(r.verified.cd, 5)}</b></td><td>${pct(cdErr)}</td><td>${fmt(t.ld, 1)}</td><td><b>${fmt(r.verified.ld, 1)}</b></td>`
+      + (cal ? `<td>${fmt(c.ld, 1)}</td><td>${fmt(c.ld_lo, 1)}</td><td>${!r.bounds_hold ? "" : (r.bounds_hold.ld_lo && r.bounds_hold.cl_lo && r.bounds_hold.cd_hi) ? yes(true, "all")
+          : yes(false, "", ["cl_lo", "cd_hi", "ld_lo"].filter(k => !r.bounds_hold[k]).map(k => ({ cl_lo: "Cl", cd_hi: "Cd", ld_lo: "L/D" })[k]).join(", ") + " missed")}</td>` : "")
+      + (reqs.length ? `<td>${yes(meets(r.verified), "met", "missed")}</td>` : "")
+      + `<td>${r.converged ? '<span class="pill ok">yes</span>' : '<span class="pill warn">no</span>'}</td><td>${meshTxt(r.mesh)}</td></tr>`;
+  }).join("");
+  $("verTable").innerHTML = head + body;
+})();
+
+// ---------------------------------------------------------------- recommended section
+function naca4(m, p, t, n = 120) {
+  m /= 100; p /= 10; t /= 100;
+  const up = [], lo = [];
+  for (let i = 0; i <= n; i++) {
+    const b = Math.PI * i / n, x = (1 - Math.cos(b)) / 2;
+    const yt = 5 * t * (0.2969 * Math.sqrt(x) - 0.126 * x - 0.3516 * x * x + 0.2843 * x ** 3 - 0.1036 * x ** 4);
+    let yc = 0, dy = 0;
+    if (m > 0 && p > 0) {
+      if (x < p) { yc = m / (p * p) * (2 * p * x - x * x); dy = 2 * m / (p * p) * (p - x); }
+      else { yc = m / ((1 - p) ** 2) * ((1 - 2 * p) + 2 * p * x - x * x); dy = 2 * m / ((1 - p) ** 2) * (p - x); }
+    }
+    const th = Math.atan(dy);
+    up.push([x - yt * Math.sin(th), yc + yt * Math.cos(th)]);
+    lo.push([x + yt * Math.sin(th), yc - yt * Math.cos(th)]);
+  }
+  return up.concat(lo.reverse());
+}
+if (rec) {
+  $("recPanel").style.display = "";
+  const d = rec.design, v = rec.verified, p = rec.predicted;
+  $("recText").innerHTML = `<div style="font-size:20px;font-weight:700;color:#14123A">${d.label}</div>
+    <div>at ${d.aoa_deg}° incidence, Reynolds ${(+d.reynolds).toExponential(2)}</div>
+    <div style="margin-top:8px">CFD: <b>Cl ${fmt(v.cl)}</b>, <b>Cd ${fmt(v.cd, 5)}</b>, <b>L/D ${fmt(v.ld, 1)}</b></div>
+    <div style="color:#5F6473">Screening had predicted Cl ${fmt(p.cl)}, Cd ${fmt(p.cd, 5)}, L/D ${fmt(p.ld, 1)}</div>
+    <div style="color:#5F6473">${rec.n_verified} designs verified${rec.n_meeting_requirements !== undefined ? `, ${rec.n_meeting_requirements} meet every requirement` : ""} ·
+      regret ${rec.regret_quantity === "cd" ? fmt(rec.regret, 5) + " in Cd" : fmt(rec.regret !== undefined ? rec.regret : rec.regret_ld, 2) + " in L/D"}
+      (the optimiser's first choice was trial ${rec.optimiser_first_choice})</div>`;
+  if (d.digits.length === 3) {
+    const pts = naca4(...d.digits), a = -d.aoa_deg * Math.PI / 180;
+    const P = pts.map(([x, y]) => { const xr = (x - 0.25) * Math.cos(a) - y * Math.sin(a), yr = (x - 0.25) * Math.sin(a) + y * Math.cos(a); return [70 + (xr + 0.25) * 380, 100 - yr * 380]; });
+    $("shape").innerHTML = `<defs><marker id="ar" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#5F6473"/></marker></defs>
+      <line x1="10" y1="40" x2="60" y2="40" stroke="#5F6473" stroke-width="1.5" marker-end="url(#ar)"/><text x="10" y="30" font-size="11" fill="#5F6473">free stream</text>
+      <path d="M${P.map(q => q.join(",")).join("L")}Z" fill="#21918C" fill-opacity=".18" stroke="#14123A" stroke-width="1.5"/>`;
+  }
+}
+
+$("footer").innerHTML = `Model: ${DATA.model_version || "transolver no slip v1"} · CFD: OpenFOAM v2112 (opencfd/openfoam-run:2112), simpleFoam SIMPLEC, k omega SST, 20,000 iterations ·
+  Screening uses the benchmark's own mesh and force routine (validated protocol) · Generated ${new Date().toISOString().slice(0, 10)} by NeuraFlow Studio.`;
+</script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+{
+ "name": "airFoil2D_SST_46.494_7.72_5.972_5.618_13.797",
+ "n_iter": 1500,
+ "every": 500,
+ "n_proc": 8,
+ "a": {
+  "coefficients": {
+   "iterations": 1500,
+   "Cd": 0.03179067,
+   "Cd_range_last_1000_rel": 2.478878866032078,
+   "Cl": 1.405032,
+   "Cl_range_last_1000_rel": 0.30133335041479486,
+   "CmPitch": -0.519522,
+   "CmPitch_range_last_1000_rel": 0.32760094856425703
+  },
+  "seconds": 306.964919831,
+  "iterations": 1500
+ },
+ "b": {
+  "killed": "killed after the checkpoint at 500",
+  "checkpoint": {
+   "time": 500,
+   "n_proc": 8,
+   "_dir": "/data/checkpoints_smoke/airFoil2D_SST_46.494_7.72_5.972_5.618_13.797/ckpt/t500"
+  },
+  "seconds": 137.07423828400005
+ },
+ "c": {
+  "coefficients": {
+   "iterations": 1500,
+   "Cd": 0.03182068,
+   "Cd_range_last_1000_rel": 2.4772682419106067,
+   "Cl": 1.404945,
+   "Cl_range_last_1000_rel": 0.30148226443028026,
+   "CmPitch": -0.5195217,
+   "CmPitch_range_last_1000_rel": 0.3278300020961588
+  },
+  "seconds": 177.17833697499998,
+  "resumed_from": 500,
+  "iterations": 1500,
+  "yplus": {
+   "min": 0.005362174,
+   "max": 0.2907175,
+   "mean": 0.1593452
+  }
+ },
+ "rel_diff": {
+  "Cl": 6.192029790065154e-05,
+  "Cd": 0.0009439876542393407
+ }
+}

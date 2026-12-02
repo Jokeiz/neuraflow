@@ -1,0 +1,358 @@
+[
+ {
+  "name": "airFoil2D_SST_31.812_1.334_0.371_3.287_0.0_19.548",
+  "cl_true": 0.14941570428086817,
+  "cd_true": 0.011563742364325185,
+  "cl_pred_phase3": 0.16787028767141227,
+  "cd_pred_phase3": 0.01399849740710608,
+  "cl_pred_studio": 0.16787035788857133,
+  "cd_pred_studio": 0.013998509189841205,
+  "n_points": 179033,
+  "n_surface": 1007,
+  "seconds": 46.797477908999994,
+  "timings": {
+   "build": 0.04901758199999984,
+   "blockMesh": 8.337803138,
+   "checkMesh": 3.844061050999999,
+   "foamToVTK": 3.7299270590000013,
+   "export": 6.101404067999997,
+   "features": 0.20299733399999909,
+   "inference_call": 23.881158365999998,
+   "coefficients": 0.6351944520000004
+  },
+  "flags": {
+   "in_distribution": true,
+   "wall_velocity_zero": true,
+   "mesh_quality": "ok",
+   "mesh_ok": true,
+   "mesh_failed_checks": []
+  }
+ },
+ {
+  "name": "airFoil2D_SST_37.251_6.299_1.193_5.155_17.506",
+  "cl_true": 0.7558134535934119,
+  "cd_true": 0.012954107549805347,
+  "cl_pred_phase3": 0.7837910584723792,
+  "cd_pred_phase3": 0.015281215488718091,
+  "cl_pred_studio": 0.783791136500944,
+  "cd_pred_studio": 0.01528122024923246,
+  "n_points": 176619,
+  "n_surface": 989,
+  "seconds": 33.558895377,
+  "timings": {
+   "build": 0.04641625299999985,
+   "blockMesh": 7.377516433,
+   "checkMesh": 2.958362599000001,
+   "foamToVTK": 2.8522348760000007,
+   "export": 5.2953091300000015,
+   "features": 0.17603441400000008,
+   "inference_call": 14.340873197999997,
+   "coefficients": 0.4938595420000027
+  },
+  "flags": {
+   "in_distribution": true,
+   "wall_velocity_zero": true,
+   "mesh_quality": "ok",
+   "mesh_ok": true,
+   "mesh_failed_checks": []
+  }
+ },
+ {
+  "name": "airFoil2D_SST_41.46_9.803_3.08_4.075_9.069",
+  "cl_true": 1.3473081364268942,
+  "cd_true": 0.015397692913113964,
+  "cl_pred_phase3": 1.3846020535118913,
+  "cd_pred_phase3": 0.01039012584511864,
+  "cl_pred_studio": 1.384602207556731,
+  "cd_pred_studio": 0.010390143689181345,
+  "n_points": 172610,
+  "n_surface": 962,
+  "seconds": 35.350391945000005,
+  "timings": {
+   "build": 0.0515131280000003,
+   "blockMesh": 7.643212537,
+   "checkMesh": 3.225711713000001,
+   "foamToVTK": 3.2233089539999984,
+   "export": 6.059010807,
+   "features": 0.19020809200000244,
+   "inference_call": 14.445991599,
+   "coefficients": 0.49800956299999655
+  },
+  "flags": {
+   "in_distribution": true,
+   "wall_velocity_zero": true,
+   "mesh_quality": "ok",
+   "mesh_ok": true,
+   "mesh_failed_checks": []
+  }
+ },
+ {
+  "name": "airFoil2D_SST_45.931_0.03_3.709_7.593_0.0_14.706",
+  "cl_true": 0.40122388545273174,
+  "cd_true": 0.010237691152453435,
+  "cl_pred_phase3": 0.3970295696029841,
+  "cd_pred_phase3": 0.013541805534609928,
+  "cl_pred_studio": 0.39702964095188087,
+  "cd_pred_studio": 0.013541808068377941,
+  "n_points": 175004,
+  "n_surface": 978,
+  "seconds": 39.82148848600001,
+  "timings": {
+   "build": 0.04965925300000018,
+   "blockMesh": 8.026255766,
+   "checkMesh": 3.1228251280000006,
+   "foamToVTK": 3.224512208000002,
+   "export": 5.858073249,
+   "features": 0.19802323100000052,
+   "inference_call": 18.827559274000002,
+   "coefficients": 0.5019968520000049
+  },
+  "flags": {
+   "in_distribution": true,
+   "wall_velocity_zero": true,
+   "mesh_quality": "acceptable",
+   "mesh_ok": true,
+   "mesh_failed_checks": [
+    "***High aspect ratio cells found, Max aspect ratio: 1884.94, number of cells 8262"
+   ]
+  }
+ },
+ {
+  "name": "airFoil2D_SST_53.509_6.273_1.063_0.0_7.271",
+  "cl_true": 0.6844303710395141,
+  "cd_true": 0.009750576622116473,
+  "cl_pred_phase3": 0.7246733482731053,
+  "cd_pred_phase3": 0.01037965276790613,
+  "cl_pred_studio": 0.7246734458087918,
+  "cd_pred_studio": 0.010379661788867673,
+  "n_points": 182099,
+  "n_surface": 1026,
+  "seconds": 44.582105458,
+  "timings": {
+   "build": 0.048154548999999935,
+   "blockMesh": 8.799700947,
+   "checkMesh": 3.428596045999999,
+   "foamToVTK": 3.2732120769999984,
+   "export": 6.277146826000003,
+   "features": 0.1945155320000005,
+   "inference_call": 21.959822004000003,
+   "coefficients": 0.5882935030000027
+  },
+  "flags": {
+   "in_distribution": true,
+   "wall_velocity_zero": true,
+   "mesh_quality": "ok",
+   "mesh_ok": true,
+   "mesh_failed_checks": []
+  }
+ },
+ {
+  "name": "airFoil2D_SST_58.859_13.222_0.658_5.498_17.478",
+  "cl_true": 1.3337523097053308,
+  "cd_true": 0.02027207989720214,
+  "cl_pred_phase3": 1.361347587951033,
+  "cd_pred_phase3": 0.022883658151241406,
+  "cl_pred_studio": 1.3613476675958873,
+  "cd_pred_studio": 0.022883664577803248,
+  "n_points": 178435,
+  "n_surface": 1003,
+  "seconds": 35.401484341999996,
+  "timings": {
+   "build": 0.04475984300000002,
+   "blockMesh": 6.915915898,
+   "checkMesh": 2.8692030870000007,
+   "foamToVTK": 2.873156225999999,
+   "export": 4.814245307,
+   "features": 0.16505833599999775,
+   "inference_call": 17.23016806,
+   "coefficients": 0.47500159800000574
+  },
+  "flags": {
+   "in_distribution": true,
+   "wall_velocity_zero": true,
+   "mesh_quality": "acceptable",
+   "mesh_ok": true,
+   "mesh_failed_checks": [
+    "***High aspect ratio cells found, Max aspect ratio: 1148.83, number of cells 6"
+   ]
+  }
+ },
+ {
+  "name": "airFoil2D_SST_61.301_0.196_6.046_2.274_10.855",
+  "cl_true": 0.6166098093447636,
+  "cd_true": 0.009541615968529047,
+  "cl_pred_phase3": 0.6113051290395023,
+  "cd_pred_phase3": 0.010233100795258906,
+  "cl_pred_studio": 0.6113051930418243,
+  "cd_pred_studio": 0.010233102459102163,
+  "n_points": 183814,
+  "n_surface": 1038,
+  "seconds": 37.766343406000004,
+  "timings": {
+   "build": 0.04370703900000006,
+   "blockMesh": 7.182555313,
+   "checkMesh": 2.8714334150000003,
+   "foamToVTK": 2.8700385750000006,
+   "export": 5.253663767000001,
+   "features": 0.1774329409999993,
+   "inference_call": 18.857595942,
+   "coefficients": 0.4984213529999977
+  },
+  "flags": {
+   "in_distribution": true,
+   "wall_velocity_zero": true,
+   "mesh_quality": "acceptable",
+   "mesh_ok": true,
+   "mesh_failed_checks": [
+    "***High aspect ratio cells found, Max aspect ratio: 2084.68, number of cells 57"
+   ]
+  }
+ },
+ {
+  "name": "airFoil2D_SST_64.171_10.66_1.42_3.551_11.686",
+  "cl_true": 1.2617394893035188,
+  "cd_true": 0.014594522630282993,
+  "cl_pred_phase3": 1.2972581630524378,
+  "cd_pred_phase3": 0.015242239797621442,
+  "cl_pred_studio": 1.2972582553508745,
+  "cd_pred_studio": 0.015242251724139209,
+  "n_points": 178812,
+  "n_surface": 1005,
+  "seconds": 41.87295357799999,
+  "timings": {
+   "build": 0.05097896299999993,
+   "blockMesh": 8.378684413999999,
+   "checkMesh": 3.167388784,
+   "foamToVTK": 3.068085818,
+   "export": 5.264076565,
+   "features": 0.19657926299999673,
+   "inference_call": 21.226359893,
+   "coefficients": 0.5081872230000002
+  },
+  "flags": {
+   "in_distribution": true,
+   "wall_velocity_zero": true,
+   "mesh_quality": "acceptable",
+   "mesh_ok": true,
+   "mesh_failed_checks": [
+    "***High aspect ratio cells found, Max aspect ratio: 1775.5, number of cells 12"
+   ]
+  }
+ },
+ {
+  "name": "airFoil2D_SST_70.228_11.772_6.988_2.903_7.517",
+  "cl_true": 1.8409874578384362,
+  "cd_true": 0.020573727796779018,
+  "cl_pred_phase3": 1.85057273734264,
+  "cd_pred_phase3": 0.010641465733419075,
+  "cl_pred_studio": 1.850572835306764,
+  "cd_pred_studio": 0.01064147795958843,
+  "n_points": 180939,
+  "n_surface": 1019,
+  "seconds": 41.004963095,
+  "timings": {
+   "build": 0.04363279799999997,
+   "blockMesh": 7.036506010999999,
+   "checkMesh": 2.8158393019999988,
+   "foamToVTK": 2.8226165310000013,
+   "export": 6.414249768000001,
+   "features": 0.18492116400000214,
+   "inference_call": 21.193587772999997,
+   "coefficients": 0.4828249890000009
+  },
+  "flags": {
+   "in_distribution": true,
+   "wall_velocity_zero": true,
+   "mesh_quality": "ok",
+   "mesh_ok": true,
+   "mesh_failed_checks": []
+  }
+ },
+ {
+  "name": "airFoil2D_SST_74.924_10.466_3.207_0.0_15.011",
+  "cl_true": 1.0883064561733857,
+  "cd_true": 0.013692094252876232,
+  "cl_pred_phase3": 1.1148193152088688,
+  "cd_pred_phase3": 0.01613189088572406,
+  "cl_pred_studio": 1.1148193616778141,
+  "cd_pred_studio": 0.0161318982808709,
+  "n_points": 181040,
+  "n_surface": 1020,
+  "seconds": 43.351177008,
+  "timings": {
+   "build": 0.05201738200000028,
+   "blockMesh": 8.483291049000002,
+   "checkMesh": 3.2806787380000006,
+   "foamToVTK": 3.1685976180000015,
+   "export": 5.403143951999997,
+   "features": 0.2214606400000001,
+   "inference_call": 22.183746938000002,
+   "coefficients": 0.5386092530000042
+  },
+  "flags": {
+   "in_distribution": true,
+   "wall_velocity_zero": true,
+   "mesh_quality": "ok",
+   "mesh_ok": true,
+   "mesh_failed_checks": []
+  }
+ },
+ {
+  "name": "airFoil2D_SST_81.349_2.289_1.592_3.425_10.894",
+  "cl_true": 0.4203761934589854,
+  "cd_true": 0.008351510911912347,
+  "cl_pred_phase3": 0.4296474514586254,
+  "cd_pred_phase3": 0.00989796376534982,
+  "cl_pred_studio": 0.4296474920319087,
+  "cd_pred_studio": 0.009897965795596033,
+  "n_points": 179897,
+  "n_surface": 1010,
+  "seconds": 37.61793293,
+  "timings": {
+   "build": 0.0443635200000001,
+   "blockMesh": 7.082523319000001,
+   "checkMesh": 2.8165474500000016,
+   "foamToVTK": 2.816714887,
+   "export": 5.081434147000001,
+   "features": 0.16972424899999794,
+   "inference_call": 19.116000242000002,
+   "coefficients": 0.47702728499999836
+  },
+  "flags": {
+   "in_distribution": true,
+   "wall_velocity_zero": true,
+   "mesh_quality": "ok",
+   "mesh_ok": true,
+   "mesh_failed_checks": []
+  }
+ },
+ {
+  "name": "airFoil2D_SST_87.005_2.047_1.955_5.456_13.769",
+  "cl_true": 0.4546636162336317,
+  "cd_true": 0.008904251743530637,
+  "cl_pred_phase3": 0.4603623338388328,
+  "cd_pred_phase3": 0.010653883192090994,
+  "cl_pred_studio": 0.4603623712498539,
+  "cd_pred_studio": 0.010653884539915425,
+  "n_points": 173188,
+  "n_surface": 966,
+  "seconds": 21.4391624,
+  "timings": {
+   "build": 0.04004755600000465,
+   "blockMesh": 6.665558849000007,
+   "checkMesh": 2.810106902000001,
+   "foamToVTK": 2.8056807720000023,
+   "export": 3.830215971000001,
+   "features": 0.23105095300000045,
+   "inference_call": 4.566906584999998,
+   "coefficients": 0.4796593080000022
+  },
+  "flags": {
+   "in_distribution": true,
+   "wall_velocity_zero": true,
+   "mesh_quality": "ok",
+   "mesh_ok": true,
+   "mesh_failed_checks": []
+  }
+ }
+]

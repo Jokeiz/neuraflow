@@ -1,0 +1,1 @@
+{"id": "F_S_WWC_WM_541", "kind": "car", "label": "F S WWC WM 541", "up": "z", "fields": ["cfd", "ai", "err"], "lazy": "data/view3d/F_S_WWC_WM_541.js", "lo": [-0.728453, -0.949118, 0.0], "hi": [4.01788, 0.949118, 1.437885], "stats": {"n_full": 479793, "n_tri_full": 959412, "n_tri": 450000, "rel_l2": 0.1127}, "source": "render", "source_mtime": 1793567717.7945523}

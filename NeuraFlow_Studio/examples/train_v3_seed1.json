@@ -1,0 +1,22 @@
+{
+ "name": "ft-mix-e100-s1",
+ "notes": "Seed study of field model version 3 (14 November 2026): the recipe of ft-mix-e100 with training seed 1. The validation split stays the one drawn with seed 0, so the runs differ only in the training randomness (batch order, point draws, random surface shares).",
+ "init": "run:ft-wall-e100/last",
+ "epochs": 100,
+ "lr": 0.0001,
+ "warmup_frac": 0.05,
+ "extra_inputs": [
+  "log_sdf"
+ ],
+ "wall_eps_small": 0.0002,
+ "w_band": 0.5,
+ "band_delta": 0.02,
+ "w_surf_p": 0.5,
+ "mix_surface": [
+  0.004,
+  0.04
+ ],
+ "amp": "tf32",
+ "time_budget_h": 4.0,
+ "train_seed": 1
+}

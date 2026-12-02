@@ -1,0 +1,92 @@
+{
+ "n": 200,
+ "n_boot": 10000,
+ "metrics": {
+  "drag rank correlation (Spearman)": {
+   "production": 0.9671956798919973,
+   "candidate": 0.9710417760444011,
+   "difference": 0.003846096152403833,
+   "interval_90": [
+    -0.0002325277347526855,
+    0.008761398297357092
+   ],
+   "candidate_better": true,
+   "share_of_resamples_candidate_better": 0.9357,
+   "difference_inside_noise": true
+  },
+  "drag R2": {
+   "production": 0.8012141464810145,
+   "candidate": 0.7661939855964629,
+   "difference": -0.03502016088455162,
+   "interval_90": [
+    -0.07341295161393838,
+    0.004371521047256625
+   ],
+   "candidate_better": false,
+   "share_of_resamples_candidate_better": 0.0897,
+   "difference_inside_noise": true
+  },
+  "drag median error": {
+   "production": 0.03541356684043942,
+   "candidate": 0.0310070994733739,
+   "difference": -0.004406467367065521,
+   "interval_90": [
+    -0.0071725346404197705,
+    0.003091691633929132
+   ],
+   "candidate_better": true,
+   "share_of_resamples_candidate_better": 0.8848,
+   "difference_inside_noise": true
+  },
+  "pressure drag median error": {
+   "production": 0.11719313625360563,
+   "candidate": 0.1081905000932677,
+   "difference": -0.009002636160337932,
+   "interval_90": [
+    -0.024898805439522234,
+    0.004631241105564093
+   ],
+   "candidate_better": true,
+   "share_of_resamples_candidate_better": 0.8679,
+   "difference_inside_noise": true
+  },
+  "lift rank correlation (Spearman)": {
+   "production": 0.9998874971874296,
+   "candidate": 0.9998934973374335,
+   "difference": 6.000150003848681e-06,
+   "interval_90": [
+    -4.200546228527724e-05,
+    6.900805755336581e-05
+   ],
+   "candidate_better": true,
+   "share_of_resamples_candidate_better": 0.6427,
+   "difference_inside_noise": true
+  },
+  "lift median error": {
+   "production": 0.004048867575053719,
+   "candidate": 0.003407385996922214,
+   "difference": -0.0006414815781315055,
+   "interval_90": [
+    -0.0011694479922650645,
+    -5.713471696506059e-05
+   ],
+   "candidate_better": true,
+   "share_of_resamples_candidate_better": 0.9631,
+   "difference_inside_noise": false
+  },
+  "L/D rank correlation (Spearman)": {
+   "production": 0.9820775519387984,
+   "candidate": 0.9715862896572415,
+   "difference": -0.010491262281556946,
+   "interval_90": [
+    -0.03347142551919884,
+    0.003122029565314609
+   ],
+   "candidate_better": false,
+   "share_of_resamples_candidate_better": 0.3309,
+   "difference_inside_noise": true
+  }
+ },
+ "production_file": "eval_ft-mix-e200_last_rows.json",
+ "candidate_file": "eval_ft-v5-corner-e40_last_rows.json"
+}

@@ -1,0 +1,1 @@
+{"id": "E_S_WW_WM_615", "kind": "car", "label": "E S WW WM 615", "up": "z", "fields": ["cfd", "ai", "err"], "lazy": "data/view3d/E_S_WW_WM_615.js", "lo": [-0.908889, -1.06634, -7e-06], "hi": [4.04193, 1.06634, 1.35385], "stats": {"n_full": 499051, "n_tri_full": 997898, "n_tri": 450000, "rel_l2": 0.136}, "source": "render", "source_mtime": 1793567683.2456374}

@@ -1,0 +1,9 @@
+{
+ "name": "ft-control-e100",
+ "notes": "Control. The v1 weights fine tuned for 100 more epochs with the Phase 3 loss only, same schedule and data as the wall run, so any gain of the wall run over this one comes from its changes and not from extra training.",
+ "init": "v1",
+ "epochs": 100,
+ "lr": 0.0001,
+ "w_band": 0.0,
+ "amp": "tf32"
+}

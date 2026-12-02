@@ -1,0 +1,512 @@
+[
+ {
+  "split": "v5_corner_train",
+  "name": "airFoil2D_SST_90.093_6.347_5.303_2.075_12.815",
+  "converged": true,
+  "mesh_ok": false,
+  "cells": 285362,
+  "failed": [
+   "***High aspect ratio cells found, Max aspect ratio: 1148.43, number of cells 5"
+  ],
+  "minutes": 24.9,
+  "cl": 1.190188011679726,
+  "cd": 0.012195869461631328
+ },
+ {
+  "split": "v5_corner_train",
+  "name": "airFoil2D_SST_89.634_6.468_6.308_2.47_14.76",
+  "converged": true,
+  "mesh_ok": false,
+  "cells": 282092,
+  "failed": [
+   "***High aspect ratio cells found, Max aspect ratio: 1924.78, number of cells 26"
+  ],
+  "minutes": 25.8,
+  "cl": 1.2787000716128893,
+  "cd": 0.013799545826897642
+ },
+ {
+  "split": "v5_corner_train",
+  "name": "airFoil2D_SST_88.313_7.173_5.671_1.911_14.153",
+  "converged": true,
+  "mesh_ok": false,
+  "cells": 285580,
+  "failed": [
+   "***High aspect ratio cells found, Max aspect ratio: 1794.5, number of cells 22"
+  ],
+  "minutes": 22.9,
+  "cl": 1.2878750809066808,
+  "cd": 0.013709417456543836
+ },
+ {
+  "split": "v5_corner_train",
+  "name": "airFoil2D_SST_87.384_7.24_5.879_2.329_13.245",
+  "converged": true,
+  "mesh_ok": false,
+  "cells": 284054,
+  "failed": [
+   "***High aspect ratio cells found, Max aspect ratio: 1506.21, number of cells 11"
+  ],
+  "minutes": 27.3,
+  "cl": 1.3278900716463908,
+  "cd": 0.013665347398894955
+ },
+ {
+  "split": "v5_corner_train",
+  "name": "airFoil2D_SST_92.498_5.649_6.162_2.009_13.971",
+  "converged": true,
+  "mesh_ok": false,
+  "cells": 284926,
+  "failed": [
+   "***High aspect ratio cells found, Max aspect ratio: 1197.02, number of cells 6"
+  ],
+  "minutes": 24.6,
+  "cl": 1.1878057987498927,
+  "cd": 0.012555606745642293
+ },
+ {
+  "split": "v5_corner_train",
+  "name": "airFoil2D_SST_90.838_2.511_6.2_2.29_13.45",
+  "converged": true,
+  "mesh_ok": false,
+  "cells": 284054,
+  "failed": [
+   "***High aspect ratio cells found, Max aspect ratio: 2995.65, number of cells 16"
+  ],
+  "minutes": 21.7,
+  "cl": 0.8778786748550128,
+  "cd": 0.01044164285290939
+ },
+ {
+  "split": "v5_corner_train",
+  "name": "airFoil2D_SST_86.931_4.309_5.595_2.369_14.885",
+  "converged": true,
+  "mesh_ok": false,
+  "cells": 283400,
+  "failed": [
+   "***High aspect ratio cells found, Max aspect ratio: 1924.71, number of cells 14"
+  ],
+  "minutes": 24.4,
+  "cl": 0.9980807186198197,
+  "cd": 0.011586754551051992
+ },
+ {
+  "split": "v5_corner_train",
+  "name": "airFoil2D_SST_87.759_4.514_6.338_1.897_13.101",
+  "converged": true,
+  "mesh_ok": false,
+  "cells": 285798,
+  "failed": [
+   "***High aspect ratio cells found, Max aspect ratio: 2340.43, number of cells 14"
+  ],
+  "minutes": 23.3,
+  "cl": 1.0921038996463248,
+  "cd": 0.011682591054226385
+ },
+ {
+  "split": "v5_corner_train",
+  "name": "airFoil2D_SST_88.97_3.162_5.962_2.684_14.294",
+  "converged": true,
+  "mesh_ok": false,
+  "cells": 281002,
+  "failed": [
+   "***High aspect ratio cells found, Max aspect ratio: 1292.04, number of cells 9"
+  ],
+  "minutes": 22.3,
+  "cl": 0.9267441224850838,
+  "cd": 0.010933113079148075
+ },
+ {
+  "split": "v5_corner_train",
+  "name": "airFoil2D_SST_85.619_5.854_6.048_2.146_14.439",
+  "converged": true,
+  "mesh_ok": false,
+  "cells": 284490,
+  "failed": [
+   "***High aspect ratio cells found, Max aspect ratio: 1557.05, number of cells 19"
+  ],
+  "minutes": 23.0,
+  "cl": 1.193067486436517,
+  "cd": 0.012968882737118622
+ },
+ {
+  "split": "v5_corner_train",
+  "name": "airFoil2D_SST_91.461_6.837_5.467_2.623_13.514",
+  "converged": true,
+  "mesh_ok": false,
+  "cells": 282528,
+  "failed": [
+   "***High aspect ratio cells found, Max aspect ratio: 1841.26, number of cells 13"
+  ],
+  "minutes": 22.1,
+  "cl": 1.2579809709928855,
+  "cd": 0.012928035533815375
+ },
+ {
+  "split": "v5_corner_train",
+  "name": "airFoil2D_SST_86.444_5.3_6.097_2.58_12.72",
+  "converged": true,
+  "mesh_ok": false,
+  "cells": 282964,
+  "failed": [
+   "***High aspect ratio cells found, Max aspect ratio: 1491.57, number of cells 16"
+  ],
+  "minutes": 22.9,
+  "cl": 1.1670134071541447,
+  "cd": 0.012015564129458606
+ },
+ {
+  "split": "v5_corner_train",
+  "name": "airFoil2D_SST_92.961_3.985_5.772_2.446_12.934",
+  "converged": true,
+  "mesh_ok": false,
+  "cells": 283618,
+  "failed": [
+   "***High aspect ratio cells found, Max aspect ratio: 1146.78, number of cells 8"
+  ],
+  "minutes": 23.3,
+  "cl": 0.9998447031255242,
+  "cd": 0.010832179135910808
+ },
+ {
+  "split": "v5_corner_train",
+  "name": "airFoil2D_SST_90.529_3.734_5.813_1.811_14.679",
+  "converged": true,
+  "mesh_ok": false,
+  "cells": 284490,
+  "failed": [
+   "***High aspect ratio cells found, Max aspect ratio: 1179.42, number of cells 6"
+  ],
+  "minutes": 23.1,
+  "cl": 0.9513546528159146,
+  "cd": 0.011208902257138924
+ },
+ {
+  "split": "v5_corner_train",
+  "name": "airFoil2D_SST_85.775_2.866_5.447_1.992_13.726",
+  "converged": true,
+  "mesh_ok": false,
+  "cells": 285144,
+  "failed": [
+   "***High aspect ratio cells found, Max aspect ratio: 1279.52, number of cells 8"
+  ],
+  "minutes": 23.3,
+  "cl": 0.8347974197766652,
+  "cd": 0.010395630396694378
+ },
+ {
+  "split": "v5_corner_train",
+  "name": "airFoil2D_SST_89.285_3.561_5.632_2.158_12.599",
+  "converged": true,
+  "mesh_ok": false,
+  "cells": 285144,
+  "failed": [
+   "***High aspect ratio cells found, Max aspect ratio: 2929.58, number of cells 16"
+  ],
+  "minutes": 24.3,
+  "cl": 0.9365580782646524,
+  "cd": 0.010504568809808275
+ },
+ {
+  "split": "v5_corner_train",
+  "name": "airFoil2D_SST_91.786_5.029_5.353_2.218_14.571",
+  "converged": true,
+  "mesh_ok": false,
+  "cells": 283400,
+  "failed": [
+   "***High aspect ratio cells found, Max aspect ratio: 2870.62, number of cells 16"
+  ],
+  "minutes": 20.2,
+  "cl": 1.0510204896990172,
+  "cd": 0.011705432954964415
+ },
+ {
+  "split": "v5_corner_train",
+  "name": "airFoil2D_SST_87.859_4.745_5.2_2.511_13.871",
+  "converged": true,
+  "mesh_ok": true,
+  "cells": 282528,
+  "failed": [],
+  "minutes": 24.2,
+  "cl": 1.0179315581268975,
+  "cd": 0.011320585799222611
+ },
+ {
+  "split": "v5_corner_train",
+  "name": "airFoil2D_SST_83.366_1.399_4.924_3.172_12.852",
+  "converged": true,
+  "mesh_ok": true,
+  "cells": 279912,
+  "failed": [],
+  "minutes": 19.9,
+  "cl": 0.6576069207041894,
+  "cd": 0.009463102278861853
+ },
+ {
+  "split": "v5_corner_train",
+  "name": "airFoil2D_SST_85.266_7.208_5.202_2.006_11.284",
+  "converged": true,
+  "mesh_ok": false,
+  "cells": 286670,
+  "failed": [
+   "***High aspect ratio cells found, Max aspect ratio: 1888.71, number of cells 13"
+  ],
+  "minutes": 22.1,
+  "cl": 1.273154311925618,
+  "cd": 0.012542097594918165
+ },
+ {
+  "split": "v5_corner_train",
+  "name": "airFoil2D_SST_82.199_9.887_6.439_1.761_14.035",
+  "converged": true,
+  "mesh_ok": false,
+  "cells": 286234,
+  "failed": [
+   "***High aspect ratio cells found, Max aspect ratio: 1264.94, number of cells 7"
+  ],
+  "minutes": 20.9,
+  "cl": 1.5817099372077155,
+  "cd": 0.01847566744992931
+ },
+ {
+  "split": "v5_corner_train",
+  "name": "airFoil2D_SST_72.358_5.57_6.86_2.397_11.933",
+  "converged": true,
+  "mesh_ok": false,
+  "cells": 284054,
+  "failed": [
+   "***High aspect ratio cells found, Max aspect ratio: 2416.39, number of cells 60"
+  ],
+  "minutes": 20.9,
+  "cl": 1.2573895482322714,
+  "cd": 0.012963768203286144
+ },
+ {
+  "split": "v5_corner_train",
+  "name": "airFoil2D_SST_79.852_-0.083_5.595_2.617_11.711",
+  "converged": true,
+  "mesh_ok": false,
+  "cells": 282528,
+  "failed": [
+   "***High aspect ratio cells found, Max aspect ratio: 1206.59, number of cells 12"
+  ],
+  "minutes": 24.9,
+  "cl": 0.552913009502387,
+  "cd": 0.009087718434393963
+ },
+ {
+  "split": "v5_corner_train",
+  "name": "airFoil2D_SST_76.674_8.736_6.25_2.988_12.452",
+  "converged": true,
+  "mesh_ok": false,
+  "cells": 282528,
+  "failed": [
+   "***High aspect ratio cells found, Max aspect ratio: 1562.39, number of cells 20"
+  ],
+  "minutes": 23.3,
+  "cl": 1.508089565123117,
+  "cd": 0.01596256236567798
+ },
+ {
+  "split": "v5_corner_train",
+  "name": "airFoil2D_SST_89.791_8.296_4.719_2.477_14.907",
+  "converged": true,
+  "mesh_ok": false,
+  "cells": 281874,
+  "failed": [
+   "***High aspect ratio cells found, Max aspect ratio: 2474.09, number of cells 14"
+  ],
+  "minutes": 24.1,
+  "cl": 1.3115487054448236,
+  "cd": 0.014274951960030334
+ },
+ {
+  "split": "v5_corner_train",
+  "name": "airFoil2D_SST_74.945_4.497_4.601_1.533_13.273",
+  "converged": true,
+  "mesh_ok": true,
+  "cells": 287106,
+  "failed": [],
+  "minutes": 20.3,
+  "cl": 0.9198272621295798,
+  "cd": 0.011002511985458934
+ },
+ {
+  "split": "v5_corner_train",
+  "name": "airFoil2D_SST_74.595_0.643_5.97_1.94_14.998",
+  "converged": true,
+  "mesh_ok": false,
+  "cells": 284926,
+  "failed": [
+   "***High aspect ratio cells found, Max aspect ratio: 1217.4, number of cells 7"
+  ],
+  "minutes": 23.9,
+  "cl": 0.6343688461030026,
+  "cd": 0.010256136331748354
+ },
+ {
+  "split": "v5_corner_train",
+  "name": "airFoil2D_SST_88.368_-0.58_6.763_2.139_13.569",
+  "converged": true,
+  "mesh_ok": false,
+  "cells": 284926,
+  "failed": [
+   "***High aspect ratio cells found, Max aspect ratio: 1304.21, number of cells 19"
+  ],
+  "minutes": 20.5,
+  "cl": 0.5937172120451142,
+  "cd": 0.009624384344911831
+ },
+ {
+  "split": "v5_corner_train",
+  "name": "airFoil2D_SST_71.066_2.875_5.346_2.802_14.292",
+  "converged": true,
+  "mesh_ok": false,
+  "cells": 280784,
+  "failed": [
+   "***High aspect ratio cells found, Max aspect ratio: 1088.16, number of cells 4"
+  ],
+  "minutes": 21.7,
+  "cl": 0.8343573147674467,
+  "cd": 0.010874728862703752
+ },
+ {
+  "split": "v5_corner_train",
+  "name": "airFoil2D_SST_92.126_3.043_5.824_1.688_12.315",
+  "converged": true,
+  "mesh_ok": false,
+  "cells": 287760,
+  "failed": [
+   "***High aspect ratio cells found, Max aspect ratio: 1594.29, number of cells 16"
+  ],
+  "minutes": 21.9,
+  "cl": 0.8920414938203203,
+  "cd": 0.010225211327511776
+ },
+ {
+  "split": "v5_corner_train",
+  "name": "airFoil2D_SST_86.37_4.873_6.605_2.886_15.545",
+  "converged": true,
+  "mesh_ok": false,
+  "cells": 279476,
+  "failed": [
+   "***High aspect ratio cells found, Max aspect ratio: 1015.06, number of cells 1"
+  ],
+  "minutes": 23.4,
+  "cl": 1.1486620761535555,
+  "cd": 0.013068321515914149
+ },
+ {
+  "split": "v5_corner_train",
+  "name": "airFoil2D_SST_78.35_6.735_5.415_2.247_15.675",
+  "converged": true,
+  "mesh_ok": false,
+  "cells": 282746,
+  "failed": [
+   "***High aspect ratio cells found, Max aspect ratio: 1949.23, number of cells 25"
+  ],
+  "minutes": 23.7,
+  "cl": 1.2062431227349537,
+  "cd": 0.013922860609798447
+ },
+ {
+  "split": "v5_corner_test",
+  "name": "airFoil2D_SST_89.606_4.011_5.252_2.474_12.707",
+  "converged": true,
+  "mesh_ok": false,
+  "cells": 283182,
+  "failed": [
+   "***High aspect ratio cells found, Max aspect ratio: 2385.81, number of cells 18"
+  ],
+  "minutes": 26.6,
+  "cl": 0.9541710754339825,
+  "cd": 0.010569841900042298
+ },
+ {
+  "split": "v5_corner_test",
+  "name": "airFoil2D_SST_87.206_6.937_5.62_1.893_13.197",
+  "converged": true,
+  "mesh_ok": false,
+  "cells": 286234,
+  "failed": [
+   "***High aspect ratio cells found, Max aspect ratio: 2731.99, number of cells 15"
+  ],
+  "minutes": 22.7,
+  "cl": 1.2692035609526795,
+  "cd": 0.013149155755415077
+ },
+ {
+  "split": "v5_corner_test",
+  "name": "airFoil2D_SST_85.475_2.774_5.955_2.142_14.437",
+  "converged": true,
+  "mesh_ok": true,
+  "cells": 284490,
+  "failed": [],
+  "minutes": 24.4,
+  "cl": 0.8708629239678124,
+  "cd": 0.010800185497690011
+ },
+ {
+  "split": "v5_corner_test",
+  "name": "airFoil2D_SST_92.457_5.861_6.224_2.551_13.811",
+  "converged": true,
+  "mesh_ok": false,
+  "cells": 282310,
+  "failed": [
+   "***High aspect ratio cells found, Max aspect ratio: 1775.65, number of cells 13"
+  ],
+  "minutes": 24.7,
+  "cl": 1.226550293907362,
+  "cd": 0.012754560700707419
+ },
+ {
+  "split": "v5_corner_test",
+  "name": "airFoil2D_SST_72.944_0.068_5.58_1.973_11.221",
+  "converged": true,
+  "mesh_ok": false,
+  "cells": 287760,
+  "failed": [
+   "***High aspect ratio cells found, Max aspect ratio: 2512.68, number of cells 15"
+  ],
+  "minutes": 22.1,
+  "cl": 0.5522320264556287,
+  "cd": 0.009167640609574632
+ },
+ {
+  "split": "v5_corner_test",
+  "name": "airFoil2D_SST_92.942_3.638_6.076_1.526_14.101",
+  "converged": true,
+  "mesh_ok": false,
+  "cells": 286234,
+  "failed": [
+   "***High aspect ratio cells found, Max aspect ratio: 1042.03, number of cells 2"
+  ],
+  "minutes": 23.5,
+  "cl": 0.9651211173886886,
+  "cd": 0.011116546887041051
+ },
+ {
+  "split": "v5_corner_test",
+  "name": "airFoil2D_SST_86.418_5.875_4.707_2.952_12.749",
+  "converged": true,
+  "mesh_ok": false,
+  "cells": 280566,
+  "failed": [
+   "***High aspect ratio cells found, Max aspect ratio: 1445.23, number of cells 12"
+  ],
+  "minutes": 28.8,
+  "cl": 1.1035139590497482,
+  "cd": 0.011531938748171204
+ },
+ {
+  "split": "v5_corner_test",
+  "name": "airFoil2D_SST_75.685_8.508_6.608_2.499_15.556",
+  "converged": true,
+  "mesh_ok": true,
+  "cells": 281002,
+  "failed": [],
+  "minutes": 25.6,
+  "cl": 1.4606720630568897,
+  "cd": 0.01772943346321034
+ }
+]

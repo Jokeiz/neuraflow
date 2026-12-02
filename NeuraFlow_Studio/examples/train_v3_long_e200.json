@@ -1,0 +1,21 @@
+{
+ "name": "ft-mix-e200",
+ "notes": "Longer schedule for field model version 3 (14 November 2026): the recipe of ft-mix-e100 trained for 200 epochs from version 2, one warm up and cosine over the 200 epochs. Asks whether version 3 stopped short.",
+ "init": "run:ft-wall-e100/last",
+ "epochs": 200,
+ "lr": 0.0001,
+ "warmup_frac": 0.05,
+ "extra_inputs": [
+  "log_sdf"
+ ],
+ "wall_eps_small": 0.0002,
+ "w_band": 0.5,
+ "band_delta": 0.02,
+ "w_surf_p": 0.5,
+ "mix_surface": [
+  0.004,
+  0.04
+ ],
+ "amp": "tf32",
+ "time_budget_h": 6.0
+}

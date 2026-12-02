@@ -1,0 +1,1 @@
+{"id": "N_S_WW_WM_256", "kind": "car", "label": "N S WW WM 256", "up": "z", "fields": ["cfd", "ai", "err"], "lazy": "data/view3d/N_S_WW_WM_256.js", "lo": [-0.922205, -1.034528, -0.0], "hi": [3.658866, 1.034528, 1.441575], "stats": {"n_full": 487613, "n_tri_full": 975032, "n_tri": 450000, "rel_l2": 0.1174}, "source": "render", "source_mtime": 1793567752.330407}
