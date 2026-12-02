@@ -21,7 +21,9 @@ dependencies = [
 [project.optional-dependencies]
 cfd = ["pyvista==0.44.2", "vtk==9.3.1", "airfrans==0.1.5.1", "scipy>=1.10"]
 ml = ["torch>=2.2"]
-optimize = ["optuna>=4.0,<5", "scipy>=1.10"]  # Optuna 5 changed its samplers; the study tests pin the 4.x behaviour
+# Optuna's samplers change between releases and the study tests pin the 4.1 behaviour (a clean install of a later 4.x
+# failed test_two_objectives_give_a_pareto_set on 2 December 2026); scikit-learn fits the emulator's hyperparameters
+optimize = ["optuna==4.1.0", "scipy>=1.10", "scikit-learn>=1.3,<1.6"]
 api = ["fastapi>=0.110", "pydantic>=2.6", "sqlalchemy>=2.0", "uvicorn>=0.29", "httpx>=0.27"]
 dev = ["pytest>=8", "ruff>=0.5"]
 
