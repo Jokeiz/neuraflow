@@ -1,0 +1,16 @@
+{
+ "what": "Lab check 2A: the lab's fluid network design and the FNO 2D of the paper's script trained and tested on the Navier Stokes benchmark of Li et al. (ICLR 2021), viscosity 1e-3, T = 50, first 1000 trajectories train, last 200 test, 10 input steps, 40 step rollout",
+ "source": "Kaggle notebook 4_Notebooks/NeuraFlow_Lab_Check2A_NS_Benchmark.ipynb (two T4 GPUs, 8.4 hours), numbers as reported in docs/results/2026-11-28_lab_check2_ns_benchmark.md",
+ "data": {"file": "ns_V1e-3_N5000_T50.mat", "bytes": 3849343632, "shape": [5000, 64, 64, 50], "train": 1000, "test": 200},
+ "protocol": {"t_in": 10, "rollout_steps": 40, "optimizer": "Adam", "lr": 0.001, "weight_decay": 0.0001, "batch": 20, "epochs": 500, "schedule": "cosine"},
+ "ours": {
+  "fno2d_paper_script": {"params": 926357, "epochs": 500, "test_rollout_rel_l2": 0.0107, "test_mean_step_rel_l2": 0.0103, "seconds_per_epoch": 28,
+                         "test_at_epochs": {"100": 0.037, "200": 0.019, "300": 0.015, "400": 0.012, "500": 0.0107}},
+  "lab_design": {"params": 2368545, "epochs": 500, "test_rollout_rel_l2": 0.0052, "test_mean_step_rel_l2": 0.0050, "seconds_per_epoch": 60,
+                 "test_at_epochs": {"100": 0.017, "200": 0.021, "300": 0.0092, "390": 0.0058, "500": 0.0052}}
+ },
+ "published": {"FNO 3D": {"params": 6558537, "test": 0.0086}, "FNO 2D": {"params": 414517, "test": 0.0128},
+               "TF-Net": {"params": 7451724, "test": 0.0225}, "U-Net": {"params": 24950491, "test": 0.0245},
+               "ResNet": {"params": 266641, "test": 0.0701}},
+ "published_source": "Li et al. 2021, Table 1, viscosity 1e-3, T = 50, N = 1000 (arXiv 2010.08895v3)"
+}

@@ -83,7 +83,8 @@ def main():
           f"wall velocity {ev5['surf_vel_over_freestream']:.1e}")
     for k, v in bench["checks"].items():
         print(f"   {'pass' if v else 'FAIL'}  {k}")
-    print(f"verified designs ({len(common)} in common): drag mean abs error {pct(d4['mean_abs'])} -> {pct(d5['mean_abs'])}")
+    print(f"verified designs ({len(common)} in common): drag mean abs error "
+          f"{pct(d4['mean_abs'])} -> {pct(d5['mean_abs'])}")
     print(f"held out corner cases ({len(cn)}): drag mean abs error {pct(s4['mean_abs'])} -> {pct(s5['mean_abs'])}, "
           f"mean signed {pct(s4['mean_signed'])} -> {pct(s5['mean_signed'])}")
     gs4, gs5 = summary(g4), summary(g5)

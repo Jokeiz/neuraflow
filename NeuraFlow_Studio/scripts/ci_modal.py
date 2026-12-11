@@ -179,9 +179,26 @@ def run_tests() -> dict:
     return res
 
 
+def _wait(call, tries=120):
+    """Wait for the spawned run, polling every 30 s.
+
+    On 11 December 2026 the laptop lost its connection while waiting on run_tests.remote() ("Deadline exceeded")
+    and the app stopped with the tests unfinished. A spawned call keeps running in the cloud, so a lost
+    connection or a poll timeout only means we ask again."""
+    import time
+    for _ in range(tries):
+        try:
+            return call.get(timeout=30)
+        except Exception as e:  # modal raises its own TimeoutError and ConnectionError types
+            if "Timeout" not in type(e).__name__ and "Connection" not in type(e).__name__:
+                raise
+            time.sleep(5)
+    raise RuntimeError("the test run did not finish within an hour")
+
+
 @app.local_entrypoint()
 def main():
-    res = run_tests.remote()
+    res = _wait(run_tests.spawn())
     day = datetime.date.today().isoformat()
     out_dir = os.path.join(STUDIO, "docs", "results", "evals")
     os.makedirs(out_dir, exist_ok=True)

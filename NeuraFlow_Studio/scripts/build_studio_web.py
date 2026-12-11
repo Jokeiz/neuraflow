@@ -139,10 +139,14 @@ def speed_export() -> dict | None:
         E.append(np.interp(grid, t, env, left=env[0], right=env[-1]))
     q = np.percentile(100 * np.array(E), [25, 50, 75], axis=0)
     keep = ("seconds_per_design", "timing", "error", "cfd_seconds_to_match", "speedup")
-    # the production field model by the same rule (scripts/speed_v4.py: v4 in one pass, 16 November 2026)
-    sp4 = read(EV + "speed_matched_accuracy_v4.json")
-    prod = ({"name": "v4", **{k: sp4["field_model_v4"][k] for k in keep if k in sp4["field_model_v4"]}}
-            if sp4 and "field_model_v4" in sp4 else None)
+    # the production field model by the same rule (scripts/speed_v4.py: v4 in one pass, 16 November 2026;
+    # scripts/speed_v5.py: v5, in production since 1 December, on the same 22 designs, 11 December 2026)
+    prod = None
+    for name in ("v5", "v4"):
+        spx = read(EV + f"speed_matched_accuracy_{name}.json")
+        if spx and f"field_model_{name}" in spx:
+            prod = {"name": name, **{k: spx[f"field_model_{name}"][k] for k in keep if k in spx[f"field_model_{name}"]}}
+            break
     return {"emulator": {k: sp["emulator"][k] for k in keep},
             "field_model_v2": {k: sp["field_model_v2"][k] for k in keep},
             "field_model_prod": prod,
