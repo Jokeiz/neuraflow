@@ -114,6 +114,18 @@ EDITS = [
     ("      horizon_source: App.surrogateSteps ? 'override' : 'HORIZON x SUB from training',\n",
      "      horizon_source: fluidNet ? 'fluid network, trained 16 steps ahead'\n"
      "                    : App.surrogateSteps ? 'override' : 'HORIZON x SUB from training',\n"),
+    # the caption under the sparklines said what the page first intended (December 2026): ONNX Runtime Web 1.19.2
+    # ships no WebGPU provider in ort.min.js, so the networks run on WebAssembly, and the readout compares the
+    # forecast with the field now (App.lastErr), so a perfect forecast shows the true change of the field
+    ('<div class="spark-cap">Last 200 samples. Solver = classical WGSL compute. Surrogate = ONNX FNO forward pass '
+     'on WebGPU EP. Error = ||solver − surrogate||₂ / ||solver||₂.</div>',
+     '<div class="spark-cap">Last 200 samples. Solver = classical WGSL compute. Surrogate = ONNX FNO forward pass '
+     '(ONNX Runtime Web, WebAssembly). Error = ||field now − forecast||₂ / ||field now||₂, smoothed: a perfect '
+     'forecast shows the true change of the field.</div>'),
+    ('<div class="pillar"><h3>Surrogate</h3><p>FNO trained at 64² on solver-generated trajectories; deployed as ONNX '
+     'with WebGPU execution provider.</p></div>',
+     '<div class="pillar"><h3>Surrogate</h3><p>FNO trained at 64² on solver-generated trajectories; deployed as ONNX '
+     'and run by ONNX Runtime Web on WebAssembly.</p></div>'),
     # ---- NeuraFlow design system (October 2026): look only, loaded after the lab's styles ----
     ("</style>\n</head>",
      "</style>\n<link rel=\"stylesheet\" href=\"nf-lab.css\" />\n</head>"),

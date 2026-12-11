@@ -343,7 +343,7 @@
     <div class="math">∂u/∂t + (u·∇)u = −∇p + ν ∇²u,&nbsp;&nbsp;∇·u = 0</div>
     <div class="pillars">
       <div class="pillar"><h3>Solver</h3><p>Stam-style operator splitting, Jacobi pressure projection, semi-Lagrangian advection — running entirely on GPU storage buffers.</p></div>
-      <div class="pillar"><h3>Surrogate</h3><p>FNO trained at 64² on solver-generated trajectories; deployed as ONNX with WebGPU execution provider.</p></div>
+      <div class="pillar"><h3>Surrogate</h3><p>FNO trained at 64² on solver-generated trajectories; deployed as ONNX and run by ONNX Runtime Web on WebAssembly.</p></div>
       <div class="pillar"><h3>Validation</h3><p>Live L² error against analytic Gaussian, mass conservation, Reynolds / Peclet diagnostics, recorded trajectory export.</p></div>
     </div>
     <p class="cite">Refs: Stam (SIGGRAPH 1999) · Harris (GPU Gems 2004) · Li et al., Fourier Neural Operator (2020) · Kovachki et al., Neural Operator survey (2023). WebGPU via W3C draft spec, ONNX Runtime Web 1.19.</p>
@@ -547,7 +547,7 @@
       <canvas class="spark" id="sparkSurr" width="280" height="48"></canvas>
       <div class="spark-row" style="margin-top:8px"><span>L² rel. err</span><span class="v" id="vErr">—</span></div>
       <canvas class="spark" id="sparkErr" width="280" height="48"></canvas>
-      <div class="spark-cap">Last 200 samples. Solver = classical WGSL compute. Surrogate = ONNX FNO forward pass on WebGPU EP. Error = ||solver − surrogate||₂ / ||solver||₂.</div>
+      <div class="spark-cap">Last 200 samples. Solver = classical WGSL compute. Surrogate = ONNX FNO forward pass (ONNX Runtime Web, WebAssembly). Error = ||field now − forecast||₂ / ||field now||₂, smoothed: a perfect forecast shows the true change of the field.</div>
     </section>
 
     <section>
