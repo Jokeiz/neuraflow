@@ -445,7 +445,7 @@ function rightPanel(){
       +"<div style='height:6px'></div>"
       +c.rl2.map((v,i)=>row(L[i],(v*100).toFixed(2)+"%",v<0.10?"g":"y")).join("")
       +row("mean",(c.mean*100).toFixed(2)+"%","g")
-      +"<div class='note g'><b>No slip holds by construction.</b> Velocity at the wall is exactly zero because the architecture multiplies it by a function of the signed distance that vanishes there. It was not left to the loss to learn.</div>";
+      +"<div class='note g'><b>No slip holds by construction.</b> Velocity at the wall is zero by design: the architecture multiplies it by a function of the signed distance that vanishes there. It was not left to the loss to learn.</div>";
   }
   if(mode===1){
     const d=D.designs[sel], rt=ranked("true"), rp=ranked("pred");
@@ -463,7 +463,7 @@ function rightPanel(){
       +row("drag R²",fmt(h.cd.r2,3),"y")+row("drag Spearman",fmt(h.cd.spearman,3),"y")
       +row("L/D Spearman",fmt(h.ld_spearman,3),"g")
       +row("top "+K+" retrieved",hits+" of "+K,"g")
-      +"<div class='note w'><b>Read this honestly.</b> Drag R² is "+fmt(h.cd.r2,2)+", so the model explains about "
+      +"<div class='note w'><b>How to read this.</b> Drag R² is "+fmt(h.cd.r2,2)+", so the model explains about "
       +Math.round(h.cd.r2*100)+" percent of the variance in drag at "+(h.cd.rel*100).toFixed(0)
       +" percent relative error. Good enough to shortlist candidates before paying for CFD. Not good enough to certify a design.</div>";
   }

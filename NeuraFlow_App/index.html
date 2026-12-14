@@ -566,9 +566,9 @@
       <canvas class="spark" id="sparkSolver" width="280" height="48"></canvas>
       <div class="spark-row" style="margin-top:8px"><span>surrogate ms</span><span class="v" id="vSurr">—</span></div>
       <canvas class="spark" id="sparkSurr" width="280" height="48"></canvas>
-      <div class="spark-row" style="margin-top:8px"><span>L² rel. err</span><span class="v" id="vErr">—</span></div>
+      <div class="spark-row" style="margin-top:8px"><span>forecast change</span><span class="v" id="vErr">—</span></div>
       <canvas class="spark" id="sparkErr" width="280" height="48"></canvas>
-      <div class="spark-cap">Last 200 samples. Solver = classical WGSL compute. Surrogate = ONNX FNO forward pass (ONNX Runtime Web, WebAssembly). Error = ||field now − forecast||₂ / ||field now||₂, smoothed: a perfect forecast shows the true change of the field.</div>
+      <div class="spark-cap">Last 200 samples. Solver = classical WGSL compute. Surrogate = ONNX FNO forward pass (ONNX Runtime Web, WebAssembly). Forecast change = ||field now − forecast||₂ / ||field now||₂, smoothed: even a perfect forecast shows the true change of the field. The networks' own error is checked offline against their solvers.</div>
     </section>
 
     <section>
@@ -620,7 +620,7 @@
       <div class="kv" style="margin-top:8px">
         <span class="k">solver step</span><span class="v" id="kSolver">— ms</span>
         <span class="k">surrogate step</span><span class="v" id="kSurr">— ms</span>
-        <span class="k">L² rel. error</span><span class="v" id="kErr">— </span>
+        <span class="k">forecast change, L²</span><span class="v" id="kErr">— </span>
       </div>
     </section>
 

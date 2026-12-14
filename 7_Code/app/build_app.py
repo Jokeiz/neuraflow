@@ -91,6 +91,11 @@ LAB_UI_EDITS = [
      "    ns: 'NAVIER–STOKES (' + ({ vort: 'VORTICITY', speed: 'SPEED' }[App.nsRender] || 'DYE') + ')' }[App.eq];\n"),
     ("    App.nsRender = b.dataset.nsr;\n    console.log('[lab] ns render mode:', App.nsRender);\n",
      "    App.nsRender = b.dataset.nsr;\n    refreshLabel();\n    console.log('[lab] ns render mode:', App.nsRender);\n"),
+    # the readout was labelled an error, but it compares the forecast with the field now (the change of the field
+    # over the forecast); named for what it measures, so a moving wave's 30 percent is not read as the network's error
+    ('<div class="spark-row" style="margin-top:8px"><span>L² rel. err</span>',
+     '<div class="spark-row" style="margin-top:8px"><span>forecast change</span>'),
+    ('<span class="k">L² rel. error</span>', '<span class="k">forecast change, L²</span>'),
 ]
 
 EDITS = [
@@ -187,8 +192,9 @@ EDITS = [
     ('<div class="spark-cap">Last 200 samples. Solver = classical WGSL compute. Surrogate = ONNX FNO forward pass '
      'on WebGPU EP. Error = ||solver − surrogate||₂ / ||solver||₂.</div>',
      '<div class="spark-cap">Last 200 samples. Solver = classical WGSL compute. Surrogate = ONNX FNO forward pass '
-     '(ONNX Runtime Web, WebAssembly). Error = ||field now − forecast||₂ / ||field now||₂, smoothed: a perfect '
-     'forecast shows the true change of the field.</div>'),
+     '(ONNX Runtime Web, WebAssembly). Forecast change = ||field now − forecast||₂ / ||field now||₂, smoothed: even a '
+     'perfect forecast shows the true change of the field. The networks\' own error is checked offline against '
+     'their solvers.</div>'),
     ('<div class="pillar"><h3>Surrogate</h3><p>FNO trained at 64² on solver-generated trajectories; deployed as ONNX '
      'with WebGPU execution provider.</p></div>',
      '<div class="pillar"><h3>Surrogate</h3><p>FNO trained at 64² on solver-generated trajectories; deployed as ONNX '

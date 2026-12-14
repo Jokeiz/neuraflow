@@ -39,7 +39,10 @@ await send("Runtime.enable"); await send("Page.enable");
 await send("Page.navigate", { url: BASE + "/" });
 await sleep(6000);
 await js(`document.querySelector('#closeAbstract')?.click()`);
-await sleep(1500);
+// entering the lab starts a short tour through the three equations; wait for it to end so it does not switch the
+// equation while one is being measured (it logs "[lab] tour finished"; 25 s at most)
+for (let t = 0; t < 50 && !logs.some(l => /tour finished/.test(l.text)); t++) await sleep(500);
+await sleep(500);
 const report = { url: BASE, equations: {} };
 for (const eq of ["heat", "wave", "ns"]) {
   await js(`document.querySelector('#eqPicker button[data-eq="${eq}"]')?.click()`);
