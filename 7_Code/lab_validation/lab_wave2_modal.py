@@ -20,7 +20,8 @@ import modal
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-DEPLOYED_WAVE = os.path.join(ROOT, "6_Models", "fno_wave.onnx")
+# the single field wave network of Lab check 2B (deployed from 1 to 14 December 2026), kept in 6_Models/lab_check2b
+DEPLOYED_WAVE = os.path.join(ROOT, "6_Models", "lab_check2b", "fno_wave.onnx")
 
 image = (modal.Image.debian_slim(python_version="3.11")
          .pip_install("numpy<2.3", "onnx==1.17.0", "onnxruntime==1.20.1")
@@ -31,7 +32,7 @@ app = modal.App("neuraflow-lab-wave2", image=image)
 
 
 @app.function(gpu="T4", cpu=4, memory=16384, timeout=3 * 3600)
-def train(epochs: int = 60, smoke: bool = False) -> dict:
+def train(epochs: int = 60, smoke: bool = False, vel: bool = False) -> dict:
     import io
     import math
     import sys
@@ -49,7 +50,9 @@ def train(epochs: int = 60, smoke: bool = False) -> dict:
     t_all = time.time()
     device = "cuda" if torch.cuda.is_available() else "cpu"
     res = {"device": torch.cuda.get_device_name(0) if device == "cuda" else "cpu", "torch": str(torch.__version__),
-           "K": L.K, "N": L.N, "CDT": L.CDT, "DAMP": L.DAMP}
+           "K": L.K, "N": L.N, "CDT": L.CDT, "DAMP": L.DAMP,
+           "inputs": "current field and velocity (u - u_prev) / (c dt), formed inside the network" if vel
+           else "current field and previous field"}
 
     # ------------------------------------------------------------------ the scheme from any state
     def wave_steps(u, up, n=L.K):
@@ -171,11 +174,16 @@ def train(epochs: int = 60, smoke: bool = False) -> dict:
 
     def field2_forward(m, x):
         """x: the current field and the previous one, [B, 2, N, N]. Both are centred on the current field's mean and
-        scaled by their joint spread, so the forecast scales with the input as the linear scheme does."""
+        scaled by their joint spread, so the forecast scales with the input as the linear scheme does. With vel the
+        second channel becomes the velocity (u - u_prev) / (c dt), of the same order as the field itself."""
         u = x[:, :1]
         mu = u.mean(dim=(2, 3), keepdim=True)
-        sd = torch.sqrt(((x - mu) ** 2).mean(dim=(1, 2, 3), keepdim=True) + 1e-12)
-        h = m.lift((x - mu) / sd)
+        if vel:
+            z = torch.cat([u - mu, (u - x[:, 1:2]) / L.CDT], 1)
+        else:
+            z = x - mu
+        sd = torch.sqrt((z ** 2).mean(dim=(1, 2, 3), keepdim=True) + 1e-12)
+        h = m.lift(z / sd)
         for sp, lc in zip(m.sp, m.lc):
             h = F.gelu(sp(h) + lc(h))
         return u + sd * m.s_out * m.proj(h) + m.gamma * mu
@@ -206,7 +214,9 @@ def train(epochs: int = 60, smoke: bool = False) -> dict:
 
     # ------------------------------------------------------------------ training (as Lab check 2B)
     mu = X[:, :1].mean(axis=(2, 3), keepdims=True)
-    sd = np.sqrt(((X - mu) ** 2).mean(axis=(1, 2, 3), keepdims=True) + 1e-12)
+    Z = (np.concatenate([X[:, :1] - mu, (X[:, :1] - X[:, 1:2]) / L.CDT], 1) if vel else X - mu)
+    sd = np.sqrt((Z ** 2).mean(axis=(1, 2, 3), keepdims=True) + 1e-12)
+    del Z
     s_out = float(np.sqrt((((Y - X[:, :1] - (Y.mean(axis=(2, 3), keepdims=True) - mu)) / sd) ** 2).mean()))
     torch.manual_seed(0)
     net = FieldNet2(s_out).to(device)
@@ -337,10 +347,10 @@ def train(epochs: int = 60, smoke: bool = False) -> dict:
 
 
 @app.local_entrypoint()
-def main(epochs: int = 60, smoke: bool = False):
-    out = train.remote(epochs, smoke)
+def main(epochs: int = 60, smoke: bool = False, vel: bool = False):
+    out = train.remote(epochs, smoke, vel)
     res = out["results"]
-    tag = "_smoke" if smoke else ""
+    tag = ("_vel" if vel else "") + ("_smoke" if smoke else "")
     mdir = os.path.join(ROOT, "6_Models", "lab_wave2" + tag)
     os.makedirs(mdir, exist_ok=True)
     with open(os.path.join(mdir, "fno_wave2.onnx"), "wb") as f:

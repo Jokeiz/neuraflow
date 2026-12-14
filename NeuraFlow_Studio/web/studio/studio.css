@@ -16,7 +16,7 @@
 .cmp-row { display: grid; grid-template-columns: 34px minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) 96px; gap: 12px; align-items: center;
   padding: 12px 0; border-top: 1px solid var(--nf-line); }
 .cmp-row:first-child { border-top: 0; }
-.cmp-row.head { font: 500 10.5px/1 var(--nf-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--nf-text-4); padding-top: 0; }
+.cmp-row.head { font: 500 11px/1 var(--nf-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--nf-text-4); padding-top: 0; }
 .letter { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; font: 650 13px/1 var(--nf-mono);
   background: var(--nf-bg-4); border: 1px solid var(--nf-line-2); color: var(--nf-text-1); }
 .cmp-row .v { font: 600 15px/1.2 var(--nf-mono); color: var(--nf-text-1); }

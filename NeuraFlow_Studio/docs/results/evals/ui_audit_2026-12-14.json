@@ -1,0 +1,275 @@
+{
+ "date": "2026-12-14",
+ "tool": "7_Code/tools/audit_pages.mjs over 7_Code/tools/serve_site.py (headless Chrome)",
+ "viewports": {
+  "desktop": [
+   1440,
+   900
+  ],
+  "phone": [
+   390,
+   844
+  ]
+ },
+ "pages": 13,
+ "desktop": {
+  "before": {
+   "console_and_network_entries": 22,
+   "distinct_entries": 8,
+   "studio_text_nodes_below_11px": 290,
+   "per_page": {
+    "lab": {
+     "issues": 22,
+     "text_below_11px": 20
+    },
+    "bench": {
+     "issues": 0,
+     "text_below_11px": 15
+    },
+    "overview": {
+     "issues": 0,
+     "text_below_11px": 31
+    },
+    "explore": {
+     "issues": 0,
+     "text_below_11px": 18
+    },
+    "studies": {
+     "issues": 0,
+     "text_below_11px": 4
+    },
+    "studyG": {
+     "issues": 0,
+     "text_below_11px": 31
+    },
+    "studyI": {
+     "issues": 0,
+     "text_below_11px": 44
+    },
+    "run": {
+     "issues": 0,
+     "text_below_11px": 23
+    },
+    "flow": {
+     "issues": 0,
+     "text_below_11px": 12
+    },
+    "models": {
+     "issues": 0,
+     "text_below_11px": 80
+    },
+    "cars": {
+     "issues": 0,
+     "text_below_11px": 21
+    },
+    "view3d": {
+     "issues": 0,
+     "text_below_11px": 4
+    },
+    "wings": {
+     "issues": 0,
+     "text_below_11px": 22
+    }
+   },
+   "all_text_nodes_below_11px": 325
+  },
+  "after": {
+   "console_and_network_entries": 1,
+   "distinct_entries": 1,
+   "studio_text_nodes_below_11px": 0,
+   "all_text_nodes_below_11px": 0,
+   "per_page": {
+    "lab": {
+     "issues": 1,
+     "text_below_11px": 0
+    },
+    "bench": {
+     "issues": 0,
+     "text_below_11px": 0
+    },
+    "overview": {
+     "issues": 0,
+     "text_below_11px": 0
+    },
+    "explore": {
+     "issues": 0,
+     "text_below_11px": 0
+    },
+    "studies": {
+     "issues": 0,
+     "text_below_11px": 0
+    },
+    "studyG": {
+     "issues": 0,
+     "text_below_11px": 0
+    },
+    "studyI": {
+     "issues": 0,
+     "text_below_11px": 0
+    },
+    "run": {
+     "issues": 0,
+     "text_below_11px": 0
+    },
+    "flow": {
+     "issues": 0,
+     "text_below_11px": 0
+    },
+    "models": {
+     "issues": 0,
+     "text_below_11px": 0
+    },
+    "cars": {
+     "issues": 0,
+     "text_below_11px": 0
+    },
+    "view3d": {
+     "issues": 0,
+     "text_below_11px": 0
+    },
+    "wings": {
+     "issues": 0,
+     "text_below_11px": 0
+    }
+   }
+  }
+ },
+ "phone": {
+  "before": {
+   "console_and_network_entries": 22,
+   "distinct_entries": 8,
+   "studio_text_nodes_below_11px": 270,
+   "per_page": {
+    "lab": {
+     "issues": 22,
+     "text_below_11px": 20
+    },
+    "bench": {
+     "issues": 0,
+     "text_below_11px": 15
+    },
+    "overview": {
+     "issues": 0,
+     "text_below_11px": 27
+    },
+    "explore": {
+     "issues": 0,
+     "text_below_11px": 18
+    },
+    "studies": {
+     "issues": 0,
+     "text_below_11px": 4
+    },
+    "studyG": {
+     "issues": 0,
+     "text_below_11px": 28
+    },
+    "studyI": {
+     "issues": 0,
+     "text_below_11px": 31
+    },
+    "run": {
+     "issues": 0,
+     "text_below_11px": 26
+    },
+    "flow": {
+     "issues": 0,
+     "text_below_11px": 9
+    },
+    "models": {
+     "issues": 0,
+     "text_below_11px": 80
+    },
+    "cars": {
+     "issues": 0,
+     "text_below_11px": 21
+    },
+    "view3d": {
+     "issues": 0,
+     "text_below_11px": 4
+    },
+    "wings": {
+     "issues": 0,
+     "text_below_11px": 22
+    }
+   },
+   "all_text_nodes_below_11px": 305
+  },
+  "after": {
+   "console_and_network_entries": 1,
+   "distinct_entries": 1,
+   "studio_text_nodes_below_11px": 0,
+   "all_text_nodes_below_11px": 0,
+   "per_page": {
+    "lab": {
+     "issues": 1,
+     "text_below_11px": 0
+    },
+    "bench": {
+     "issues": 0,
+     "text_below_11px": 0
+    },
+    "overview": {
+     "issues": 0,
+     "text_below_11px": 0
+    },
+    "explore": {
+     "issues": 0,
+     "text_below_11px": 0
+    },
+    "studies": {
+     "issues": 0,
+     "text_below_11px": 0
+    },
+    "studyG": {
+     "issues": 0,
+     "text_below_11px": 0
+    },
+    "studyI": {
+     "issues": 0,
+     "text_below_11px": 0
+    },
+    "run": {
+     "issues": 0,
+     "text_below_11px": 0
+    },
+    "flow": {
+     "issues": 0,
+     "text_below_11px": 0
+    },
+    "models": {
+     "issues": 0,
+     "text_below_11px": 0
+    },
+    "cars": {
+     "issues": 0,
+     "text_below_11px": 0
+    },
+    "view3d": {
+     "issues": 0,
+     "text_below_11px": 0
+    },
+    "wings": {
+     "issues": 0,
+     "text_below_11px": 0
+    }
+   }
+  }
+ },
+ "remaining": [
+  "the browser's own notice that WebGPU ignores powerPreference on Windows (crbug 369219127)",
+  "the benchmark page keeps its desktop layout on a phone"
+ ],
+ "fixes": [
+  "phones: the sidebar had no way to open below 900 px; it is now a drawer behind a menu button",
+  "the lab asked for three 128 grid models that are never deployed (three failed requests and a warning on every visit)",
+  "the lab asked ONNX Runtime Web for a WebGPU provider its bundle does not ship (a warning on every session)",
+  "no favicon on any page (a failed request)",
+  "muted text below the WCAG AA contrast of 4.5:1 on the cards (4.0:1 and 2.3:1); now 5.7:1 and 4.8:1",
+  "the surrogates table wider than its card at 1440 px; headers and cells now wrap",
+  "the flow fields page had no field model v5, the model in production since 1 December",
+  "stylesheets and the 3D data were asked for without a build stamp, so a browser could keep an old copy",
+  "the overview hero, the comparison rows and the study cards did not stack on a phone; the new study page squeezed its results to a sliver",
+  "the lab's landing card rewritten, a Latest work card and a footer on the Studio, no text below 11 px on any page, the benchmark page included"
+ ]
+}

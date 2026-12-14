@@ -36,8 +36,8 @@
   /* text */
   --nf-text-1: #e9eef5;
   --nf-text-2: #b6c0ce;
-  --nf-text-3: #8794a7;   /* 5.8:1 on --nf-bg-2; was #6e7a8b, 4.2:1 */
-  --nf-text-4: #6f7b8e;   /* hints and captions; was #4b5564, 2.4:1 */
+  --nf-text-3: #8794a7;   /* 5.7:1 on cards; was #6e7a8b, 4.0:1 */
+  --nf-text-4: #7a869a;   /* hints and captions: 4.8:1 on cards; was #4b5564, 2.3:1 */
 
   /* meaning */
   --nf-screen: #39e1c9;

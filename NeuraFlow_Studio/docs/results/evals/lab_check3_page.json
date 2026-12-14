@@ -1,0 +1,56 @@
+{
+ "url": "http://127.0.0.1:8099",
+ "equations": {
+  "heat": {
+   "network": {
+    "file": "fno_heat.onnx",
+    "N": 64,
+    "channels": 1,
+    "input": "u",
+    "output": "u_next"
+   },
+   "useTrainedFNO": true,
+   "lastErr": 0.4655432650718727,
+   "lastSurrMs": 48.96577996378805,
+   "mode": "split",
+   "eq": "wave"
+  },
+  "wave": {
+   "network": {
+    "file": "fno_wave.onnx",
+    "N": 64,
+    "channels": 2,
+    "input": "u",
+    "output": "u_next"
+   },
+   "useTrainedFNO": true,
+   "lastErr": 0.06326086180802915,
+   "lastSurrMs": 48.24652481836104,
+   "mode": "split",
+   "eq": "ns"
+  },
+  "ns": {
+   "network": null,
+   "fluidNetwork": true,
+   "useTrainedFNO": true,
+   "lastErr": 0.06326712525723231,
+   "lastSurrMs": 45.447982330106,
+   "mode": "split",
+   "eq": "ns"
+  }
+ },
+ "console": [
+  {
+   "type": "log",
+   "text": "[lab] FNO loaded · heat ← fno_heat.onnx · 64×64 · u → u_next"
+  },
+  {
+   "type": "log",
+   "text": "[lab] FNO loaded · wave ← fno_wave.onnx · 64×64 · u (current and previous field) → u_next"
+  },
+  {
+   "type": "log",
+   "text": "[lab] FNO loaded · fluid ← fno_fluid_64.onnx · 6 channels in, u v dye out, 16 steps ahead"
+  }
+ ]
+}

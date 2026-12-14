@@ -166,7 +166,9 @@ html, body { font: 400 13.5px/1.5 var(--sans); font-feature-settings: "cv11", "s
 .note { font-size: 12px; line-height: 1.55; }
 .tabbar button { font-size: 11px; }
 .status { font-size: 11.5px; }
-.spark-cap { font-size: 10.5px !important; line-height: 1.45 !important; color: var(--ink-faint) !important; }
+.spark-cap { font-size: 11px !important; line-height: 1.45 !important; color: var(--ink-faint) !important; }
+.legend span { font-size: 11px !important; }
+.tut .step, .tut .btn { font-size: 11px !important; }
 @media (max-width: 880px) {
   .top { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
   .top::-webkit-scrollbar { display: none; }

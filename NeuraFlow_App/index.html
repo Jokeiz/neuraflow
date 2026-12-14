@@ -3134,7 +3134,7 @@ async function loadFNO() {
       fnoScratch(meta.N);
       App.fnoSessions[c.key] = session;
       App.fnoMeta[c.key] = meta;
-      console.log(`[lab] FNO loaded · ${c.key} ← ${c.file} · ${meta.N}×${meta.N} · ${meta.in} → ${meta.out}`);
+      console.log(`[lab] FNO loaded · ${c.key} ← ${c.file} · ${meta.N}×${meta.N} · ${meta.in}${meta.C === 2 ? ' (current and previous field)' : ''} → ${meta.out}`);
       tried.push(c.key + '✓');
     } catch (e) {
       // A candidate that is not deployed is an expected outcome, not a fault:
@@ -3318,13 +3318,14 @@ async function runSurrogate(srcCpu, prevCpu = null) {
   const T = dt * steps;
 
   // === Trained FNO path: pick the per-equation session ===
-  // App.useTrainedFNO is on by default; set it to false in the console to see the analytic
+  // App.useTrainedFNO is on by default; NFLab.useTrainedFNO = false in the console shows the analytic
   // spectral operator below (the exact operator a converged FNO equals for a linear PDE).
   // Trained FNO is used for heat and wave. Both networks were retrained in
   // November 2026 on a broad set of fields (Lab check 2B, results note
   // 2026-11-27_lab_check2_heat_wave.md): on held out fields they stay within
-  // 0.001 % (heat) and 0.05 % (wave) of their 64 x 64 solver. Like the analytic
-  // stand in, the wave network treats the current field as released from rest.
+  // 0.001 % (heat) and 0.05 % (wave) of their 64 x 64 solver. Since 14 December
+  // the wave network is given the previous field as well (Lab check 3), so a wave
+  // already in motion is continued, not restarted from rest.
   // Fluid is handled further down by the trained fluid network (fno_fluid_64.onnx,
   // September 2026). The older 128 grid fluid model stays unused: it reached only
   // about 42% validation error.
@@ -3862,6 +3863,10 @@ function wireAbstract() {
 /* Hook sparklines + tour into the loop. We modify maybePaintSparks call by
    patching the existing requestAnimationFrame chain via a setInterval shim. */
 setInterval(() => { try { maybePaintSparks(1/60); } catch (e) {} }, 16);
+
+/* The lab's state, reachable from the console as NFLab (the page is a module, so App itself is not), and read by
+   7_Code/tools/check_lab_networks.mjs (December 2026). */
+window.NFLab = App;
 
 /* Run abstract wiring once DOM is ready. */
 if (document.readyState === 'loading') {

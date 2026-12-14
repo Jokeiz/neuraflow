@@ -1,33 +1,35 @@
 {
  "since": "2026-12-01",
- "until": "2026-12-11T15:26+00:00",
+ "until": "2026-12-14T15:26+00:00",
  "cycle": {
   "start": "2026-12-01",
   "end": "2027-01-01",
-  "metered_usd": 16.79,
+  "metered_usd": 18.18,
   "breakdown": {
-   "Network Egress": 0.0,
-   "Deployed Apps": 0.02,
+   "Network Egress": 0.01,
+   "Deployed Apps": 0.03,
    "LLM Tokens": 0.0,
-   "Volumes": 0.71,
-   "Ephemeral Apps": 16.05
+   "Volumes": 0.9,
+   "Ephemeral Apps": 17.23
   },
   "adjustments": {
    "Plan Cost": 0.0,
-   "Credits": -16.08,
+   "Credits": -17.27,
    "Reservation Adjustment": -0.0,
-   "Network Egress Allowance": -0.0,
-   "Free Storage": -0.71
+   "Network Egress Allowance": -0.01,
+   "Free Storage": -0.9
   }
  },
- "total_usd": 16.79,
- "report_total_usd": 16.03,
+ "total_usd": 18.18,
+ "report_total_usd": 16.08,
  "by_day": {
-  "2026-12-01": 16.03
+  "2026-12-01": 16.03,
+  "2026-12-11": 0.05
  },
  "by_app": {
   "neuraflow-studio": 14.85,
   "neuraflow-train": 1.16,
-  "neuraflow-web": 0.02
+  "neuraflow-ci": 0.04,
+  "neuraflow-web": 0.03
  }
 }

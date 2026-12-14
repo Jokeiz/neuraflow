@@ -83,7 +83,10 @@ for (const p of PAGES) {
       .slice(0, 8).map(e => (e.id ? '#' + e.id : e.tagName.toLowerCase() + (e.className && typeof e.className === 'string' ? '.' + e.className.split(' ')[0] : '')) + ' ' + Math.round(e.getBoundingClientRect().right));
     const tiny = [...document.querySelectorAll('body *')].filter(e => e.childNodes.length && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim().length > 2))
       .map(e => parseFloat(getComputedStyle(e).fontSize)).filter(s => s < 11).length;
-    return { title: document.title, scrollW: d.scrollWidth, scrollH: d.scrollHeight, overflowX: d.scrollWidth > innerWidth + 2, wide, tinyTextNodes: tiny };
+    const tinyWhere = [...document.querySelectorAll('body *')].filter(e => e.childNodes.length && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim().length > 2))
+      .filter(e => parseFloat(getComputedStyle(e).fontSize) < 11).slice(0, 6)
+      .map(e => e.tagName.toLowerCase() + (e.className && typeof e.className === 'string' ? '.' + e.className.split(' ')[0] : '') + ' ' + getComputedStyle(e).fontSize + ' "' + e.textContent.trim().slice(0, 30) + '"');
+    return { title: document.title, scrollW: d.scrollWidth, scrollH: d.scrollHeight, overflowX: d.scrollWidth > innerWidth + 2, wide, tinyTextNodes: tiny, tinyWhere };
   })()` });
   const shot = await cdp.send("Page.captureScreenshot", { format: "png" });
   fs.writeFileSync(path.join(OUT, `${TAG}_${p.name}.png`), Buffer.from(shot.data, "base64"));
