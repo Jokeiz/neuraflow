@@ -74,9 +74,10 @@ for (const p of PAGES) {
   await cdp.send("Page.navigate", { url: p.url });
   await sleep(+(A.wait || 7000));
   if (p.click) {   // a page state after one click or a chain (a&&b), such as the menu drawer opened; --after=ms per click
-    for (const sel of p.click.split("&&")) {
+    for (const step of p.click.split("&&")) {      // a step may carry its own wait: <selector>~<ms>
+      const [sel, ms] = step.split("~");
       await cdp.send("Runtime.evaluate", { expression: `document.querySelector(${JSON.stringify(sel)})?.click()` });
-      await sleep(+(A.after || 900));
+      await sleep(ms ? +ms : +(A.after || 900));
     }
   }
   const metrics = await cdp.send("Runtime.evaluate", { returnByValue: true, expression: `(() => {

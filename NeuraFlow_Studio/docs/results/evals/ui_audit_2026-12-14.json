@@ -282,7 +282,9 @@
    "the lab's status bar and Surrogate note said the networks ran on WebGPU and that heat and wave used the analytic kernel; they now say what runs: solvers on WebGPU, trained networks on WebAssembly, the analytic operator only as a stand in",
    "the field label said DYE whatever was drawn and the status bar said eq ns; both now name what is shown",
    "the cars page gained a total drag card: pressure only 9.6 percent off the CFD total, with the friction model 2.5 percent, 150 test cars",
-   "canvas text on the benchmark page raised from 9 and 10 px to 10.5 and 11 px"
+   "canvas text on the benchmark page raised from 9 and 10 px to 10.5 and 11 px",
+   "the lab's readout under the sparklines renamed forecast change: it compares the forecast with the field now, so a moving wave's 30 percent is not the network's error",
+   "the wave's colour scale was fixed at -1 to 1, so a spreading pulse faded into the middle colour; it now follows the wave's largest displacement, smoothed"
   ],
   "after": {
    "pages": 13,

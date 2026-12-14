@@ -96,6 +96,15 @@ LAB_UI_EDITS = [
     ('<div class="spark-row" style="margin-top:8px"><span>L² rel. err</span>',
      '<div class="spark-row" style="margin-top:8px"><span>forecast change</span>'),
     ('<span class="k">L² rel. error</span>', '<span class="k">forecast change, L²</span>'),
+    # the wave's colour scale was fixed at -1 to 1, so a spreading ring (a tenth of the pulse or less) faded into the
+    # middle colour; the scale now follows the wave's largest displacement, smoothed, never below 0.05
+    ("  if (App.eq === 'wave') { vmin = -1; vmax = 1; cmap = 2; }\n",
+     "  if (App.eq === 'wave') {\n"
+     "    const f = App._cachedField; let m = 0;\n"
+     "    if (f) for (let i = 0; i < f.length; i += 7) { const a = Math.abs(f[i]); if (a > m) m = a; }\n"
+     "    App._waveScale = 0.9 * (App._waveScale || 1) + 0.1 * Math.max(1.1 * m, 0.05);\n"
+     "    vmin = -App._waveScale; vmax = App._waveScale; cmap = 2;\n"
+     "  }\n"),
 ]
 
 EDITS = [

@@ -3548,7 +3548,12 @@ function loop(ts) {
 
   // --- colormap & range ---
   let vmin = 0, vmax = 1, cmap = 0;
-  if (App.eq === 'wave') { vmin = -1; vmax = 1; cmap = 2; }
+  if (App.eq === 'wave') {
+    const f = App._cachedField; let m = 0;
+    if (f) for (let i = 0; i < f.length; i += 7) { const a = Math.abs(f[i]); if (a > m) m = a; }
+    App._waveScale = 0.9 * (App._waveScale || 1) + 0.1 * Math.max(1.1 * m, 0.05);
+    vmin = -App._waveScale; vmax = App._waveScale; cmap = 2;
+  }
   else if (App.eq === 'ns') {
     if (App.nsRender === 'vort')      { vmin = -3;  vmax = 3;  cmap = 2; }
     else if (App.nsRender === 'speed'){ vmin = 0;   vmax = 1.5; cmap = 1; }
