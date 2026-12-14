@@ -271,5 +271,25 @@
   "stylesheets and the 3D data were asked for without a build stamp, so a browser could keep an old copy",
   "the overview hero, the comparison rows and the study cards did not stack on a phone; the new study page squeezed its results to a sliver",
   "the lab's landing card rewritten, a Latest work card and a footer on the Studio, no text below 11 px on any page, the benchmark page included"
- ]
+ ],
+ "second_pass": {
+  "date": "2026-12-14",
+  "fixes": [
+   "the benchmark page stretched each 2 : 1 flow field into a tall column, squeezing every aerofoil to about a quarter of its length; the panels now keep the field's shape and take the layout that shows it largest",
+   "the lab showed the fluid's Render choice (dye, vorticity, speed) on heat and wave as well; only the fluid shows it now",
+   "the lab's tour caption covered the help box; it now sits at the top of the field, and phones hide the help box (a touch screen has no shift or alt drag)",
+   "on a phone the lab's top bar pushed FLUID and the mode switch off screen and the status bar squeezed its last item over the panel; the bar now has two rows and the status bar scrolls",
+   "the lab's status bar and Surrogate note said the networks ran on WebGPU and that heat and wave used the analytic kernel; they now say what runs: solvers on WebGPU, trained networks on WebAssembly, the analytic operator only as a stand in",
+   "the field label said DYE whatever was drawn and the status bar said eq ns; both now name what is shown",
+   "the cars page gained a total drag card: pressure only 9.6 percent off the CFD total, with the friction model 2.5 percent, 150 test cars",
+   "canvas text on the benchmark page raised from 9 and 10 px to 10.5 and 11 px"
+  ],
+  "after": {
+   "pages": 13,
+   "console_and_network_entries_desktop": 1,
+   "console_and_network_entries_phone": 1,
+   "text_nodes_below_11px": 0,
+   "overflow_x": false
+  }
+ }
 }

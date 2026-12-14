@@ -144,6 +144,16 @@ function fval(c,side,i,gw){
   return r[0]+(r[1]-r[0])*(c[side+k][i]/255);}
 function solid(c,i){return (c.sdf[i]/255*0.1-0.05) <= 0.0015;}
 
+/* The field grid is 2 : 1 (x from -1 to 3 chords, y from -1 to 1). The panels go in the grid of columns and
+   rows that shows it largest, and the picture keeps its shape (December 2026: three tall columns had
+   squeezed every aerofoil to a quarter of its length). */
+function panelLayout(W,H,np,gw,gh){
+  let best=null;
+  for(const cols of [np,1,2]){ if(cols>np) continue;
+    const rows=Math.ceil(np/cols), pw=W/cols, ph=H/rows, s=Math.min(pw/gw,ph/gh);
+    if(!best||s>best.s+1e-9) best={cols,rows,pw,ph,s}; }
+  return best;
+}
 function renderField(c, sides, gw, gh){
   const cv=$("cv"),x=cv.getContext("2d");
   const W=$("top").clientWidth,H=$("top").clientHeight,dpr=devicePixelRatio||1;
@@ -156,7 +166,7 @@ function renderField(c, sides, gw, gh){
     for(let i=0;i<N;i++){a[i]=fval(c,s,i,gw); if(!solid(c,i)){lo=Math.min(lo,a[i]);hi=Math.max(hi,a[i]);}}
     vals[s]=a; }
   if(sides.includes("d")) for(let i=0;i<N;i++) if(!solid(c,i)) dm=Math.max(dm,Math.abs(vals.t[i]-vals.p[i]));
-  const rg=(hi-lo)||1, pw=Math.floor(W/np);
+  const rg=(hi-lo)||1, Lp=panelLayout(W,H,np,gw,gh), dw=Math.floor(gw*Lp.s), dh=Math.floor(gh*Lp.s);
   sides.forEach((s,p)=>{
     const img=x.createImageData(gw,gh),d=img.data;
     for(let i=0;i<N;i++){
@@ -167,32 +177,38 @@ function renderField(c, sides, gw, gh){
       d[i*4]=col[0];d[i*4+1]=col[1];d[i*4+2]=col[2];d[i*4+3]=255;}
     const tmp=document.createElement("canvas");tmp.width=gw;tmp.height=gh;
     tmp.getContext("2d").putImageData(img,0,0);
-    x.save();x.beginPath();x.rect(pw*p,0,pw,H);x.clip();
+    // the cell of this panel, and the picture centred in it at the field's own shape
+    const row=Math.floor(p/Lp.cols), inRow=Math.min(Lp.cols,np-row*Lp.cols);
+    const cx=(p%Lp.cols)*Lp.pw+(Lp.cols-inRow)*Lp.pw/2, cy=row*Lp.ph;
+    const ox=Math.round(cx+(Lp.pw-dw)/2), oy=Math.round(cy+(Lp.ph-dh)/2);
+    x.save();x.beginPath();x.rect(ox,oy,dw,dh);x.clip();
     x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";
-    x.translate(pw*p,H);x.scale(1,-1);x.drawImage(tmp,0,0,pw,H);x.restore();
-    if($("sl")&&$("sl").checked&&s!=="d") streamlines(x,c,s,pw*p,pw,H,gw,gh);
-    if(p){x.strokeStyle="#232d3a";x.beginPath();x.moveTo(pw*p,0);x.lineTo(pw*p,H);x.stroke();}
-    // legible caption over a scrim
+    x.translate(ox,oy+dh);x.scale(1,-1);x.drawImage(tmp,0,0,dw,dh);x.restore();
+    if($("sl")&&$("sl").checked&&s!=="d") streamlines(x,c,s,ox,oy,dw,dh,gw,gh);
+    // legible captions over a scrim, at the top and the foot of the picture
     const cap = s==="t" ? "OpenFOAM  ground truth" : s==="p" ? "NeuraFlow  prediction" : "difference";
-    const g=x.createLinearGradient(0,0,0,34);g.addColorStop(0,"rgba(7,10,14,.82)");g.addColorStop(1,"rgba(7,10,14,0)");
-    x.fillStyle=g;x.fillRect(pw*p,0,pw,34);
+    const g=x.createLinearGradient(0,oy,0,oy+34);g.addColorStop(0,"rgba(7,10,14,.82)");g.addColorStop(1,"rgba(7,10,14,0)");
+    x.fillStyle=g;x.fillRect(ox,oy,dw,34);
     x.fillStyle="#e8eef5";x.font="600 11.5px Inter, Segoe UI, system-ui, sans-serif";x.textAlign="center";
-    x.fillText(cap,pw*p+pw/2,19);x.textAlign="left";
+    x.fillText(cap,ox+dw/2,oy+19);x.textAlign="left";
+    const foot = p===0 ? FI[fld].n+"   "+fmt(lo,2)+" to "+fmt(hi,2)+" "+FI[fld].u
+               : s==="d" ? "peak difference "+fmt(dm,3)+" "+FI[fld].u : "";
+    if(foot || p===0){
+      const g2=x.createLinearGradient(0,oy+dh-40,0,oy+dh);g2.addColorStop(0,"rgba(7,10,14,0)");g2.addColorStop(1,"rgba(7,10,14,.86)");
+      x.fillStyle=g2;x.fillRect(ox,oy+dh-40,dw,40);
+      x.fillStyle="#c8d3df";x.font="11px Inter, Segoe UI, system-ui, sans-serif";x.fillText(foot,ox+12,oy+dh-10);
+    }
+    if(p===0) colourbar(x,ox+dw,oy+dh,lo,hi);
+    x.strokeStyle="#232d3a";x.lineWidth=1;x.strokeRect(ox+.5,oy+.5,dw-1,dh-1);
   });
-  const g2=x.createLinearGradient(0,H-40,0,H);g2.addColorStop(0,"rgba(7,10,14,0)");g2.addColorStop(1,"rgba(7,10,14,.86)");
-  x.fillStyle=g2;x.fillRect(0,H-40,W,40);
-  x.fillStyle="#c8d3df";x.font="11px Inter, Segoe UI, system-ui, sans-serif";
-  x.fillText(FI[fld].n+"   "+fmt(lo,2)+" to "+fmt(hi,2)+" "+FI[fld].u,12,H-10);
-  if(sides.includes("d")) x.fillText("peak difference "+fmt(dm,3)+" "+FI[fld].u,(np-1)*pw+12,H-10);
-  colourbar(x,pw,H,lo,hi);
 }
-function colourbar(x,pw,H,lo,hi){
-  const w=110,h=8,ox=pw-w-14,oy=H-30;
+function colourbar(x,right,bottom,lo,hi){
+  const w=110,h=8,ox=right-w-14,oy=bottom-30;
   for(let i=0;i<w;i++){const c=jet(i/w);x.fillStyle="rgb("+c.map(v=>v|0).join(",")+")";x.fillRect(ox+i,oy,1,h);}
   x.strokeStyle="#3a4552";x.strokeRect(ox,oy,w,h);
-  x.fillStyle="#c8d3df";x.font="9px Inter, Segoe UI, system-ui, sans-serif";
-  x.fillText(fmt(lo,1),ox,oy-3);x.fillText(fmt(hi,1),ox+w-24,oy-3);}
-function streamlines(x,c,s,ox,pw,H,gw,gh){
+  x.fillStyle="#c8d3df";x.font="10.5px Inter, Segoe UI, system-ui, sans-serif";
+  x.fillText(fmt(lo,1),ox,oy-4);x.textAlign="right";x.fillText(fmt(hi,1),ox+w,oy-4);x.textAlign="left";}
+function streamlines(x,c,s,ox,oy,dw,dh,gw,gh){
   const U=(gx,gy)=>{const i=Math.max(0,Math.min(gw-1,gx|0)),j=Math.max(0,Math.min(gh-1,gy|0));
     const k=j*gw+i;return [c.r0[0]+(c.r0[1]-c.r0[0])*(c[s+"0"][k]/255),
                            c.r1[0]+(c.r1[1]-c.r1[0])*(c[s+"1"][k]/255), solid(c,k)];};
@@ -203,7 +219,7 @@ function streamlines(x,c,s,ox,pw,H,gw,gh){
       const r=U(gx,gy); if(r[2])break;
       const m=Math.hypot(r[0],r[1])||1; gx+=r[0]/m*1.4; gy+=r[1]/m*1.4;
       if(gx<0||gx>=gw||gy<0||gy>=gh)break;
-      const px=ox+gx/gw*pw, py=H-gy/gh*H;
+      const px=ox+gx/gw*dw, py=oy+dh-gy/gh*dh;
       if(!on){x.moveTo(px,py);on=true;}else x.lineTo(px,py);}
     if(on)x.stroke();}}
 
@@ -219,7 +235,7 @@ function drawCp(){
   const pad=(hi-lo)*0.08||1; lo-=pad; hi+=pad;
   const X=v=>L+v*(R-L), Y=v=>T+((v-lo)/(hi-lo))*(B-T);
   x.strokeStyle="#232d3a";x.beginPath();x.moveTo(L,T);x.lineTo(L,B);x.lineTo(R,B);x.stroke();
-  x.fillStyle="#8b98a8";x.font="10px Inter, Segoe UI, system-ui, sans-serif";
+  x.fillStyle="#8b98a8";x.font="11px Inter, Segoe UI, system-ui, sans-serif";
   x.fillText("Cp",10,T+9);x.fillText(fmt(hi,1),22,T+9);x.fillText(fmt(lo,1),22,B);
   x.fillText("chord position x/c",W/2-46,H-8);x.fillText("0",L-3,H-14);x.fillText("1",R-4,H-14);
   const plot=(xs,ys,col,w,dash)=>{x.strokeStyle=col;x.lineWidth=w;x.setLineDash(dash||[]);x.beginPath();
@@ -262,7 +278,7 @@ function drawAerofoil(x,d,ox,w,H,label){
   x.closePath();
   x.fillStyle="rgba(77,159,255,.14)";x.fill();
   x.strokeStyle="#4d9fff";x.lineWidth=1.8;x.stroke();
-  x.fillStyle="#8b98a8";x.font="10px Inter, Segoe UI, system-ui, sans-serif";
+  x.fillStyle="#8b98a8";x.font="11px Inter, Segoe UI, system-ui, sans-serif";
   x.fillText(label,ox+14,H-16);}
 
 function drawDesigns(){
@@ -288,14 +304,14 @@ function drawDesigns(){
     x.fillStyle = i===sel ? "#ffffff" : (tT.has(i)&&tP.has(i)) ? "rgba(63,208,122,.95)"
                 : tP.has(i) ? "rgba(224,168,60,.9)" : "rgba(77,159,255,.40)";
     x.beginPath();x.arc(X(rt[i]),Y(rp[i]), i===sel?5:(tP.has(i)?3.4:2.4),0,7);x.fill();}
-  x.fillStyle="#8b98a8";x.font="10px Inter, Segoe UI, system-ui, sans-serif";
+  x.fillStyle="#8b98a8";x.font="11px Inter, Segoe UI, system-ui, sans-serif";
   x.fillText("OpenFOAM lift to drag",(L+R)/2-52,H-18);
   x.save();x.translate(half+24,(T+B)/2);x.rotate(-Math.PI/2);x.fillText("NeuraFlow lift to drag",-52,0);x.restore();
   x.fillStyle="#e8eef5";x.font="600 12px Inter, Segoe UI, system-ui, sans-serif";
   x.fillText("does the surrogate rank designs the way the solver does?",half+26,24);
   [["#3fd07a","in both top "+K],["#e0a83c","surrogate top "+K+" only"],["rgba(77,159,255,.6)","the rest"]]
     .forEach((g,i)=>{x.fillStyle=g[0];x.beginPath();x.arc(half+36,T+12+i*15,3.4,0,7);x.fill();
-      x.fillStyle="#8b98a8";x.font="10px Inter, Segoe UI, system-ui, sans-serif";x.fillText(g[1],half+46,T+15+i*15);});
+      x.fillStyle="#8b98a8";x.font="11px Inter, Segoe UI, system-ui, sans-serif";x.fillText(g[1],half+46,T+15+i*15);});
 }
 
 function drawShortlist(){
@@ -308,14 +324,14 @@ function drawShortlist(){
   const keep=new Set(rp.slice(0,K).map(z=>z.i));
   x.fillStyle="#e8eef5";x.font="600 12px Inter, Segoe UI, system-ui, sans-serif";
   x.fillText("the screening workflow: keep the surrogate's best "+K+", discard the rest",L,20);
-  x.fillStyle="#8b98a8";x.font="10px Inter, Segoe UI, system-ui, sans-serif";
+  x.fillStyle="#8b98a8";x.font="11px Inter, Segoe UI, system-ui, sans-serif";
   x.fillText("each bar is one of the "+n+" designs, ordered by what OpenFOAM says. green means the surrogate also shortlisted it.",L,35);
   for(let i=0;i<n;i++){
     const d=rt[i].i;
     x.fillStyle = keep.has(d) ? "#3fd07a" : "#1d2733";
     x.fillRect(L+i*w, T, Math.max(1,w-0.6), rowH);
     if(d===sel){x.strokeStyle="#fff";x.lineWidth=1.2;x.strokeRect(L+i*w-0.5,T-1.5,Math.max(1,w-0.6)+1,rowH+3);}}
-  x.fillStyle="#8b98a8";x.font="10px Inter, Segoe UI, system-ui, sans-serif";
+  x.fillStyle="#8b98a8";x.font="11px Inter, Segoe UI, system-ui, sans-serif";
   x.fillText("best",L,T+rowH+13);x.fillText("worst",R-26,T+rowH+13);
   const hits=rt.slice(0,K).filter(z=>keep.has(z.i)).length;
   const s=D.headline.speed, cfdH=n*s.cfd_min_per_case/60, surS=n*s.ms_mean/1000;

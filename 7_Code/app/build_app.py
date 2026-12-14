@@ -55,6 +55,44 @@ LAB_LANDING_NEW = '<div class="abstract" id="abstract">\n  <div class="card nf-l
 LAB_DEBUG_EDITS = [('/* Run abstract wiring once DOM is ready. */', "/* The lab's state, reachable from the console as NFLab (the page is a module, so App itself is not), and read by\n   7_Code/tools/check_lab_networks.mjs (December 2026). */\nwindow.NFLab = App;\n\n/* Run abstract wiring once DOM is ready. */"), ('      console.log(`[lab] FNO loaded · ${c.key} ← ${c.file} · ${meta.N}×${meta.N} · ${meta.in} → ${meta.out}`);', "      console.log(`[lab] FNO loaded · ${c.key} ← ${c.file} · ${meta.N}×${meta.N} · ${meta.in}${meta.C === 2 ? ' (current and previous field)' : ''} → ${meta.out}`);")]
 LAB_WAVE2_EDITS = [('  // NOTE: gated behind App.useTrainedFNO. The live A|B view uses the analytic\n  // spectral operator below (the exact operator a converged FNO equals for a\n  // linear PDE), which gives a clean, matching side-by-side. Flip\n  // App.useTrainedFNO = true in the console to route through the ONNX model.\n', '  // App.useTrainedFNO is on by default; NFLab.useTrainedFNO = false in the console shows the analytic\n  // spectral operator below (the exact operator a converged FNO equals for a linear PDE).\n'), ('async function runSurrogate(srcCpu) {', 'async function runSurrogate(srcCpu, prevCpu = null) {'), ("    const buf = fnoScratch(N);\n    biResample(srcCpu, W, H, buf.in, N, N);\n    const tensor = new ort.Tensor('float32', buf.in, [1, 1, N, N]);\n", "    const buf = fnoScratch(N);\n    let tensor;\n    if (meta.C === 2) {\n      // the wave network of December 2026 takes the current and the previous field, the whole state of the\n      // leapfrog scheme, so its forecast continues a wave already in motion (Lab check 3)\n      const two = meta.in2 || (meta.in2 = new Float32Array(2 * N * N));\n      biResample(srcCpu, W, H, two.subarray(0, N * N), N, N);\n      biResample(prevCpu && prevCpu.length === W * H ? prevCpu : srcCpu, W, H, two.subarray(N * N), N, N);\n      tensor = new ort.Tensor('float32', two, [1, 2, N, N]);\n    } else {\n      biResample(srcCpu, W, H, buf.in, N, N);\n      tensor = new ort.Tensor('float32', buf.in, [1, 1, N, N]);\n    }\n"), ('    App.surrogate.predictWave(srcCpu, srcCpu, W, H,', '    App.surrogate.predictWave(srcCpu, prevCpu && prevCpu.length === W * H ? prevCpu : srcCpu, W, H,'), ("        const fld = await readbackField(\n          App.eq === 'heat' ? App.solver.fieldHeat()\n          : App.eq === 'wave' ? App.solver.fieldWave()\n          : (App.nsRender === 'vort' || App.nsRender === 'speed')\n              ? App.solver.fieldVort() : App.solver.fieldNS());\n", "        // the wave state is two fields, read in one transfer so both belong to the same step (December 2026)\n        const pair = App.eq === 'wave' ? await readbackWavePair() : null;\n        const fld = pair ? pair.curr : await readbackField(\n          App.eq === 'heat' ? App.solver.fieldHeat()\n          : (App.nsRender === 'vort' || App.nsRender === 'speed')\n              ? App.solver.fieldVort() : App.solver.fieldNS());\n"), ('          await runSurrogate(fld);\n          const ms = performance.now() - t1;\n', '          await runSurrogate(fld, pair ? pair.prev : null);\n          const ms = performance.now() - t1;\n'), ("async function probeModelN(session, meta, hint) {\n  const sizes = [hint, 128, 64, 256].filter((v, i, a) => v && a.indexOf(v) === i);\n  for (const N of sizes) {\n    try {\n      const t = new ort.Tensor('float32', new Float32Array(N * N), [1, 1, N, N]);\n      const out = await session.run({ [meta.in]: t });\n      const d = out[meta.out] && out[meta.out].data;\n      if (d && d.length === N * N) return N;\n    } catch (e) { /* wrong size for this model, try the next one */ }\n  }\n  return 0;\n}\n", "async function probeModelN(session, meta, hint) {\n  const sizes = [hint, 128, 64, 256].filter((v, i, a) => v && a.indexOf(v) === i);\n  // one input channel, or two for the wave network that is also given the previous field (December 2026)\n  for (const C of [1, 2]) {\n    for (const N of sizes) {\n      try {\n        const t = new ort.Tensor('float32', new Float32Array(C * N * N), [1, C, N, N]);\n        const out = await session.run({ [meta.in]: t });\n        const d = out[meta.out] && out[meta.out].data;\n        if (d && d.length === N * N) { meta.C = C; return N; }\n      } catch (e) { /* wrong size for this model, try the next one */ }\n    }\n  }\n  return 0;\n}\n"), ('/* Velocity (vec2) readback for the fluid surrogate. Single-flight, own buffer. */', '/* The wave state, the current and the previous field, read back in one transfer so both belong to the same\n   step (December 2026). Single-flight, own buffer. */\nlet _pairBuf = null, _pairInFlight = null;\nasync function readbackWavePair() {\n  const n = App.res * App.res;\n  if (CPU.active) return { curr: App.solver.bWaveCurr.slice(0, n), prev: App.solver.bWavePrev.slice(0, n) };\n  if (_pairInFlight) { await _pairInFlight; }\n  _pairInFlight = (async () => {\n    const sz = n * 4;\n    if (!_pairBuf || _pairBuf.size !== 2 * sz) {\n      if (_pairBuf) _pairBuf.destroy();\n      _pairBuf = App.device.createBuffer({ size: 2 * sz, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST });\n    }\n    const enc = App.device.createCommandEncoder();\n    enc.copyBufferToBuffer(App.solver.bWaveCurr, 0, _pairBuf, 0, sz);\n    enc.copyBufferToBuffer(App.solver.bWavePrev, 0, _pairBuf, sz, sz);\n    App.device.queue.submit([enc.finish()]);\n    await _pairBuf.mapAsync(GPUMapMode.READ);\n    const all = new Float32Array(_pairBuf.getMappedRange().slice(0));\n    _pairBuf.unmap();\n    return { curr: all.subarray(0, n), prev: all.subarray(n, 2 * n) };\n  })();\n  try { return await _pairInFlight; }\n  finally { _pairInFlight = null; }\n}\n\n/* Velocity (vec2) readback for the fluid surrogate. Single-flight, own buffer. */')]
 
+# ---- 14 December 2026, second UI pass: what the page shows matches what it runs
+LAB_UI_EDITS = [
+    # sections with data-show stayed on screen for every equation (the fluid's Render choice showed on heat
+    # and wave); rows and whole sections now follow the equation
+    ("function updateRowVisibility() {\n"
+     "  $$('.row[data-show]').forEach(r => {\n"
+     "    const list = r.dataset.show.split(',');\n"
+     "    r.style.display = list.includes(App.eq) ? 'grid' : 'none';\n"
+     "  });\n"
+     "}\n",
+     "function updateRowVisibility() {\n"
+     "  // rows and whole sections: the fluid's Render choice used to show on heat and wave too (December 2026)\n"
+     "  $$('[data-show]').forEach(r => {\n"
+     "    const list = r.dataset.show.split(',');\n"
+     "    r.style.display = list.includes(App.eq) ? (r.classList.contains('row') ? 'grid' : 'block') : 'none';\n"
+     "  });\n"
+     "}\n"),
+    # the Surrogate section said heat and wave use the analytic kernel; the trained networks run, and the
+    # analytic operator only stands in when a network cannot load
+    ("        A spectral neural-operator-style predictor: 2D FFT → frequency-domain\n"
+     "        transfer kernel → IFFT. For heat &amp; wave the kernel is the analytic Green's\n"
+     "        function (the ground-truth operator a Fourier Neural Operator converges to).\n",
+     "        Trained Fourier neural operators forecast the field on a 64 × 64 grid. For heat and\n"
+     "        wave they learned from this lab's solvers (the wave network is given the current and\n"
+     "        the previous field). If a network cannot load, the analytic operator stands in:\n"
+     "        2D FFT, the exact transfer kernel, inverse FFT.\n"),
+    # the status bar said "eq ns" for the fluid, and the field's label said DYE whatever was drawn
+    ("      $('#sEq').textContent = App.eq;\n",
+     "      $('#sEq').textContent = App.eq === 'ns' ? 'fluid' : App.eq;\n"),
+    ("  $('#sEq').textContent = eq;\n",
+     "  $('#sEq').textContent = eq === 'ns' ? 'fluid' : eq;\n"),
+    ("  const eqName = { heat: 'HEAT EQUATION', wave: 'WAVE EQUATION', ns: 'NAVIER–STOKES (DYE)' }[App.eq];\n",
+     "  const eqName = { heat: 'HEAT EQUATION', wave: 'WAVE EQUATION',\n"
+     "    ns: 'NAVIER–STOKES (' + ({ vort: 'VORTICITY', speed: 'SPEED' }[App.nsRender] || 'DYE') + ')' }[App.eq];\n"),
+    ("    App.nsRender = b.dataset.nsr;\n    console.log('[lab] ns render mode:', App.nsRender);\n",
+     "    App.nsRender = b.dataset.nsr;\n    refreshLabel();\n    console.log('[lab] ns render mode:', App.nsRender);\n"),
+]
+
 EDITS = [
     ("<title>WebGPU Physics Lab — Solver × Neural Surrogate</title>",
      "<title>NeuraFlow · Real-Time Neural PDE Simulation in the Browser</title>"),
@@ -89,9 +127,18 @@ EDITS = [
     # load it next to the heat and wave networks
     ("  // Back-compat aliases (some existing code paths still read these)\n",
      "  await loadFluidNet();\n\n  // Back-compat aliases (some existing code paths still read these)\n"),
-    # report it in the status bar
-    ("    $('#sNote').textContent = 'spectral neural operator · webgpu  (trained fno: ' + loaded.join('+') + ' loaded)';",
-     "    $('#sNote').textContent = 'spectral neural operator · webgpu  (trained fno: ' + loaded.concat(App.fluidSession ? ['fluid'] : []).join('+') + ' loaded)';"),
+    # report it in the status bar; since December 2026 the note also says where each part runs: the
+    # solvers on WebGPU, the networks on WebAssembly (it used to say webgpu for both)
+    ("  const loaded = Object.keys(App.fnoSessions);\n"
+     "  if (loaded.length === 0) {\n"
+     "    $('#sNote').textContent = 'webgpu compute · analytic spectral surrogate';\n"
+     "  } else {\n"
+     "    $('#sNote').textContent = 'spectral neural operator · webgpu  (trained fno: ' + loaded.join('+') + ' loaded)';\n"
+     "  }\n",
+     "  const loaded = Object.keys(App.fnoSessions).concat(App.fluidSession ? ['fluid'] : []);\n"
+     "  $('#sNote').textContent = loaded.length\n"
+     "    ? 'solvers on WebGPU · trained networks on WebAssembly: ' + loaded.join(' + ')\n"
+     "    : 'solvers on WebGPU · no trained network loaded, the analytic operator stands in';\n"),
     # use it for the fluid, ahead of the analytic stand in
     ("  // === Analytic spectral fallback (also used for wave and fluid) ===\n",
      "  // === Trained fluid network: closed box, lid and open flows (not inflow scenes) ===\n"
@@ -152,6 +199,7 @@ EDITS = [
     (LAB_LANDING_OLD, LAB_LANDING_NEW),
     *LAB_WAVE2_EDITS,
     *LAB_DEBUG_EDITS,
+    *LAB_UI_EDITS,
     # ---- NeuraFlow design system (October 2026): look only, loaded after the lab's styles ----
     ("</style>\n</head>",
      "</style>\n<link rel=\"stylesheet\" href=\"nf-lab.css\" />\n</head>"),

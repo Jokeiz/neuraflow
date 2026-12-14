@@ -174,3 +174,29 @@ html, body { font: 400 13.5px/1.5 var(--sans); font-feature-settings: "cv11", "s
   .top::-webkit-scrollbar { display: none; }
   .top .seg, .top .badge { flex: none; }
 }
+
+/* ---------------------------------------------------------------- overlaps and phones (14 December 2026) */
+/* the fluid's Render choice is hidden until the page starts (it opens on heat); the script then shows it for fluid */
+.rail section[data-show="ns"] { display: none; }
+/* the tour caption sat on the help box at the bottom left; it now shows at the top of the field */
+.tour-caption { top: 58px; bottom: auto; max-width: min(640px, 80%); }
+@media (max-width: 880px) {
+  /* a touch screen has no shift or alt drag, and the help box covered the colour scale */
+  .stage .corner { display: none; }
+  .tour-caption { top: 50px; max-width: 90%; padding: 8px 12px; font-size: 12.5px; }
+  /* the status bar scrolls sideways; its last item was squeezed over the panel above it */
+  .status { overflow-x: auto; overflow-y: hidden; white-space: nowrap; gap: 14px; scrollbar-width: none; }
+  .status::-webkit-scrollbar { display: none; }
+  .status > * { flex: none; }
+  .status .grow { display: none; }
+}
+@media (max-width: 600px) {
+  /* the top bar in two rows: the name and the Studio link, then both switches in full */
+  .app { grid-template-rows: auto 56vh 1fr 32px; }
+  .top { flex-wrap: wrap; overflow: visible; gap: 8px; padding: 8px 10px; }
+  .top .brand { flex: 1 1 auto; }
+  .top .grow, .top .badge { display: none; }
+  .top a.badge[href="/studio/"] { display: inline-flex; order: 1; margin-right: 0 !important; }
+  .top .seg { order: 2; }
+  .top .seg button { padding: 8px 7px; }
+}

@@ -2,7 +2,7 @@
 // warnings, uncaught exceptions and failed requests of each. For checking the UI before and after a change.
 //
 //   node 7_Code/tools/audit_pages.mjs --base=http://127.0.0.1:8099 --out=<folder> [--w=1440] [--h=900] [--tag=desktop]
-//        [--pages=name:/path,name:/path@click=<selector>]
+//        [--pages=name:/path,name:/path@click=<selector>[&&<selector>]] [--wait=ms before] [--after=ms per click]
 //
 // Writes <out>/<tag>_<page>.png and <out>/<tag>_report.json. Node 22, nothing to install.
 import { spawn } from "node:child_process";
@@ -73,9 +73,11 @@ for (const p of PAGES) {
   log = [];
   await cdp.send("Page.navigate", { url: p.url });
   await sleep(+(A.wait || 7000));
-  if (p.click) {   // a page state after one click, such as the menu drawer opened
-    await cdp.send("Runtime.evaluate", { expression: `document.querySelector(${JSON.stringify(p.click)})?.click()` });
-    await sleep(900);
+  if (p.click) {   // a page state after one click or a chain (a&&b), such as the menu drawer opened; --after=ms per click
+    for (const sel of p.click.split("&&")) {
+      await cdp.send("Runtime.evaluate", { expression: `document.querySelector(${JSON.stringify(sel)})?.click()` });
+      await sleep(+(A.after || 900));
+    }
   }
   const metrics = await cdp.send("Runtime.evaluate", { returnByValue: true, expression: `(() => {
     const d = document.documentElement, b = document.body;

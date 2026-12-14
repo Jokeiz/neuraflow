@@ -575,7 +575,7 @@
           fr.innerHTML = `<div class="nf-table-wrap"><table class="nf-table"><thead><tr><th></th><th class="nf-num nf-cfd">CFD</th>${VERSIONS.filter(r => row(r)).map(r => `<th class="nf-num">${r}</th>`).join("")}</tr></thead><tbody>
             <tr><td>Lift Cl</td><td class="nf-num nf-cfd">${f.cl(cfd.cl_cfd)}</td>${VERSIONS.filter(r => row(r)).map(r => `<td class="nf-num">${f.cl(row(r).cl)}</td>`).join("")}</tr>
             ${line("Drag Cd", "cd")}${line("pressure part", "cd_pressure")}${line("friction part", "cd_viscous")}${line("field error", "field")}</tbody></table></div>
-            <p class="nf-note" style="margin-top:10px">Forces from the benchmark's own routine on each field. v2 and v3 take the section pressure from point sets mixed like their training batches (the matched surface pass); all of them get the friction part almost exactly. v3 was trained on point sets with a random share of surface nodes, and v4, which screened in the Studio from 16 November, is the same recipe trained twice as long, so it takes its forces from one pass over the whole mesh. v5, screening since 1 December, is v4 fine tuned with 32 CFD cases of our own in the corner where v4 was weak; the pressure plots show v1 to v4, the table v5 as well.</p>`;
+            <p class="nf-note" style="margin-top:10px">Forces from the benchmark's own routine on each field. v2 and v3 take the section pressure from point sets mixed like their training batches (the matched surface pass); all of them get the friction part nearly right. v3 was trained on point sets with a random share of surface nodes, and v4, which screened in the Studio from 16 November, is the same recipe trained twice as long, so it takes its forces from one pass over the whole mesh. v5, screening since 1 December, is v4 fine tuned with 32 CFD cases of our own in the corner where v4 was weak; the pressure plots show v1 to v4, the table v5 as well.</p>`;
         }
       }
       function digitsLabel(P) { return NACA.label(P.digits); }
@@ -621,7 +621,7 @@
       <section class="nf-card nf-col-12"><div class="nf-card-head"><div class="nf-card-title">Two screening models, each where it is right</div></div>
         <div class="nf-card-body"><div class="nf-table-wrap">${table}</div>
         <ul class="nf-notes">
-          <li><b class="nf-screen">Emulator.</b> Inside a parametric family it gives lift and drag almost exactly; on our ${ve.n} CFD verified designs its drag is within ${f.pct(ve.cd.mean_abs_rel, 2)} on average. The field model is what shows the flow, and the only model for shapes outside a family.</li>
+          <li><b class="nf-screen">Emulator.</b> Inside a parametric family it matches lift and drag closely; on our ${ve.n} CFD verified designs its drag is within ${f.pct(ve.cd.mean_abs_rel, 2)} on average. The field model is what shows the flow, and the only model for shapes outside a family.</li>
           ${v2sp ? `<li><b class="nf-neural">v2.</b> Since 30 October it predicts the pressure on the section from point sets mixed like its training batches (every surface node plus random volume nodes, 32,000 in all): the same weights gave a median drag error of ${f.pct(v2sp.cd.median_abs_rel)} instead of ${f.pct(v2.cd.median_abs_rel)}.</li>` : ""}
           ${v3 && v3sp ? `<li><b class="nf-neural">v3</b>, in production from 12 to 16 November, was trained on point sets with a random share of surface nodes, so one pass over the whole mesh already gives ${f.pct(v3.cd.median_abs_rel)}; with the surface pass its fields are ${f.pct(v3sp.field_mean, 2)} off CFD${VE.v3sp && VE.v2sp ? ` and its drag is within ${f.pct(VE.v3sp.summary.cd_mean_abs_rel24 ?? VE.v3sp.summary.cd_mean_abs_rel, 2)} on the 24 verified designs of the gates, against ${f.pct(VE.v2sp.summary.cd_mean_abs_rel24 ?? VE.v2sp.summary.cd_mean_abs_rel, 2)} for v2` : ""}.</li>` : ""}
           ${v4 ? `<li><b class="nf-neural">v4</b>, in production from 16 November to 1 December, is the v3 recipe trained for 200 epochs instead of 100. It screens in one pass over the whole mesh, which on our verified designs beats its own surface pass. On the benchmark its fields are ${f.pct(v4.field_mean, 2)} off CFD and its median drag error is ${f.pct(v4.cd.median_abs_rel)}${VE.v4 && VE.v3sp ? `; on the 24 designs both versions were checked on its drag is within ${f.pct(VE.v4.summary.cd_mean_abs_rel24 ?? VE.v4.summary.cd_mean_abs_rel, 2)}, against ${f.pct(VE.v3sp.summary.cd_mean_abs_rel24 ?? VE.v3sp.summary.cd_mean_abs_rel, 2)} for v3` : ""}.</li>` : ""}
@@ -669,6 +669,7 @@
     if (!c) { mount("<p>No car results in this build.</p>"); return; }
     const t = c.test.blend;
     const T = D.cars3d;      /* the car Transolver on surface pressure, when its Kaggle run is in the build */
+    const TT = D.cars3d_total;   /* its pressure drag plus a friction model (27 November 2026) */
     const tr = T ? `<section class="nf-card nf-col-12"><div class="nf-card-head"><div class="nf-card-title">Car Transolver: the pressure on every point of the car</div><div class="nf-spacer"></div>${tag("is-neural", `${(T.params / 1e6).toFixed(1)} M parameters`)}${tag("is-plain", "official split")}<a class="nf-btn is-small" href="#/view3d/E_S_WW_WM_615/split" style="margin-left:8px">Each car in 3D, with its drag</a></div>
         <div class="nf-card-body"><div class="nf-grid">
           <div class="nf-col-3 nf-kpi"><div class="nf-kpi-label">Pressure error, test cars</div><div class="nf-kpi-value">${f.pct(T.test_rel_l2_percentiles["50"] / 100, 1)}</div><div class="nf-kpi-note">median relative L2 over ${f.int(T.test.n)} cars it never saw</div></div>
@@ -682,10 +683,12 @@
       <section class="nf-card nf-col-3"><div class="nf-card-body nf-kpi"><div class="nf-kpi-label">Mean drag error</div><div class="nf-kpi-value">${(t.mae * 1000).toFixed(2)}<small>×10⁻³ Cd</small></div><div class="nf-kpi-note">${f.pct(t.mape, 1)} of the drag</div></div></section>
       <section class="nf-card is-glow nf-col-3"><div class="nf-card-body nf-kpi"><div class="nf-kpi-label">90% bounds hold</div><div class="nf-kpi-value nf-screen">${f.pct(t.interval_coverage)}</div><div class="nf-kpi-note">stage A spread held ${a ? f.pct(a.gbm_ensemble.coverage_2std, 0) : "–"}</div></div></section>
       <section class="nf-card nf-col-3"><div class="nf-card-body nf-kpi"><div class="nf-kpi-label">Label noise floor</div><div class="nf-kpi-value">${(c.gp.noise_std_cd * 1000).toFixed(1)}<small>×10⁻³ Cd</small></div><div class="nf-kpi-note">same as the CFD drag's own scatter</div></div></section>
-      <section class="nf-card nf-col-7"><div class="nf-card-head"><div class="nf-card-title">Which design parameters move the drag</div></div><div class="nf-card-body"><div id="infl"></div>
+      <section class="nf-card nf-col-7${TT ? " nf-row-2" : ""}"><div class="nf-card-head"><div class="nf-card-title">Which design parameters move the drag</div></div><div class="nf-card-body"><div id="infl"></div>
         <p class="nf-note">Relative influence from the Gaussian process's length scales (shorter length scale, stronger influence). Door handles and mirror position barely matter.</p></div></section>
       <section class="nf-card nf-col-5"><div class="nf-card-head"><div class="nf-card-title">The blend</div></div><div class="nf-card-body"><div id="blend"></div>
         <p class="nf-note">Weights fitted on the official val split; the model was refitted on train plus val and the test split used once. ${c.n.train} train, ${c.n.val} val, ${c.n.test} test cars. Data CC BY-NC 4.0: research and teaching only.</p></div></section>
+      ${TT ? `<section class="nf-card nf-col-5"><div class="nf-card-head"><div class="nf-card-title">Total drag of each car</div><div class="nf-spacer"></div>${tag("is-cfd", `${TT.ai_total.n} test cars`)}</div><div class="nf-card-body"><div id="totalDrag"></div>
+        <p class="nf-note">Mean error against the CFD total drag at full resolution. The car Transolver predicts the pressure; the friction, about ${f.pct(TT.friction_share, 0)} of the drag, comes from a small model on the body, the wheels and the frontal area. The total reaches R² ${TT.ai_total.r2.toFixed(3)}.</p></div></section>` : ""}
     </div>`);
     keep(() => {
       const names = { body_E: "estateback body", body_F: "fastback body", body_N: "notchback body" };
@@ -693,6 +696,10 @@
       const mx = Math.max(...inf.map(r => r.value));
       NFChart.bars(document.getElementById("infl"), inf.map(r => ({ ...r, value: r.value / mx, note: (100 * r.value / mx).toFixed(0), color: C.info })), { labelWidth: 190 });
       NFChart.bars(document.getElementById("blend"), Object.entries(c.blend_weights).map(([k, v]) => ({ label: { gp: "Gaussian process", gbm: "boosted trees", mlp: "neural networks" }[k] || k, value: v, note: v.toFixed(2), color: C.screen })), { labelWidth: 140, max: 1 });
+      if (TT) NFChart.bars(document.getElementById("totalDrag"), [
+        { label: "pressure only", value: TT.pressure_only.mean_abs_pct, note: TT.pressure_only.mean_abs_pct.toFixed(1) + "%", color: C.cfd },
+        { label: "plus the friction model", value: TT.ai_total.mean_abs_pct, note: TT.ai_total.mean_abs_pct.toFixed(1) + "%", color: C.screen },
+      ], { labelWidth: 170 });
     });
   }
 

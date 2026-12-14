@@ -605,9 +605,10 @@
     <section>
       <h3>Surrogate</h3>
       <div class="note">
-        A spectral neural-operator-style predictor: 2D FFT → frequency-domain
-        transfer kernel → IFFT. For heat &amp; wave the kernel is the analytic Green's
-        function (the ground-truth operator a Fourier Neural Operator converges to).
+        Trained Fourier neural operators forecast the field on a 64 × 64 grid. For heat and
+        wave they learned from this lab's solvers (the wave network is given the current and
+        the previous field). If a network cannot load, the analytic operator stands in:
+        2D FFT, the exact transfer kernel, inverse FFT.
         For fluid a trained FNO forecasts velocity and dye 16 solver steps ahead
         (closed box, lid driven and open flows); scenes with inflow use the analytic stand in.
       </div>
@@ -2355,7 +2356,7 @@ function wireUI() {
       eqBtns.forEach(x => x.classList.remove('on'));
       b.classList.add('on');
       App.eq = b.dataset.eq;
-      $('#sEq').textContent = App.eq;
+      $('#sEq').textContent = App.eq === 'ns' ? 'fluid' : App.eq;
       $('#eqBlurb').textContent = EQ_BLURB[App.eq];
       updateRowVisibility();
       refreshLabel();
@@ -2484,14 +2485,16 @@ function wireUI() {
 }
 
 function updateRowVisibility() {
-  $$('.row[data-show]').forEach(r => {
+  // rows and whole sections: the fluid's Render choice used to show on heat and wave too (December 2026)
+  $$('[data-show]').forEach(r => {
     const list = r.dataset.show.split(',');
-    r.style.display = list.includes(App.eq) ? 'grid' : 'none';
+    r.style.display = list.includes(App.eq) ? (r.classList.contains('row') ? 'grid' : 'block') : 'none';
   });
 }
 
 function refreshLabel() {
-  const eqName = { heat: 'HEAT EQUATION', wave: 'WAVE EQUATION', ns: 'NAVIER–STOKES (DYE)' }[App.eq];
+  const eqName = { heat: 'HEAT EQUATION', wave: 'WAVE EQUATION',
+    ns: 'NAVIER–STOKES (' + ({ vort: 'VORTICITY', speed: 'SPEED' }[App.nsRender] || 'DYE') + ')' }[App.eq];
   const modeName = { solver: 'CLASSICAL', surrogate: 'SPECTRAL SURROGATE', split: 'CLASSICAL  |  SURROGATE' }[App.mode];
   $('#stageLabel').textContent = `${modeName} · ${eqName}`;
 }
@@ -2908,7 +2911,7 @@ function wakeDragIndex(vel, W, H, U, xPlane) {
 
 function setEq(eq) {
   App.eq = eq;
-  $('#sEq').textContent = eq;
+  $('#sEq').textContent = eq === 'ns' ? 'fluid' : eq;
   $('#eqBlurb').textContent = EQ_BLURB[eq];
   $$('#eqPicker button').forEach(b => b.classList.toggle('on', b.dataset.eq === eq));
   updateRowVisibility();
@@ -3156,12 +3159,10 @@ async function loadFNO() {
     App.fnoOutputName = App.fnoMeta.heat.out;
   }
 
-  const loaded = Object.keys(App.fnoSessions);
-  if (loaded.length === 0) {
-    $('#sNote').textContent = 'webgpu compute · analytic spectral surrogate';
-  } else {
-    $('#sNote').textContent = 'spectral neural operator · webgpu  (trained fno: ' + loaded.concat(App.fluidSession ? ['fluid'] : []).join('+') + ' loaded)';
-  }
+  const loaded = Object.keys(App.fnoSessions).concat(App.fluidSession ? ['fluid'] : []);
+  $('#sNote').textContent = loaded.length
+    ? 'solvers on WebGPU · trained networks on WebAssembly: ' + loaded.join(' + ')
+    : 'solvers on WebGPU · no trained network loaded, the analytic operator stands in';
 }
 
 /* =============================================================================
@@ -3899,6 +3900,7 @@ function wireNsRender() {
     btns.forEach(x => x.classList.remove('on'));
     b.classList.add('on');
     App.nsRender = b.dataset.nsr;
+    refreshLabel();
     console.log('[lab] ns render mode:', App.nsRender);
   }));
 }

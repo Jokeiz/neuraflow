@@ -155,6 +155,19 @@ def speed_export() -> dict | None:
             "curve": [[round(float(np.log10(g)), 4), *(round(float(v), 4) for v in col)] for g, col in zip(grid, q.T)]}
 
 
+def cars_total_export() -> dict | None:
+    """Total drag of the cars (27 November 2026, scripts in docs/results/2026-11-27_car_total_drag.md): the car
+    Transolver's pressure drag plus a friction model, scored on the 150 test cars at full resolution."""
+    t = read(EV + "cars3d_total_drag.json")
+    if not t:
+        return None
+    full = t["test_150_full_resolution"]
+    keep = ("n", "r2", "mean_abs_pct", "median_abs_pct", "mean_signed_pct")
+    return {"friction_share": t["friction_share_of_total_mean"],
+            "ai_total": {k: full["ai_total"][k] for k in keep},
+            "pressure_only": {k: full["pressure_only_vs_total"][k] for k in keep}}
+
+
 def wings3d_export() -> dict | None:
     """The finite wing work of 16 November 2026 (neuraflow.wing3d): the sections the wing designer offers, the
     design study's best wing per section, and the checks of the method (scripts/wing3d_validate.py)."""
@@ -283,6 +296,7 @@ def main():
         "baseline": read("docs/results/airfoil_parametric_baseline.json"),
         "speed": speed_export(),
         "cars3d": read(EV + "cars3d_transolver.json"),
+        "cars3d_total": cars_total_export(),
         "wings3d": wings3d_export(),
         "kpi": {"verified_designs": len(verified_all),
                 "designs_screened": sum(s["n_trials"] for s in studies),
