@@ -1051,11 +1051,13 @@ def export_fields_job(cases: list, models: list, size: tuple = (480, 240),
 
 
 @app.local_entrypoint()
-def export_fields(cases: str, models: str = "v1:best", out: str = "web/studio/data/fields.js"):
-    """cases: study/name,study/name; models: run:ckpt,run:ckpt"""
+def export_fields(cases: str, models: str = "v1:best", out: str = "web/studio/data/fields.js",
+                  surf_points: int = 32000):
+    """cases: study/name,study/name; models: run:ckpt,run:ckpt. surf_points 0 predicts in one pass over the whole
+    mesh, the inference v4 and v5 screen with (the default 32000 is the matched surface pass of v2 and v3)."""
     cs = [{"study": c.split("/")[0], "name": c.split("/")[1]} for c in cases.split(",")]
     ms = [m.split(":") for m in models.split(",")]
-    res = export_fields_job.remote(cs, ms)
+    res = export_fields_job.remote(cs, ms, surf_points=surf_points)
     Path(out).write_text("window.NF_FIELDS = " + json.dumps(res, separators=(",", ":")) + ";\n")
     print("wrote", out, f"{Path(out).stat().st_size / 1e6:.2f} MB")
 

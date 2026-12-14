@@ -5,12 +5,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <title>NeuraFlow Studio</title>
 <meta name="description" content="NeuraFlow Studio: fast aerodynamic design search with CFD verified answers." />
-<link rel="stylesheet" href="../design/neuraflow.css" />
-<link rel="stylesheet" href="studio.css" />
+<meta name="theme-color" content="#090d13" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' x2='1' y1='0' y2='1'%3E%3Cstop offset='0' stop-color='%234ff0d8'/%3E%3Cstop offset='1' stop-color='%239d8cff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='.5' y='.5' width='33' height='33' rx='9' fill='%230e131b'/%3E%3Cpath d='M6 18.5c3.5-6 10.5-8 16.5-6.3 2.6.7 4.5 2 5.5 3.3-1.6.5-4.2.9-7.2.9-5.4 0-10.6-.2-14.8 2.1z' fill='url(%23g)'/%3E%3Cpath d='M5 23c5-2.2 11-2.6 17-1.6M8 26.5c4-1.2 9-1.3 13.5-.6' stroke='%2339e1c9' stroke-opacity='.6' stroke-width='1.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="../design/neuraflow.css?v=202612141605" />
+<link rel="stylesheet" href="studio.css?v=202612141605" />
 </head>
 <body>
-<div class="nf-app">
-  <aside class="nf-sidebar">
+<div class="nf-app" id="app">
+  <div class="nf-scrim" id="scrim" aria-hidden="true"></div>
+  <aside class="nf-sidebar" id="sidebar">
     <a class="nf-brand" href="#/overview" aria-label="NeuraFlow Studio home">
       <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
         <defs>
@@ -55,6 +58,9 @@
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1.2 9.2l6.3-2.6c.4-.2.8-.2 1 0l6.3 2.6-6.3 1.1c-.3.1-.7.1-1 0z"/><path d="M8 6.5V4" opacity=".6"/><path d="M3.2 12.4c1.2-.3 1.9.4 1.6 1.2M12.8 12.4c-1.2-.3-1.9.4-1.6 1.2" opacity=".55"/></svg>
         3D wings</a>
       <div class="nf-nav-label">More</div>
+      <a href="https://github.com/Jokeiz/neuraflow" target="_blank" rel="noopener">
+        <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 .9a7.1 7.1 0 0 0-2.25 13.84c.36.07.49-.15.49-.34v-1.2c-1.98.43-2.4-.95-2.4-.95-.32-.83-.79-1.05-.79-1.05-.65-.44.05-.43.05-.43.71.05 1.09.73 1.09.73.64 1.09 1.67.78 2.08.6.06-.46.25-.78.45-.96-1.58-.18-3.24-.79-3.24-3.52 0-.78.28-1.41.73-1.91-.07-.18-.32-.9.07-1.88 0 0 .6-.19 1.95.73a6.7 6.7 0 0 1 3.55 0c1.35-.92 1.95-.73 1.95-.73.39.98.14 1.7.07 1.88.46.5.73 1.13.73 1.91 0 2.74-1.67 3.34-3.25 3.51.26.22.48.66.48 1.33v1.97c0 .19.13.41.49.34A7.1 7.1 0 0 0 8 .9z"/></svg>
+        Code on GitHub <span class="nf-ext">↗</span></a>
       <a href="/" target="_blank" rel="noopener">
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 8c2-3 4-3 6 0s4 3 6 0"/><path d="M2 12c2-3 4-3 6 0s4 3 6 0" opacity=".6"/><path d="M2 4c2-3 4-3 6 0s4 3 6 0" opacity=".6"/></svg>
         Live lab <span class="nf-ext">↗</span></a>
@@ -67,6 +73,9 @@
   </aside>
   <div class="nf-main">
     <header class="nf-topbar">
+      <button class="nf-menu-btn" id="menuBtn" type="button" aria-label="Open the menu" aria-controls="sidebar" aria-expanded="false">
+        <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 5h12M3 9h12M3 13h12"/></svg>
+      </button>
       <div>
         <div class="nf-crumbs" id="crumbs">Workspace</div>
         <h1 id="title">Overview</h1>
@@ -77,14 +86,14 @@
     <main class="nf-page" id="page" tabindex="-1"></main>
   </div>
 </div>
-<script src="data/data.js?v=202612112104"></script>
-<script src="lib/naca.js"></script>
-<script src="lib/emulator.js?v=202612112104"></script>
-<script src="lib/charts.js?v=202612112104"></script>
-<script src="lib/fields.js"></script>
-<script src="lib/study.js"></script>
-<script src="lib/viewer3d.js?v=202612112104"></script>
-<script src="lib/wing3d.js?v=202612112104"></script>
-<script src="app.js?v=202612112104"></script>
+<script src="data/data.js?v=202612141605"></script>
+<script src="lib/naca.js?v=202612141605"></script>
+<script src="lib/emulator.js?v=202612141605"></script>
+<script src="lib/charts.js?v=202612141605"></script>
+<script src="lib/fields.js?v=202612141605"></script>
+<script src="lib/study.js?v=202612141605"></script>
+<script src="lib/viewer3d.js?v=202612141605"></script>
+<script src="lib/wing3d.js?v=202612141605"></script>
+<script src="app.js?v=202612141605"></script>
 </body>
 </html>

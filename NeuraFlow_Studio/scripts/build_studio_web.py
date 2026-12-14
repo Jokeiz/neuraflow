@@ -290,6 +290,8 @@ def main():
     }
     out = ROOT / "web" / "studio" / "data" / "data.js"
     out.parent.mkdir(parents=True, exist_ok=True)
+    stamp = __import__("datetime").datetime.now().strftime("%Y%m%d%H%M")
+    data["stamp"] = stamp            # the lazily loaded data files (flow fields, 3D) are asked for by this stamp too
     txt = json.dumps(data, separators=(",", ":"), default=float)
     out.write_text("window.NF_DATA = " + txt + ";\n")
     print(f"wrote {out} ({len(txt) / 1e6:.2f} MB): {len(studies)} studies, {len(verified_all)} verified designs, "
@@ -298,11 +300,14 @@ def main():
     # (on 13 November the deployed Studio kept showing version 2 from the cache until this was added; on
     # 16 November two builds of the same day shared a date stamp, so the stamp now carries the time as well)
     import re
-    stamp = __import__("datetime").datetime.now().strftime("%Y%m%d%H%M")
     page = ROOT / "web" / "studio" / "index.html"
     html = page.read_text(encoding="utf-8")
-    for name in ("data/data.js", "app.js", "lib/wing3d.js", "lib/viewer3d.js", "lib/charts.js", "lib/emulator.js"):
+    for name in ("data/data.js", "app.js", "lib/wing3d.js", "lib/viewer3d.js", "lib/charts.js", "lib/emulator.js",
+                 "lib/naca.js", "lib/fields.js", "lib/study.js"):
         html = re.sub(rf'src="{re.escape(name)}(\?v=[\w-]+)?"', f'src="{name}?v={stamp}"', html)
+    # the stylesheets too (14 December 2026: a browser could keep the old look after a change of the design)
+    for name in ("../design/neuraflow.css", "studio.css"):
+        html = re.sub(rf'href="{re.escape(name)}(\?v=[\w-]+)?"', f'href="{name}?v={stamp}"', html)
     page.write_text(html, encoding="utf-8")
 
 

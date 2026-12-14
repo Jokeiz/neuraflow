@@ -110,3 +110,65 @@ html, body { font: 400 13.5px/1.5 var(--sans); font-feature-settings: "cv11", "s
 .abstract .actions a.btn { background: #131a24; color: var(--ink); border: 1px solid var(--border); }
 .tour-caption { background: var(--nf-glass); backdrop-filter: blur(8px); border-radius: 12px; border-color: rgba(57, 225, 201, 0.45); }
 .fallback .card { border-radius: 14px; background: linear-gradient(180deg, #121924, #0b1017); }
+
+/* ---------------------------------------------------------------- landing card (December 2026) */
+:root { --ink-faint: #8794a7; --ink-dim: #b6c0ce; }
+.abstract { overflow-y: auto; align-items: flex-start; padding: 6vh 16px 24px; }
+.abstract .card.nf-landing { max-width: 860px; width: 100%; margin: auto; padding: 34px 38px 30px; }
+.nf-landing-head { display: flex; align-items: center; gap: 14px; }
+.nf-landing-mark { width: 44px; height: 44px; border-radius: 12px; flex: none;
+  background: radial-gradient(circle at 30% 30%, #4ff0d8, #1fbfa8 45%, #4b3fbf 100%);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08) inset, 0 0 28px rgba(57, 225, 201, 0.35); }
+.abstract .nf-landing h1 { font: 700 34px/1.05 var(--sans); letter-spacing: -0.03em; margin: 0; }
+.abstract .nf-landing .sub { margin: 6px 0 0; font: 500 11.5px/1.3 var(--mono); letter-spacing: 0.12em; color: var(--accent); }
+.abstract .nf-landing .nf-landing-lead { margin: 20px 0 0; font: 400 15.5px/1.7 var(--sans); color: var(--ink-dim); max-width: 70ch; }
+.abstract .nf-landing .nf-landing-lead b { color: var(--ink); font-weight: 600; }
+.nf-landing-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; margin-top: 22px;
+  background: var(--border); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+.nf-landing-stats > div { background: rgba(9, 13, 19, 0.78); padding: 14px 14px 13px; display: grid; gap: 6px; align-content: start; }
+.nf-landing-stats b { font: 650 22px/1 var(--mono); letter-spacing: -0.02em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.nf-landing-stats > div:first-child b { color: var(--accent); }
+.nf-landing-stats > div:nth-child(2) b { color: #f3b84a; }
+.nf-landing-stats span { font: 400 12.5px/1.45 var(--sans); color: var(--ink-faint); }
+.abstract .nf-landing .actions { justify-content: flex-start; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+.abstract .nf-landing .actions .btn { padding: 13px 20px; font: 600 14px/1 var(--sans); text-decoration: none; display: inline-flex;
+  align-items: center; margin: 0; }
+.nf-landing-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.nf-landing-links a { font: 500 12.5px/1 var(--sans); color: var(--ink-dim); text-decoration: none; padding: 8px 11px;
+  border-radius: 999px; border: 1px solid var(--border); background: rgba(19, 26, 36, 0.7);
+  transition: border-color 0.15s, color 0.15s; }
+.nf-landing-links a:hover, .nf-landing-links a:focus-visible { border-color: rgba(57, 225, 201, 0.5); color: var(--accent); }
+.nf-landing-more { margin-top: 20px; border-top: 1px solid var(--border); padding-top: 14px; }
+.nf-landing-more summary { cursor: pointer; font: 500 12px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--ink-faint); list-style: none; }
+.nf-landing-more summary::-webkit-details-marker { display: none; }
+.nf-landing-more summary::before { content: "+"; display: inline-block; width: 16px; color: var(--accent); }
+.nf-landing-more[open] summary::before { content: "−"; }
+.nf-landing-more[open] summary { margin-bottom: 12px; }
+.abstract .nf-landing .pillar p { font-size: 12.5px; line-height: 1.55; }
+.abstract .nf-landing .cite { font-size: 11px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 820px) {
+  .abstract { padding: 16px 10px; }
+  .abstract .card.nf-landing { padding: 24px 18px 22px; border-radius: 14px; }
+  .abstract .nf-landing h1 { font-size: 28px; }
+  .nf-landing-stats { grid-template-columns: 1fr 1fr; }
+  .abstract .nf-landing .pillars { grid-template-columns: 1fr; }
+  .abstract .nf-landing .actions .btn { flex: 1 1 100%; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+}
+
+/* ---------------------------------------------------------------- readability in the lab itself (December 2026) */
+.rail h3 { font-size: 11px; color: var(--ink-faint); }
+.row label { font-size: 13px; }
+.note { font-size: 12px; line-height: 1.55; }
+.tabbar button { font-size: 11px; }
+.status { font-size: 11.5px; }
+.spark-cap { font-size: 10.5px !important; line-height: 1.45 !important; color: var(--ink-faint) !important; }
+@media (max-width: 880px) {
+  .top { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+  .top::-webkit-scrollbar { display: none; }
+  .top .seg, .top .badge { flex: none; }
+}

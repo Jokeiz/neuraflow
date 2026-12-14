@@ -4,6 +4,8 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <title>NeuraFlow · Real-Time Neural PDE Simulation in the Browser</title>
+<meta name="theme-color" content="#090d13" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' x2='1' y1='0' y2='1'%3E%3Cstop offset='0' stop-color='%234ff0d8'/%3E%3Cstop offset='1' stop-color='%239d8cff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='.5' y='.5' width='33' height='33' rx='9' fill='%230e131b'/%3E%3Cpath d='M6 18.5c3.5-6 10.5-8 16.5-6.3 2.6.7 4.5 2 5.5 3.3-1.6.5-4.2.9-7.2.9-5.4 0-10.6-.2-14.8 2.1z' fill='url(%23g)'/%3E%3Cpath d='M5 23c5-2.2 11-2.6 17-1.6M8 26.5c4-1.2 9-1.3 13.5-.6' stroke='%2339e1c9' stroke-opacity='.6' stroke-width='1.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
 <meta name="description" content="A real-time, in-browser PDE simulator: classical WebGPU compute solver running alongside a Fourier neural-operator-style surrogate. Heat · Wave · 2D Navier–Stokes." />
 <style>
   /* =========================================================================
@@ -332,26 +334,45 @@
 </head>
 <body>
 <div class="abstract" id="abstract">
-  <div class="card">
-    <h1>NeuraFlow</h1>
-    <div class="sub">Real-time neural PDE simulation in the browser · WebGPU solver × Fourier neural operator</div>
-    <p>A working three-layer demonstration of AI-for-science deployment: a classical Navier–Stokes
-       / heat / wave solver runs as <b>WebGPU compute shaders</b> on your GPU; a
-       <b>Fourier Neural Operator</b> trained in PyTorch on the solver's own output predicts the same
-       physics in a single forward pass via <b>ONNX Runtime Web</b>; both render side-by-side with
-       live quantitative error.</p>
-    <div class="math">∂u/∂t + (u·∇)u = −∇p + ν ∇²u,&nbsp;&nbsp;∇·u = 0</div>
-    <div class="pillars">
-      <div class="pillar"><h3>Solver</h3><p>Stam-style operator splitting, Jacobi pressure projection, semi-Lagrangian advection — running entirely on GPU storage buffers.</p></div>
-      <div class="pillar"><h3>Surrogate</h3><p>FNO trained at 64² on solver-generated trajectories; deployed as ONNX and run by ONNX Runtime Web on WebAssembly.</p></div>
-      <div class="pillar"><h3>Validation</h3><p>Live L² error against analytic Gaussian, mass conservation, Reynolds / Peclet diagnostics, recorded trajectory export.</p></div>
+  <div class="card nf-landing" role="dialog" aria-labelledby="nfLandingTitle">
+    <div class="nf-landing-head">
+      <div class="nf-landing-mark" aria-hidden="true"></div>
+      <div>
+        <h1 id="nfLandingTitle">NeuraFlow</h1>
+        <div class="sub">Real-time neural PDE simulation in the browser</div>
+      </div>
     </div>
-    <p class="cite">Refs: Stam (SIGGRAPH 1999) · Harris (GPU Gems 2004) · Li et al., Fourier Neural Operator (2020) · Kovachki et al., Neural Operator survey (2023). WebGPU via W3C draft spec, ONNX Runtime Web 1.19.</p>
+    <p class="nf-landing-lead">Fast neural models screen, CFD verifies. This is the <b>live lab</b>: heat, waves and fluid
+       solved on your graphics card through <b>WebGPU</b>, with trained <b>Fourier neural operators</b> forecasting the
+       same field beside the solver. <b>NeuraFlow Studio</b> takes the idea to real design: aerofoils, finite wings and
+       cars, with every recommended design checked by OpenFOAM.</p>
+    <div class="nf-landing-stats">
+      <div><b>≈250,000×</b><span>the emulator against CFD held to the same drag accuracy</span></div>
+      <div><b>38</b><span>designs verified with OpenFOAM; every recommendation is one of them</span></div>
+      <div><b>2.5%</b><span>mean error of the total drag of 150 cars the model never saw</span></div>
+      <div><b>0.0052</b><span>the lab's fluid network design on the public FNO benchmark (FNO 2D: 0.0128)</span></div>
+    </div>
     <div class="actions">
-      <button class="btn" id="closeAbstract">ENTER THE LIVE LAB →</button>
-      <a class="btn" href="benchmark.html" style="text-decoration:none;margin-left:10px;display:inline-block">BENCHMARK VALIDATION · AirfRANS →</a>
-      <a class="btn" href="/studio/" style="text-decoration:none;margin-left:10px;display:inline-block">NEURAFLOW STUDIO · 3D CARS AND WINGS →</a>
+      <button class="btn" id="closeAbstract">Enter the live lab →</button>
+      <a class="btn" href="/studio/">Open NeuraFlow Studio →</a>
     </div>
+    <nav class="nf-landing-links" aria-label="More of NeuraFlow">
+      <a href="/studio/#/view3d">3D car viewer</a>
+      <a href="/studio/#/wings">3D wings</a>
+      <a href="/studio/#/studies">Design studies</a>
+      <a href="benchmark.html">Benchmark validation · AirfRANS</a>
+      <a href="https://github.com/Jokeiz/neuraflow" target="_blank" rel="noopener">Code on GitHub ↗</a>
+    </nav>
+    <details class="nf-landing-more">
+      <summary>How the lab works</summary>
+      <div class="math">∂u/∂t + (u·∇)u = −∇p + ν ∇²u,&nbsp;&nbsp;∇·u = 0</div>
+      <div class="pillars">
+        <div class="pillar"><h3>Solver</h3><p>Stam-style operator splitting, Jacobi pressure projection and semi-Lagrangian advection, running entirely on GPU storage buffers.</p></div>
+        <div class="pillar"><h3>Surrogate</h3><p>FNO trained at 64² on solver-generated trajectories; deployed as ONNX and run by ONNX Runtime Web on WebAssembly.</p></div>
+        <div class="pillar"><h3>Validation</h3><p>Solvers checked against exact solutions; the heat and wave networks within 0.05% of their solvers on held out fields; the fluid design on the public FNO benchmark.</p></div>
+      </div>
+      <p class="cite">Refs: Stam (SIGGRAPH 1999) · Harris (GPU Gems 2004) · Li et al., Fourier Neural Operator (2020) · Kovachki et al., Neural Operator survey (2023). WebGPU via W3C draft spec, ONNX Runtime Web 1.19.</p>
+    </details>
   </div>
 </div>
 
@@ -2989,6 +3010,32 @@ async function readbackField(buffer) {
   finally { _readbackInFlight = null; }
 }
 
+/* The wave state, the current and the previous field, read back in one transfer so both belong to the same
+   step (December 2026). Single-flight, own buffer. */
+let _pairBuf = null, _pairInFlight = null;
+async function readbackWavePair() {
+  const n = App.res * App.res;
+  if (CPU.active) return { curr: App.solver.bWaveCurr.slice(0, n), prev: App.solver.bWavePrev.slice(0, n) };
+  if (_pairInFlight) { await _pairInFlight; }
+  _pairInFlight = (async () => {
+    const sz = n * 4;
+    if (!_pairBuf || _pairBuf.size !== 2 * sz) {
+      if (_pairBuf) _pairBuf.destroy();
+      _pairBuf = App.device.createBuffer({ size: 2 * sz, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST });
+    }
+    const enc = App.device.createCommandEncoder();
+    enc.copyBufferToBuffer(App.solver.bWaveCurr, 0, _pairBuf, 0, sz);
+    enc.copyBufferToBuffer(App.solver.bWavePrev, 0, _pairBuf, sz, sz);
+    App.device.queue.submit([enc.finish()]);
+    await _pairBuf.mapAsync(GPUMapMode.READ);
+    const all = new Float32Array(_pairBuf.getMappedRange().slice(0));
+    _pairBuf.unmap();
+    return { curr: all.subarray(0, n), prev: all.subarray(n, 2 * n) };
+  })();
+  try { return await _pairInFlight; }
+  finally { _pairInFlight = null; }
+}
+
 /* Velocity (vec2) readback for the fluid surrogate. Single-flight, own buffer. */
 let _readbackVecInFlight = null;
 async function readbackVec(buffer) {
@@ -3032,13 +3079,16 @@ function warnThrottled(key, ...args) {
    frame is not the one paying the compile cost. */
 async function probeModelN(session, meta, hint) {
   const sizes = [hint, 128, 64, 256].filter((v, i, a) => v && a.indexOf(v) === i);
-  for (const N of sizes) {
-    try {
-      const t = new ort.Tensor('float32', new Float32Array(N * N), [1, 1, N, N]);
-      const out = await session.run({ [meta.in]: t });
-      const d = out[meta.out] && out[meta.out].data;
-      if (d && d.length === N * N) return N;
-    } catch (e) { /* wrong size for this model, try the next one */ }
+  // one input channel, or two for the wave network that is also given the previous field (December 2026)
+  for (const C of [1, 2]) {
+    for (const N of sizes) {
+      try {
+        const t = new ort.Tensor('float32', new Float32Array(C * N * N), [1, C, N, N]);
+        const out = await session.run({ [meta.in]: t });
+        const d = out[meta.out] && out[meta.out].data;
+        if (d && d.length === N * N) { meta.C = C; return N; }
+      } catch (e) { /* wrong size for this model, try the next one */ }
+    }
   }
   return 0;
 }
@@ -3057,12 +3107,10 @@ async function loadFNO() {
   }
   // Per-equation ONNX session table; falls back to legacy fno.onnx for backward compat.
   const candidates = [
-    { key: 'heat', file: 'fno_heat_128.onnx' },
-    { key: 'wave', file: 'fno_wave_128.onnx' },
-    { key: 'ns',   file: 'fno_ns_128.onnx'   },
-    { key: 'heat', file: 'fno_heat.onnx' },   // 64x64 fallbacks
+    // NeuraFlow ships the 64 x 64 heat and wave networks only: probing for 128 grid files that are never
+    // deployed cost three failed requests and a console warning on every visit (December 2026)
+    { key: 'heat', file: 'fno_heat.onnx' },
     { key: 'wave', file: 'fno_wave.onnx' },
-    { key: 'heat', file: 'fno.onnx' },
   ];
   App.fnoSessions = {};      // { heat: session, wave: session }
   App.fnoMeta     = {};      // { heat: { in, out, N }, wave: {...} }
@@ -3074,11 +3122,8 @@ async function loadFNO() {
     if (App.fnoSessions[c.key]) continue;   // already loaded a model for this equation
     try {
       let session = null;
-      try {
-        session = await ort.InferenceSession.create(c.file, { executionProviders: ['webgpu', 'wasm'] });
-      } catch (e1) {
-        session = await ort.InferenceSession.create(c.file, { executionProviders: ['wasm'] });
-      }
+      // ort.min.js 1.19 ships no WebGPU provider: asking for it only printed a warning (December 2026)
+      session = await ort.InferenceSession.create(c.file, { executionProviders: ['wasm'] });
       const meta = { in: session.inputNames[0], out: session.outputNames[0], file: c.file };
       // The grid this model was exported at is a property of the file, not a
       // constant. Guessing it wrong makes every inference throw, once per
@@ -3133,8 +3178,8 @@ async function loadFluidNet() {
   App.fluidSession = null;
   let s = null;
   try {
-    try { s = await ort.InferenceSession.create('fno_fluid_64.onnx', { executionProviders: ['webgpu', 'wasm'] }); }
-    catch (e1) { s = await ort.InferenceSession.create('fno_fluid_64.onnx', { executionProviders: ['wasm'] }); }
+    // ort.min.js 1.19 ships no WebGPU provider: asking for it only printed a warning (December 2026)
+    s = await ort.InferenceSession.create('fno_fluid_64.onnx', { executionProviders: ['wasm'] });
   } catch (e) { console.log('[lab] fluid network not deployed:', (e.message || '').slice(0, 60)); return; }
   for (const C of [6, 5]) {
     try {
@@ -3265,7 +3310,7 @@ function biResample(src, sW, sH, dst, dW, dH) {
 
 /* Run the surrogate forward by N steps of the solver's dt.
    `srcCpu` is REQUIRED — supplied by the loop's single coordinated readback. */
-async function runSurrogate(srcCpu) {
+async function runSurrogate(srcCpu, prevCpu = null) {
   if (!srcCpu) return;
   const W = App.res, H = App.res;
   const dt = App.solver.params.dt;
@@ -3273,10 +3318,8 @@ async function runSurrogate(srcCpu) {
   const T = dt * steps;
 
   // === Trained FNO path: pick the per-equation session ===
-  // NOTE: gated behind App.useTrainedFNO. The live A|B view uses the analytic
-  // spectral operator below (the exact operator a converged FNO equals for a
-  // linear PDE), which gives a clean, matching side-by-side. Flip
-  // App.useTrainedFNO = true in the console to route through the ONNX model.
+  // App.useTrainedFNO is on by default; set it to false in the console to see the analytic
+  // spectral operator below (the exact operator a converged FNO equals for a linear PDE).
   // Trained FNO is used for heat and wave. Both networks were retrained in
   // November 2026 on a broad set of fields (Lab check 2B, results note
   // 2026-11-27_lab_check2_heat_wave.md): on held out fields they stay within
@@ -3291,8 +3334,18 @@ async function runSurrogate(srcCpu) {
     const meta = App.fnoMeta[App.eq];
     const N = meta.N;
     const buf = fnoScratch(N);
-    biResample(srcCpu, W, H, buf.in, N, N);
-    const tensor = new ort.Tensor('float32', buf.in, [1, 1, N, N]);
+    let tensor;
+    if (meta.C === 2) {
+      // the wave network of December 2026 takes the current and the previous field, the whole state of the
+      // leapfrog scheme, so its forecast continues a wave already in motion (Lab check 3)
+      const two = meta.in2 || (meta.in2 = new Float32Array(2 * N * N));
+      biResample(srcCpu, W, H, two.subarray(0, N * N), N, N);
+      biResample(prevCpu && prevCpu.length === W * H ? prevCpu : srcCpu, W, H, two.subarray(N * N), N, N);
+      tensor = new ort.Tensor('float32', two, [1, 2, N, N]);
+    } else {
+      biResample(srcCpu, W, H, buf.in, N, N);
+      tensor = new ort.Tensor('float32', buf.in, [1, 1, N, N]);
+    }
     try {
       const out = await ses.run({ [meta.in]: tensor });
       const pred = out[meta.out].data;
@@ -3315,7 +3368,7 @@ async function runSurrogate(srcCpu) {
   if (App.eq === 'heat') {
     App.surrogate.predictHeat(srcCpu, W, H, App.solver.params.alpha, T, App.surrCpu);
   } else if (App.eq === 'wave') {
-    App.surrogate.predictWave(srcCpu, srcCpu, W, H,
+    App.surrogate.predictWave(srcCpu, prevCpu && prevCpu.length === W * H ? prevCpu : srcCpu, W, H,
       App.solver.params.c, dt, T, App.surrCpu, App.solver.params.damp);
   } else {
     // Fluid: advect the dye forward in time along the velocity field — a real
@@ -3531,9 +3584,10 @@ function loop(ts) {
       try {
         // Resolve the field inside the task: the solver ping-pongs its buffers
         // every frame, so we want whichever one is current right now.
-        const fld = await readbackField(
+        // the wave state is two fields, read in one transfer so both belong to the same step (December 2026)
+        const pair = App.eq === 'wave' ? await readbackWavePair() : null;
+        const fld = pair ? pair.curr : await readbackField(
           App.eq === 'heat' ? App.solver.fieldHeat()
-          : App.eq === 'wave' ? App.solver.fieldWave()
           : (App.nsRender === 'vort' || App.nsRender === 'speed')
               ? App.solver.fieldVort() : App.solver.fieldNS());
         if (fld) App._cachedField = fld;
@@ -3547,7 +3601,7 @@ function loop(ts) {
         }
         if (wantSurrogate && fld) {
           const t1 = performance.now();
-          await runSurrogate(fld);
+          await runSurrogate(fld, pair ? pair.prev : null);
           const ms = performance.now() - t1;
           App.lastSurrMs = (App.lastSurrMs * 0.7) + (ms * 0.3);
           App.lastErr    = (App.lastErr    * 0.7) + (l2err(fld, App.surrCpu) * 0.3);

@@ -52,7 +52,8 @@
     document.getElementById("topActions").innerHTML = actions;
     document.title = `${title} · NeuraFlow Studio`;
   }
-  function mount(html) { page.innerHTML = `<div class="nf-fade">${html}</div>`; page.scrollTop = 0; }
+  const FOOT = `<footer class="nf-foot">NeuraFlow Studio · capstone project, BITS Pilani, 2026 · Shlok Pathak, Amirah Almashharawi, Hafsa Harmain, Umna Resham · supervisor Dr. Vamsi Bandi · data: AirfRANS (ODbL), DrivAerNet++ (CC BY-NC 4.0) · <a href="https://github.com/Jokeiz/neuraflow" target="_blank" rel="noopener">source code</a></footer>`;
+  function mount(html) { page.innerHTML = `<div class="nf-fade">${html}</div>${FOOT}`; page.scrollTop = 0; }
   const onResize = [];
   let rt = null;
   window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => onResize.forEach(fn => fn()), 120); });
@@ -106,6 +107,14 @@
         <section class="nf-card nf-col-3"><div class="nf-card-body nf-kpi">
           <div class="nf-kpi-label">Screening time per design</div><div class="nf-kpi-value">1<small>ms</small></div>
           <div class="nf-kpi-note">was 28 s of meshing plus 0.6 s on a GPU</div></div></section>
+
+        <section class="nf-card nf-col-12 latest"><div class="nf-card-head"><div class="nf-card-title">Latest work, December 2026</div></div>
+          <div class="nf-card-body latest-grid">
+            <a href="#/models"><b class="nf-neural">Field model v5</b><span>40 CFD runs of our own where v4 was weakest: drag error on new held out cases from 11.4% to 3.5%, in production since 1 December.</span></a>
+            <a href="/" target="_blank" rel="noopener"><b class="nf-screen">The lab, checked</b><span>Solvers against exact solutions, retrained heat and wave networks, and the fluid design on the public FNO benchmark.</span></a>
+            <a href="#/view3d/F_S_WWC_WM_541/split"><b class="nf-cfd">Total drag for the cars</b><span>A friction model on top of the predicted pressure: within 2.5% of CFD on average over 150 unseen cars.</span></a>
+            <a href="https://github.com/Jokeiz/neuraflow" target="_blank" rel="noopener"><b>Open code</b><span>The whole project on GitHub, with the tests running on every push.</span></a>
+          </div></section>
 
         ${D.speed ? (() => {
           const S = D.speed, em = S.emulator, fm = S.field_model_prod || S.field_model_v2;
@@ -481,7 +490,7 @@
   function loadFields(cb) {
     if (window.NF_FIELDS) return cb();
     const s = document.createElement("script");
-    s.src = "data/fields.js?v=" + D.built; s.onload = cb;      /* by build date, so a new export is not hidden by the cache */
+    s.src = "data/fields.js?v=" + (D.stamp || D.built); s.onload = cb;      /* by build date, so a new export is not hidden by the cache */
     s.onerror = () => mount(`<div class="nf-callout">Flow fields are not in this build. Run <code>train_app.py::export_fields</code>, then reload.</div>`);
     document.body.appendChild(s);
   }
@@ -597,7 +606,7 @@
       .concat(v5 ? [{ n: "Field v5, full mesh" + prodName("v5"), e: v5 }] : []);
     const cols = [{ n: `Emulator ${emuVer}`, c: "nf-screen" }].concat(fm.map(m => ({ n: m.n, c: "nf-neural" })));
     const row = (label, vals) => `<tr><td>${label}</td>${vals.map(v => `<td class="nf-num">${v}</td>`).join("")}</tr>`;
-    const table = `<table class="nf-table"><thead><tr><th>On the 200 benchmark test cases</th>${cols.map(c => `<th class="nf-num ${c.c}">${c.n}</th>`).join("")}</tr></thead><tbody>
+    const table = `<table class="nf-table is-compact"><thead><tr><th>On the 200 benchmark test cases</th>${cols.map(c => `<th class="nf-num ${c.c}">${c.n}</th>`).join("")}</tr></thead><tbody>
       ${row("Drag R²", [sp.cd.r2.toFixed(3)].concat(fm.map(m => m.e.cd.r2.toFixed(3))))}
       ${row("Drag, median error", [f.pct(sp.cd.median_abs_rel, 2)].concat(fm.map(m => f.pct(m.e.cd.median_abs_rel))))}
       ${row("Pressure part of drag, median error", ["–"].concat(fm.map(m => f.spct(m.e.cd_pressure.median_signed_rel, 0))))}
@@ -611,7 +620,13 @@
     mount(`<div class="nf-grid">
       <section class="nf-card nf-col-12"><div class="nf-card-head"><div class="nf-card-title">Two screening models, each where it is right</div></div>
         <div class="nf-card-body"><div class="nf-table-wrap">${table}</div>
-        <p class="nf-note" style="margin-top:10px">Inside a parametric family the emulator gives lift and drag almost exactly; on our ${ve.n} CFD verified designs its drag is within ${f.pct(ve.cd.mean_abs_rel, 2)} on average. The field model is what shows the flow, and the only model for shapes outside a family.${v2sp ? ` Since 30 October it predicts the pressure on the section from point sets mixed like its training batches (every surface node plus random volume nodes, 32,000 in all): for v2 the same weights gave a median drag error of ${f.pct(v2sp.cd.median_abs_rel)} instead of ${f.pct(v2.cd.median_abs_rel)}.` : ""}${v3 && v3sp ? ` v3, in production from 12 to 16 November, was trained on point sets with a random share of surface nodes, so one pass over the whole mesh already gives ${f.pct(v3.cd.median_abs_rel)}; with the surface pass its fields are ${f.pct(v3sp.field_mean, 2)} off CFD${VE.v3sp && VE.v2sp ? ` and its drag is within ${f.pct(VE.v3sp.summary.cd_mean_abs_rel24 ?? VE.v3sp.summary.cd_mean_abs_rel, 2)} on the 24 verified designs of the gates, against ${f.pct(VE.v2sp.summary.cd_mean_abs_rel24 ?? VE.v2sp.summary.cd_mean_abs_rel, 2)} for v2` : ""}.` : ""}${v4 ? ` v4, in production from 16 November to 1 December, is the v3 recipe trained for 200 epochs instead of 100. It screens in one pass over the whole mesh, which on our verified designs beats its own surface pass. On the benchmark its fields are ${f.pct(v4.field_mean, 2)} off CFD and its median drag error is ${f.pct(v4.cd.median_abs_rel)}${VE.v4 && VE.v3sp ? `; on the 24 designs both versions were checked on its drag is within ${f.pct(VE.v4.summary.cd_mean_abs_rel24 ?? VE.v4.summary.cd_mean_abs_rel, 2)}, against ${f.pct(VE.v3sp.summary.cd_mean_abs_rel24 ?? VE.v3sp.summary.cd_mean_abs_rel, 2)} for v3` : ""}.` : ""}${v5 ? ` v5, in production since 1 December, is v4 fine tuned for 40 epochs with 32 CFD cases of our own in the corner where v4 was weak (high camber placed far forward, top of the Reynolds range). On the benchmark its fields are ${f.pct(v5.field_mean, 2)} off CFD and its median drag error is ${f.pct(v5.cd.median_abs_rel)}${v45 ? `; on the ${v45.n} verified designs both were scored on its drag is within ${f.pct(v45.b, 2)} on average, against ${f.pct(v45.a, 2)} for v4` : ""}.` : ""}</p></div></section>
+        <ul class="nf-notes">
+          <li><b class="nf-screen">Emulator.</b> Inside a parametric family it gives lift and drag almost exactly; on our ${ve.n} CFD verified designs its drag is within ${f.pct(ve.cd.mean_abs_rel, 2)} on average. The field model is what shows the flow, and the only model for shapes outside a family.</li>
+          ${v2sp ? `<li><b class="nf-neural">v2.</b> Since 30 October it predicts the pressure on the section from point sets mixed like its training batches (every surface node plus random volume nodes, 32,000 in all): the same weights gave a median drag error of ${f.pct(v2sp.cd.median_abs_rel)} instead of ${f.pct(v2.cd.median_abs_rel)}.</li>` : ""}
+          ${v3 && v3sp ? `<li><b class="nf-neural">v3</b>, in production from 12 to 16 November, was trained on point sets with a random share of surface nodes, so one pass over the whole mesh already gives ${f.pct(v3.cd.median_abs_rel)}; with the surface pass its fields are ${f.pct(v3sp.field_mean, 2)} off CFD${VE.v3sp && VE.v2sp ? ` and its drag is within ${f.pct(VE.v3sp.summary.cd_mean_abs_rel24 ?? VE.v3sp.summary.cd_mean_abs_rel, 2)} on the 24 verified designs of the gates, against ${f.pct(VE.v2sp.summary.cd_mean_abs_rel24 ?? VE.v2sp.summary.cd_mean_abs_rel, 2)} for v2` : ""}.</li>` : ""}
+          ${v4 ? `<li><b class="nf-neural">v4</b>, in production from 16 November to 1 December, is the v3 recipe trained for 200 epochs instead of 100. It screens in one pass over the whole mesh, which on our verified designs beats its own surface pass. On the benchmark its fields are ${f.pct(v4.field_mean, 2)} off CFD and its median drag error is ${f.pct(v4.cd.median_abs_rel)}${VE.v4 && VE.v3sp ? `; on the 24 designs both versions were checked on its drag is within ${f.pct(VE.v4.summary.cd_mean_abs_rel24 ?? VE.v4.summary.cd_mean_abs_rel, 2)}, against ${f.pct(VE.v3sp.summary.cd_mean_abs_rel24 ?? VE.v3sp.summary.cd_mean_abs_rel, 2)} for v3` : ""}.</li>` : ""}
+          ${v5 ? `<li><b class="nf-neural">v5</b>, in production since 1 December, is v4 fine tuned for 40 epochs with 32 CFD cases of our own in the corner where v4 was weak (high camber placed far forward, top of the Reynolds range). On the benchmark its fields are ${f.pct(v5.field_mean, 2)} off CFD and its median drag error is ${f.pct(v5.cd.median_abs_rel)}${v45 ? `; on the ${v45.n} verified designs both were scored on its drag is within ${f.pct(v45.b, 2)} on average, against ${f.pct(v45.a, 2)} for v4` : ""}.</li>` : ""}
+        </ul></div></section>
       <section class="nf-card nf-col-6"><div class="nf-card-head"><div class="nf-card-title">Where the field model's drag error comes from</div></div>
         <div class="nf-card-body"><div id="dragParts"></div><p class="nf-note">Median signed error of each part of the drag on the test cases. Friction is ${f.pct(v1.cd_viscous ? 0.68 : 0, 0)} of the true drag.</p></div></section>
       <section class="nf-card nf-col-6"><div class="nf-card-head"><div class="nf-card-title">Velocity error by distance from the wall</div></div>
@@ -883,7 +898,7 @@
   }
   function load3d(cb) {
     if (window.NF_3D) return cb();
-    loadScript("data/view3d.js", cb, () => mount(`<div class="nf-callout">The 3D data is not in this build. Run <code>scripts/build_view3d.py</code>, then reload.</div>`));
+    loadScript("data/view3d.js?v=" + (D.stamp || D.built), cb, () => mount(`<div class="nf-callout">The 3D data is not in this build. Run <code>scripts/build_view3d.py</code>, then reload.</div>`));
   }
   /* a car's meshes live in their own file (every feature of the CFD surface); fetch it the first time */
   function loadParts(it, cb) {
@@ -1228,6 +1243,14 @@
   document.getElementById("emuTag").textContent = `Emulator ${emuVer}`;
   if (D.field_models && D.field_models.production) document.getElementById("surrogateTag").textContent = D.field_models.production + " in production";
   else if (D.evals.v2) document.getElementById("surrogateTag").textContent = "v1 · v2 candidate";
+  /* small screens: the sidebar is a drawer, opened from the menu button and closed by any link, the scrim or Escape */
+  const appEl = document.getElementById("app"), menuBtn = document.getElementById("menuBtn"), scrim = document.getElementById("scrim");
+  const setNav = open => { if (!appEl) return; appEl.classList.toggle("is-nav-open", open); if (menuBtn) menuBtn.setAttribute("aria-expanded", String(open)); };
+  if (menuBtn) menuBtn.addEventListener("click", () => setNav(!appEl.classList.contains("is-nav-open")));
+  if (scrim) scrim.addEventListener("click", () => setNav(false));
+  document.querySelectorAll("#nav a").forEach(a => a.addEventListener("click", () => setNav(false)));
+  window.addEventListener("keydown", e => { if (e.key === "Escape") setNav(false); });
+  window.addEventListener("hashchange", () => setNav(false));
   window.addEventListener("hashchange", route);
   route();
 })();
