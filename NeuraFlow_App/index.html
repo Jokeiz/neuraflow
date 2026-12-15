@@ -4,8 +4,8 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <title>NeuraFlow · Real-Time Neural PDE Simulation in the Browser</title>
-<meta name="theme-color" content="#090d13" />
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' x2='1' y1='0' y2='1'%3E%3Cstop offset='0' stop-color='%234ff0d8'/%3E%3Cstop offset='1' stop-color='%239d8cff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='.5' y='.5' width='33' height='33' rx='9' fill='%230e131b'/%3E%3Cpath d='M6 18.5c3.5-6 10.5-8 16.5-6.3 2.6.7 4.5 2 5.5 3.3-1.6.5-4.2.9-7.2.9-5.4 0-10.6-.2-14.8 2.1z' fill='url(%23g)'/%3E%3Cpath d='M5 23c5-2.2 11-2.6 17-1.6M8 26.5c4-1.2 9-1.3 13.5-.6' stroke='%2339e1c9' stroke-opacity='.6' stroke-width='1.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
+<meta name="theme-color" content="#0c0e11" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Crect x='.5' y='.5' width='33' height='33' rx='8' fill='%231b1f24'/%3E%3Cpath d='M6 18.5c3.5-6 10.5-8 16.5-6.3 2.6.7 4.5 2 5.5 3.3-1.6.5-4.2.9-7.2.9-5.4 0-10.6-.2-14.8 2.1z' fill='%233ec6b2'/%3E%3Cpath d='M5 23c5-2.2 11-2.6 17-1.6M8 26.5c4-1.2 9-1.3 13.5-.6' stroke='%23edeef0' stroke-opacity='.4' stroke-width='1.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
 <meta name="description" content="A real-time, in-browser PDE simulator: classical WebGPU compute solver running alongside a Fourier neural-operator-style surrogate. Heat · Wave · 2D Navier–Stokes." />
 <style>
   /* =========================================================================
@@ -380,17 +380,17 @@
 
   <!-- ====================== TOP BAR ====================== -->
   <header class="top">
-    <div class="brand">NEURAFLOW<span class="dot">·</span>LIVE<span class="dot">·</span>LAB</div>
+    <div class="brand"><span class="brand-name">NeuraFlow</span><span class="brand-sub">Live lab</span></div>
 
     <div class="seg" id="eqPicker" title="Choose the PDE">
-      <button data-eq="heat" class="on">HEAT</button>
-      <button data-eq="wave">WAVE</button>
-      <button data-eq="ns">FLUID</button>
+      <button data-eq="heat" class="on">Heat</button>
+      <button data-eq="wave">Wave</button>
+      <button data-eq="ns">Fluid</button>
     </div>
 
     <div class="seg" id="modePicker" title="Solver vs neural surrogate">
-      <button data-mode="solver" class="on">SOLVER</button>
-      <button data-mode="surrogate">SURROGATE</button>
+      <button data-mode="solver" class="on">Solver</button>
+      <button data-mode="surrogate">Surrogate</button>
       <button data-mode="split">A | B</button>
     </div>
 
@@ -447,9 +447,9 @@
     <section data-show="ns">
       <h3>Render</h3>
       <div class="seg v" id="nsRender">
-        <button data-nsr="dye" class="on">DYE</button>
-        <button data-nsr="vort">VORTICITY</button>
-        <button data-nsr="speed">SPEED</button>
+        <button data-nsr="dye" class="on">Dye</button>
+        <button data-nsr="vort">Vorticity</button>
+        <button data-nsr="speed">Speed</button>
       </div>
       <div class="note" style="margin-top:6px">
         <b>Dye</b>: passive scalar advected by the flow (what you usually inject).
@@ -505,9 +505,9 @@
     <section>
       <h3>Tools</h3>
       <div class="seg v" id="toolPicker" style="margin-bottom:10px">
-        <button data-tool="source" class="on">SOURCE</button>
-        <button data-tool="wall">WALL</button>
-        <button data-tool="erase">ERASE</button>
+        <button data-tool="source" class="on">Source</button>
+        <button data-tool="wall">Wall</button>
+        <button data-tool="erase">Erase</button>
       </div>
       <div class="row">
         <label>brush size</label>
@@ -520,10 +520,10 @@
         <span class="num" id="p_str_v">2.00</span>
       </div>
       <div class="btn-row" style="margin-top:8px">
-        <button class="btn" id="btnReset">RESET FIELD</button>
-        <button class="btn warn" id="btnClearWalls">CLEAR WALLS</button>
-        <button class="btn bad" id="btnPause">PAUSE</button>
-        <button class="btn" id="btnBench">BENCHMARK</button>
+        <button class="btn" id="btnReset">Reset field</button>
+        <button class="btn warn" id="btnClearWalls">Clear walls</button>
+        <button class="btn bad" id="btnPause">Pause</button>
+        <button class="btn" id="btnBench">Benchmark</button>
       </div>
       <div class="note" id="benchOut" style="margin-top:10px;line-height:1.55">
         Times the solver and the surrogate against each other at matched physical
@@ -535,19 +535,19 @@
       <h3>Benchmarks</h3>
       <div class="note">Canonical validation cases from the CFD / PDE literature.</div>
       <div class="btn-row" style="margin-top:10px">
-        <button class="btn" data-preset="gaussian">HEAT · GAUSSIAN</button>
-        <button class="btn" data-preset="hotspot">HEAT · HOT SPOT</button>
-        <button class="btn" data-preset="pulse">WAVE · PULSE</button>
-        <button class="btn" data-preset="cavity">FLUID · LID-DRIVEN CAVITY</button>
-        <button class="btn" data-preset="cylinder">FLUID · FLOW PAST CYLINDER</button>
-        <button class="btn" data-preset="taylorgreen">FLUID · TAYLOR–GREEN</button>
+        <button class="btn" data-preset="gaussian">Heat · Gaussian</button>
+        <button class="btn" data-preset="hotspot">Heat · hot spot</button>
+        <button class="btn" data-preset="pulse">Wave · pulse</button>
+        <button class="btn" data-preset="cavity">Fluid · lid driven cavity</button>
+        <button class="btn" data-preset="cylinder">Fluid · flow past a cylinder</button>
+        <button class="btn" data-preset="taylorgreen">Fluid · Taylor–Green</button>
       </div>
       <div class="note" style="margin-top:14px">Engineering cases. Same solver, same surrogate, real geometry.</div>
       <div class="btn-row" style="margin-top:8px">
-        <button class="btn" data-scenario="chip">CHIP · HEAT DISPERSION</button>
-        <button class="btn" data-scenario="wing">F1 WING · WAKE</button>
-        <button class="btn" data-scenario="turbine">TURBINE BLADE · CASCADE</button>
-        <button class="btn" data-scenario="hull">SHIP HULL · STREAMLINES</button>
+        <button class="btn" data-scenario="chip">Chip · heat dispersion</button>
+        <button class="btn" data-scenario="wing">F1 wing · wake</button>
+        <button class="btn" data-scenario="turbine">Turbine blade · cascade</button>
+        <button class="btn" data-scenario="hull">Ship hull · streamlines</button>
       </div>
       <div class="note" id="scenarioNote" style="margin-top:10px;line-height:1.5"></div>
       <div class="row" style="margin-top:10px">
@@ -595,9 +595,9 @@
         <code style="font-family:var(--mono);color:var(--accent)">neuraloperator</code>).
       </div>
       <div class="btn-row" style="margin-top:10px">
-        <button class="btn" id="btnPng">SNAPSHOT PNG</button>
-        <button class="btn" id="btnJson">STATE JSON</button>
-        <button class="btn" id="btnRecord">REC 200 FRAMES</button>
+        <button class="btn" id="btnPng">Snapshot PNG</button>
+        <button class="btn" id="btnJson">State JSON</button>
+        <button class="btn" id="btnRecord">Rec 200 frames</button>
       </div>
       <div class="note" id="recNote" style="margin-top:8px;color:var(--ink-faint)"></div>
     </section>
@@ -2445,7 +2445,7 @@ function wireUI() {
   if (bb) bb.addEventListener('click', () => runBenchmark(200, 20));
   $('#btnPause').addEventListener('click', e => {
     App.paused = !App.paused;
-    e.target.textContent = App.paused ? 'RESUME' : 'PAUSE';
+    e.target.textContent = App.paused ? 'Resume' : 'Pause';
   });
   $('#openReadme').addEventListener('click', e => {
     e.preventDefault();
@@ -2493,9 +2493,9 @@ function updateRowVisibility() {
 }
 
 function refreshLabel() {
-  const eqName = { heat: 'HEAT EQUATION', wave: 'WAVE EQUATION',
-    ns: 'NAVIER–STOKES (' + ({ vort: 'VORTICITY', speed: 'SPEED' }[App.nsRender] || 'DYE') + ')' }[App.eq];
-  const modeName = { solver: 'CLASSICAL', surrogate: 'SPECTRAL SURROGATE', split: 'CLASSICAL  |  SURROGATE' }[App.mode];
+  const eqName = { heat: 'Heat equation', wave: 'Wave equation',
+    ns: 'Navier–Stokes, ' + ({ vort: 'vorticity', speed: 'speed' }[App.nsRender] || 'dye') }[App.eq];
+  const modeName = { solver: 'Solver', surrogate: 'Neural surrogate', split: 'Solver  |  surrogate' }[App.mode];
   $('#stageLabel').textContent = `${modeName} · ${eqName}`;
 }
 

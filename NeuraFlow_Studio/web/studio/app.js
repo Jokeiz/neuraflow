@@ -9,7 +9,7 @@
   const studies = Object.fromEntries(D.studies.map(s => [s.id, s]));
   const emuVer = (D.emulator.name.match(/v\d+$/) || ["v2"])[0];
   const FIELD_RUNS = { v1: "v1", "ft-wall-e100": "v2", "ft-mix-e100": "v3", "ft-mix-e200": "v4", "ft-v5-corner-e40": "v5", "ft-force-l1-e40": "force loss, rejected", "ft-cont-l1-e40": "control, rejected" };
-  const C = { screen: "#39e1c9", neural: "#9d8cff", cfd: "#f3b84a", info: "#5aa8ff", muted: "#4b5564", grey: "#8a93a3", v3: "#ff7eb6", v4: "#9be15d", v5: "#f78c6c" };
+  const C = { screen: "#3ec6b2", neural: "#9a8cf0", cfd: "#e3a740", info: "#5b9cf0", muted: "#3a4048", grey: "#8f959e", v3: "#d77aa6", v4: "#8bbf5c", v5: "#e88a5e" };
   /* the field model the Studio screens with, and the evaluation key of the inference it screens with:
      "v3sp" is v3 with the matched surface pass, "v4" and "v5" are one pass over the whole mesh */
   const PROD = (D.field_models && D.field_models.production) || "v2";
@@ -86,8 +86,8 @@
         <section class="nf-card is-hero nf-col-12">
           <div class="hero">
             <div>
-              <div class="nf-row nf-wrap">${tag("is-screen", `Emulator ${emuVer} · in browser`)}${tag("is-neural", "Field model " + PROD)}${tag("is-cfd", "OpenFOAM v2112 verified")}</div>
-              <h2 style="margin-top:14px">Search thousands of aerofoils in seconds.<br><em>Recommend only what CFD confirms.</em></h2>
+              <div class="hero-meta"><span><i class="dot dot-screen"></i>Emulator ${esc(emuVer)}, in the browser</span><span><i class="dot dot-neural"></i>Field model ${esc(PROD)}</span><span><i class="dot dot-cfd"></i>OpenFOAM v2112 verifies</span></div>
+              <h2 style="margin-top:16px">Search thousands of aerofoils in seconds.<br><em>Recommend only what CFD confirms.</em></h2>
               <p>A Gaussian process emulator scores each design in about a millisecond, an optimiser steers the search, the neural field model shows the flow, and OpenFOAM verifies the shortlist with the benchmark's own setup.</p>
               <div class="nf-row"><a class="nf-btn" href="#/explore">Explore designs</a><a class="nf-btn is-ghost" href="#/studies/${A.neu ? A.neu.id : ""}">See the latest study</a></div>
             </div>
@@ -151,7 +151,7 @@
               const what = e.cd.median_abs_rel != null ? `fields ${f.pct(e.field_mean, 2)} · drag median error ${f.pct(e.cd.median_abs_rel)}` : `fields ${f.pct(e.field_mean, 2)} · drag R² ${e.cd.r2.toFixed(2)}`;
               return `<li><span class="dot dot-neural"></span><div style="flex:1"><div class="nf-strong">Field model ${k}${key.endsWith("sp") ? " + surface pass" : ""}</div><div class="nf-small nf-muted">${what}</div></div>${tag(prod ? "is-neural" : "is-plain", prod ? "production" : "retired")}</li>`;
             }).join("")}
-            <li><span class="dot" style="background:#5aa8ff"></span><div style="flex:1"><div class="nf-strong">Car drag v2</div><div class="nf-small nf-muted">R² ${D.cars ? D.cars.test.blend.r2.toFixed(3) : "–"} · bounds hold ${D.cars ? f.pct(D.cars.test.blend.interval_coverage) : "–"}</div></div>${tag("is-plain", "DrivAerNet++")}</li>
+            <li><span class="dot" style="background:var(--nf-info)"></span><div style="flex:1"><div class="nf-strong">Car drag v2</div><div class="nf-small nf-muted">R² ${D.cars ? D.cars.test.blend.r2.toFixed(3) : "–"} · bounds hold ${D.cars ? f.pct(D.cars.test.blend.interval_coverage) : "–"}</div></div>${tag("is-plain", "DrivAerNet++")}</li>
           </ul></div>
         </section>
 
@@ -517,8 +517,8 @@
               <canvas id="fCanvas" style="display:block;width:100%;image-rendering:auto"></canvas>
               <canvas id="fParticles" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></canvas>
               <svg id="fFoil" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></svg>
-              <div style="position:absolute;right:14px;bottom:12px;width:240px;padding:10px 12px;border-radius:10px;background:rgba(9,13,19,.78);border:1px solid var(--nf-line);backdrop-filter:blur(6px)" id="fBar"></div>
-              <div style="position:absolute;left:14px;top:12px;padding:10px 12px;border-radius:10px;background:rgba(9,13,19,.78);border:1px solid var(--nf-line);backdrop-filter:blur(6px)" id="fNums"></div>
+              <div style="position:absolute;right:14px;bottom:12px;width:240px;padding:10px 12px;border-radius:8px;background:rgba(17,19,23,.88);border:1px solid var(--nf-line-2)" id="fBar"></div>
+              <div style="position:absolute;left:14px;top:12px;padding:10px 12px;border-radius:8px;background:rgba(17,19,23,.88);border:1px solid var(--nf-line-2)" id="fNums"></div>
             </div></div></section>
           <section class="nf-card nf-col-7"><div class="nf-card-head"><div class="nf-card-title">Pressure along the section</div><div class="nf-spacer"></div>
             <div class="nf-legend"><span><i style="background:${C.cfd}"></i>CFD</span>${srcKeys.filter(k => k !== "cfd").map(k => `<span><i style="background:${keyCol(k)}"></i>${keyName(k)}</span>`).join("")}</div></div>
@@ -548,7 +548,7 @@
         svg.setAttribute("viewBox", `0 0 ${g.w} ${g.h}`); svg.setAttribute("preserveAspectRatio", "none");
         const X = x => (x - g.x0) / (g.x1 - g.x0) * g.w, Y = y => (g.y1 - y) / (g.y1 - g.y0) * g.h;
         const loop = NACA.coordinates(P.digits).loop;
-        svg.innerHTML = `<path d="M${loop.map(p => `${X(p.x).toFixed(2)},${Y(p.y).toFixed(2)}`).join("L")}Z" fill="#0d121a" stroke="#9ff6ea" stroke-width="0.9" vector-effect="non-scaling-stroke"/>`;
+        svg.innerHTML = `<path d="M${loop.map(p => `${X(p.x).toFixed(2)},${Y(p.y).toFixed(2)}`).join("L")}Z" fill="#1b1f24" stroke="#c9ced5" stroke-width="0.9" vector-effect="non-scaling-stroke"/>`;
         const diffOf = flowState.src === "cfd" ? srcKeys[srcKeys.length - 1] : flowState.src;
         const d = digitsLabel(P), shown = flowState.field === "diff" ? `${keyName(diffOf)} minus CFD, pressure coefficient` : keyName(flowState.src);
         document.getElementById("fTitle").textContent = `${d} · ${P.aoa.toFixed(2)}° · Re 3.0 M · ${shown}`;
@@ -559,7 +559,7 @@
         const vcol = { v1: C.neural, v2: C.screen, v3: C.v3, v4: C.v4, v5: C.v5 };
         VERSIONS.filter(r => row(r)).forEach(r => nums.push([r, row(r).cl, row(r).cd, vcol[r]]));
         document.getElementById("fNums").innerHTML = `<table class="nf-small" style="border-spacing:10px 2px;margin:-2px -10px">${nums.map(([n, cl, cd, c]) =>
-          `<tr><td style="color:${c};font:600 11px var(--nf-mono)">${n}</td><td class="nf-num">Cl ${f.cl(cl)}</td><td class="nf-num">Cd ${f.cd(cd)}</td></tr>`).join("")}</table>`;
+          `<tr><td style="color:${c};font:600 12px var(--nf-sans)">${n}</td><td class="nf-num">Cl ${f.cl(cl)}</td><td class="nf-num">Cd ${f.cd(cd)}</td></tr>`).join("")}</table>`;
         if (particles) { particles.stop(); particles = null; }
         if (flowState.particles) particles = NFFields.Particles(document.getElementById("fParticles"), P, S, { count: 1500 });
         const markers = [];
@@ -775,7 +775,7 @@
               </div>
               <div class="polar-grid" style="margin-top:16px;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)">
                 <div><div class="nf-kpi-label">Every design screened, lift against drag</div><div id="rCloud"></div></div>
-                <div><div class="nf-kpi-label">Best design so far</div><div id="rFoil"></div><div class="nf-small nf-mono" id="rBest" style="margin-top:6px;color:var(--nf-text-2)"></div>
+                <div><div class="nf-kpi-label">Best design so far</div><div id="rFoil"></div><div class="nf-small nf-num" id="rBest" style="margin-top:8px;color:var(--nf-text-2);line-height:1.6"></div>
                   <div class="nf-kpi-label" style="margin-top:12px">Best value as the search goes</div><div id="rHist"></div></div>
               </div>
             </div></section>
@@ -1104,7 +1104,7 @@
             <div class="nf-seg" id="wAuto" style="margin-left:8px"><button data-a="1">Turn</button><button data-a="0">Still</button></div></div>
             <div class="nf-card-body">
               <div style="position:relative;height:400px;border-radius:10px;overflow:hidden;border:1px solid var(--nf-line)"><canvas id="wCanvas" style="width:100%;height:100%;display:block"></canvas>
-                <div style="position:absolute;left:12px;bottom:10px;padding:6px 10px;border-radius:8px;background:rgba(9,13,19,.72);border:1px solid var(--nf-line);font-size:11.5px;line-height:1.45">
+                <div style="position:absolute;left:12px;bottom:10px;padding:6px 10px;border-radius:8px;background:rgba(17,19,23,.88);border:1px solid var(--nf-line-2);font-size:12px;line-height:1.45">
                   <b>Colour: local loading c·cl / mean chord</b><br><span class="nf-muted">lines: the trailing vortex legs and streamlines wrapping round the tip vortices</span></div></div>
               <div class="big-readout" style="margin-top:10px;grid-template-columns:repeat(4,1fr)">
                 <div class="cell"><div class="nf-kpi-label">Incidence for this lift</div><div class="nf-kpi-value" id="o_a"></div></div>
@@ -1164,7 +1164,8 @@
       viewer3d.addMesh({ pos: s.q, idx: Uint32Array.from(m.skin.idx), lo: s.lo, hi: s.hi, vals: Float32Array.from(m.skin.val), stops: LOADMAP, mapName: "wingload", lit: true });
       if (m.lines.length) {
         const l = quant(m.lines);
-        viewer3d.addMesh({ pos: l.q, idx: null, lo: l.lo, hi: l.hi, vals: new Float32Array(m.lines.length).fill(0.78), stops: MAPS3D.speed, mapName: "speed", lit: false, reflect: false });
+        /* the vortex legs and tip streamlines in a quiet grey, so the loading colours on the wing carry the picture */
+        viewer3d.addMesh({ pos: l.q, idx: null, lo: l.lo, hi: l.hi, vals: new Float32Array(m.lines.length).fill(0.5), stops: [[0, "#9aa1aa"], [1, "#9aa1aa"]], mapName: "wingline", lit: false, reflect: false });
       }
       if (!framed) {
         /* the camera looks from upstream and above, a little to one side; the floor sits a tenth of the span
@@ -1185,7 +1186,7 @@
       NFChart.plot(document.getElementById("w_load"), { height: 220, series: [{ points: load, color: C.screen, width: 2 }, { points: ell, color: C.grey, width: 1.2, dash: "3 4", glow: false }],
         x: { label: "spanwise position, tip at 1", min: 0, max: 1 }, y: { label: "c·cl / mean chord", min: 0 } });
       const ae = half.map(i => [S.eta[i], S.aeff[i]]);
-      const bad = half.filter(i => !S.inRange[i]).map(i => ({ x: S.eta[i], y: S.aeff[i], color: "#ff6b6b", r: 4 }));
+      const bad = half.filter(i => !S.inRange[i]).map(i => ({ x: S.eta[i], y: S.aeff[i], color: "#ec6a7a", r: 4 }));
       NFChart.plot(document.getElementById("w_aeff"), { height: 220, series: [{ points: ae, color: C.cfd, width: 2 }], markers: bad,
         hlines: [{ y: 15, color: C.cfd, label: "end of the data" }], x: { label: "spanwise position, tip at 1", min: 0, max: 1 }, y: { label: "degrees" } });
     }

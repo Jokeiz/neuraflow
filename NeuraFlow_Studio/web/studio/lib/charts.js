@@ -1,4 +1,4 @@
-/* Small SVG charts in the design system's language: hairline axes, quiet grid, glowing series,
+/* Small SVG charts in the design system's language: hairline axes, quiet grid, crisp series (a glow only if asked),
    uncertainty bands, highlighted points and a shared tooltip. No dependencies. */
 (function (global) {
   "use strict";
@@ -103,8 +103,8 @@
     (o.bands || []).forEach((b, i) => {
       const gid = `${id}band${i}`;
       const lg = el("linearGradient", { id: gid, x1: 0, x2: 0, y1: 0, y2: 1 }, defs);
-      el("stop", { offset: "0%", "stop-color": b.color, "stop-opacity": b.opacity ?? 0.22 }, lg);
-      el("stop", { offset: "100%", "stop-color": b.color, "stop-opacity": (b.opacity ?? 0.22) * 0.55 }, lg);
+      el("stop", { offset: "0%", "stop-color": b.color, "stop-opacity": (b.opacity ?? 0.22) * 0.8 }, lg);
+      el("stop", { offset: "100%", "stop-color": b.color, "stop-opacity": (b.opacity ?? 0.22) * 0.8 }, lg);
       const top = b.points.map(p => `${X(p[0])},${Y(p[2])}`), bot = b.points.slice().reverse().map(p => `${X(p[0])},${Y(p[1])}`);
       el("path", { class: "nf-band", d: "M" + top.join("L") + "L" + bot.join("L") + "Z", fill: `url(#${gid})` }, plotG);
     });
@@ -114,12 +114,12 @@
       if (s.fill) {
         const gid = `${id}fill${i}`;
         const lg = el("linearGradient", { id: gid, x1: 0, x2: 0, y1: 0, y2: 1 }, defs);
-        el("stop", { offset: "0%", "stop-color": s.color, "stop-opacity": 0.22 }, lg);
+        el("stop", { offset: "0%", "stop-color": s.color, "stop-opacity": 0.14 }, lg);
         el("stop", { offset: "100%", "stop-color": s.color, "stop-opacity": 0 }, lg);
         el("path", { d: d + `L${X(s.points[s.points.length - 1][0])},${H - m.b}L${X(s.points[0][0])},${H - m.b}Z`, fill: `url(#${gid})` }, plotG);
       }
       el("path", { class: "nf-series", d, stroke: s.color, "stroke-width": s.width || 1.8, "stroke-dasharray": s.dash || null,
-        filter: s.glow === false ? null : `url(#${id}glow)`, opacity: s.opacity ?? 1 }, plotG);
+        filter: s.glow === true ? `url(#${id}glow)` : null, opacity: s.opacity ?? 1 }, plotG);
     });
     (o.markers || []).forEach(p => {
       const cx = X(p.x), cy = Y(p.y), r = p.r || 4;
@@ -158,8 +158,8 @@
     rows.forEach((r, i) => {
       const y = i * rowH + 4;
       const t = el("text", { x: lw - 10, y: y + rowH / 2 + 2, "text-anchor": "end" }, svg); t.textContent = r.label;
-      el("rect", { x: lw, y: y + 5, width: W - lw - 70, height: rowH - 12, rx: 4, fill: "var(--nf-bg-4)" }, svg);
-      el("rect", { x: lw, y: y + 5, width: Math.max(2, (W - lw - 70) * r.value / max), height: rowH - 12, rx: 4, fill: r.color || "var(--nf-screen)", opacity: 0.9 }, svg);
+      el("rect", { x: lw, y: y + 6, width: W - lw - 70, height: rowH - 14, rx: 3, fill: "var(--nf-bg-3)" }, svg);
+      el("rect", { x: lw, y: y + 6, width: Math.max(2, (W - lw - 70) * r.value / max), height: rowH - 14, rx: 3, fill: r.color || "var(--nf-screen)", opacity: 0.85 }, svg);
       const v = el("text", { x: W - 62, y: y + rowH / 2 + 2 }, svg); v.textContent = r.note ?? r.value;
       v.style.fill = "var(--nf-text-2)";
     });
@@ -176,21 +176,21 @@
     const svg = el("svg", { class: "nf-chart", viewBox: `0 0 ${W} ${H}`, width: W, height: H }, container);
     const id = "a" + (++uid), defs = el("defs", {}, svg);
     const lg = el("linearGradient", { id: id + "f", x1: 0, x2: 1, y1: 0, y2: 0 }, defs);
-    el("stop", { offset: "0%", "stop-color": "#39e1c9", "stop-opacity": 0.32 }, lg);
-    el("stop", { offset: "55%", "stop-color": "#1a2a3a", "stop-opacity": 0.55 }, lg);
-    el("stop", { offset: "100%", "stop-color": "#9d8cff", "stop-opacity": 0.22 }, lg);
+    el("stop", { offset: "0%", "stop-color": "#3ec6b2", "stop-opacity": 0.16 }, lg);
+    el("stop", { offset: "55%", "stop-color": "#3ec6b2", "stop-opacity": 0.09 }, lg);
+    el("stop", { offset: "100%", "stop-color": "#3ec6b2", "stop-opacity": 0.05 }, lg);
     const f = el("filter", { id: id + "g", x: "-10%", y: "-30%", width: "120%", height: "160%" }, defs);
     el("feGaussianBlur", { stdDeviation: 3.5, result: "b" }, f);
     const mg = el("feMerge", {}, f); el("feMergeNode", { in: "b" }, mg); el("feMergeNode", { in: "SourceGraphic" }, mg);
     for (let i = 1; i <= 4; i++) {        /* faint streamlines for depth */
       const yy = H / 2 + (i % 2 ? -1 : 1) * (18 + 14 * Math.floor((i - 1) / 2)) * (H / 200);
       el("path", { d: `M0,${yy} C${W * 0.3},${yy} ${W * 0.4},${yy + (i % 2 ? -10 : 10)} ${W * 0.55},${yy + (i % 2 ? -8 : 6)} S${W * 0.85},${yy} ${W},${yy}`,
-        fill: "none", stroke: "rgba(57,225,201,0.10)", "stroke-width": 1 }, svg);
+        fill: "none", stroke: "rgba(255,255,255,0.06)", "stroke-width": 1 }, svg);
     }
-    if (o.chord !== false) el("line", { x1: X(0), x2: X(1), y1: Y(0), y2: Y(0), stroke: "rgba(148,170,200,0.25)", "stroke-dasharray": "3 4" }, svg);
+    if (o.chord !== false) el("line", { x1: X(0), x2: X(1), y1: Y(0), y2: Y(0), stroke: "rgba(255,255,255,0.16)", "stroke-dasharray": "3 4" }, svg);
     const d = "M" + loop.map(p => `${X(p.x).toFixed(2)},${Y(p.y).toFixed(2)}`).join("L") + "Z";
-    el("path", { d, fill: `url(#${id}f)`, stroke: o.stroke || "#7ff0de", "stroke-width": 1.4, filter: o.glow === false ? null : `url(#${id}g)` }, svg);
-    if (o.meanLine) el("path", { d: "M" + o.meanLine.map(p => `${X(p.x)},${Y(p.y)}`).join("L"), fill: "none", stroke: "rgba(243,184,74,0.75)", "stroke-width": 1, "stroke-dasharray": "2 3" }, svg);
+    el("path", { d, fill: `url(#${id}f)`, stroke: o.stroke || "#d9dde2", "stroke-width": 1.3, filter: o.glow === true ? `url(#${id}g)` : null }, svg);
+    if (o.meanLine) el("path", { d: "M" + o.meanLine.map(p => `${X(p.x)},${Y(p.y)}`).join("L"), fill: "none", stroke: "rgba(227,167,64,0.8)", "stroke-width": 1, "stroke-dasharray": "2 3" }, svg);
     return { svg, X, Y };
   }
 

@@ -45,7 +45,7 @@ LAB_CAND_NEW = "    // NeuraFlow ships the 64 x 64 heat and wave networks only: 
 LAB_EP_OLD = "      try {\n        session = await ort.InferenceSession.create(c.file, { executionProviders: ['webgpu', 'wasm'] });\n      } catch (e1) {\n        session = await ort.InferenceSession.create(c.file, { executionProviders: ['wasm'] });\n      }\n"
 LAB_EP_NEW = "      // ort.min.js 1.19 ships no WebGPU provider: asking for it only printed a warning (December 2026)\n      session = await ort.InferenceSession.create(c.file, { executionProviders: ['wasm'] });\n"
 LAB_TITLE_OLD = '<title>NeuraFlow · Real-Time Neural PDE Simulation in the Browser</title>'
-LAB_TITLE_NEW = '<title>NeuraFlow · Real-Time Neural PDE Simulation in the Browser</title>\n<meta name="theme-color" content="#090d13" />\n<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 34 34\'%3E%3Cdefs%3E%3ClinearGradient id=\'g\' x1=\'0\' x2=\'1\' y1=\'0\' y2=\'1\'%3E%3Cstop offset=\'0\' stop-color=\'%234ff0d8\'/%3E%3Cstop offset=\'1\' stop-color=\'%239d8cff\'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x=\'.5\' y=\'.5\' width=\'33\' height=\'33\' rx=\'9\' fill=\'%230e131b\'/%3E%3Cpath d=\'M6 18.5c3.5-6 10.5-8 16.5-6.3 2.6.7 4.5 2 5.5 3.3-1.6.5-4.2.9-7.2.9-5.4 0-10.6-.2-14.8 2.1z\' fill=\'url(%23g)\'/%3E%3Cpath d=\'M5 23c5-2.2 11-2.6 17-1.6M8 26.5c4-1.2 9-1.3 13.5-.6\' stroke=\'%2339e1c9\' stroke-opacity=\'.6\' stroke-width=\'1.4\' fill=\'none\' stroke-linecap=\'round\'/%3E%3C/svg%3E" />'
+LAB_TITLE_NEW = '<title>NeuraFlow · Real-Time Neural PDE Simulation in the Browser</title>\n<meta name="theme-color" content="#0c0e11" />\n<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 34 34\'%3E%3Crect x=\'.5\' y=\'.5\' width=\'33\' height=\'33\' rx=\'8\' fill=\'%231b1f24\'/%3E%3Cpath d=\'M6 18.5c3.5-6 10.5-8 16.5-6.3 2.6.7 4.5 2 5.5 3.3-1.6.5-4.2.9-7.2.9-5.4 0-10.6-.2-14.8 2.1z\' fill=\'%233ec6b2\'/%3E%3Cpath d=\'M5 23c5-2.2 11-2.6 17-1.6M8 26.5c4-1.2 9-1.3 13.5-.6\' stroke=\'%23edeef0\' stroke-opacity=\'.4\' stroke-width=\'1.4\' fill=\'none\' stroke-linecap=\'round\'/%3E%3C/svg%3E" />'
 LAB_ICON = LAB_TITLE_NEW.split('href="', 1)[1].rsplit('"', 1)[0]   # the favicon's data URI
 LAB_LANDING_OLD = '<div class="abstract" id="abstract">\n  <div class="card">\n    <h1>NeuraFlow</h1>\n    <div class="sub">Real-time neural PDE simulation in the browser · WebGPU solver × Fourier neural operator</div>\n    <p>A working three-layer demonstration of AI-for-science deployment: a classical Navier–Stokes\n       / heat / wave solver runs as <b>WebGPU compute shaders</b> on your GPU; a\n       <b>Fourier Neural Operator</b> trained in PyTorch on the solver\'s own output predicts the same\n       physics in a single forward pass via <b>ONNX Runtime Web</b>; both render side-by-side with\n       live quantitative error.</p>\n    <div class="math">∂u/∂t + (u·∇)u = −∇p + ν ∇²u,&nbsp;&nbsp;∇·u = 0</div>\n    <div class="pillars">\n      <div class="pillar"><h3>Solver</h3><p>Stam-style operator splitting, Jacobi pressure projection, semi-Lagrangian advection — running entirely on GPU storage buffers.</p></div>\n      <div class="pillar"><h3>Surrogate</h3><p>FNO trained at 64² on solver-generated trajectories; deployed as ONNX and run by ONNX Runtime Web on WebAssembly.</p></div>\n      <div class="pillar"><h3>Validation</h3><p>Live L² error against analytic Gaussian, mass conservation, Reynolds / Peclet diagnostics, recorded trajectory export.</p></div>\n    </div>\n    <p class="cite">Refs: Stam (SIGGRAPH 1999) · Harris (GPU Gems 2004) · Li et al., Fourier Neural Operator (2020) · Kovachki et al., Neural Operator survey (2023). WebGPU via W3C draft spec, ONNX Runtime Web 1.19.</p>\n    <div class="actions">\n      <button class="btn" id="closeAbstract">ENTER THE LIVE LAB →</button>\n      <a class="btn" href="benchmark.html" style="text-decoration:none;margin-left:10px;display:inline-block">BENCHMARK VALIDATION · AirfRANS →</a>\n      <a class="btn" href="/studio/" style="text-decoration:none;margin-left:10px;display:inline-block">NEURAFLOW STUDIO · 3D CARS AND WINGS →</a>\n    </div>\n  </div>\n</div>'
 LAB_LANDING_NEW = '<div class="abstract" id="abstract">\n  <div class="card nf-landing" role="dialog" aria-labelledby="nfLandingTitle">\n    <div class="nf-landing-head">\n      <div class="nf-landing-mark" aria-hidden="true"></div>\n      <div>\n        <h1 id="nfLandingTitle">NeuraFlow</h1>\n        <div class="sub">Real-time neural PDE simulation in the browser</div>\n      </div>\n    </div>\n    <p class="nf-landing-lead">Fast neural models screen, CFD verifies. This is the <b>live lab</b>: heat, waves and fluid\n       solved on your graphics card through <b>WebGPU</b>, with trained <b>Fourier neural operators</b> forecasting the\n       same field beside the solver. <b>NeuraFlow Studio</b> takes the idea to real design: aerofoils, finite wings and\n       cars, with every recommended design checked by OpenFOAM.</p>\n    <div class="nf-landing-stats">\n      <div><b>≈250,000×</b><span>the emulator against CFD held to the same drag accuracy</span></div>\n      <div><b>38</b><span>designs verified with OpenFOAM; every recommendation is one of them</span></div>\n      <div><b>2.5%</b><span>mean error of the total drag of 150 cars the model never saw</span></div>\n      <div><b>0.0052</b><span>the lab\'s fluid network design on the public FNO benchmark (FNO 2D: 0.0128)</span></div>\n    </div>\n    <div class="actions">\n      <button class="btn" id="closeAbstract">Enter the live lab →</button>\n      <a class="btn" href="/studio/">Open NeuraFlow Studio →</a>\n    </div>\n    <nav class="nf-landing-links" aria-label="More of NeuraFlow">\n      <a href="/studio/#/view3d">3D car viewer</a>\n      <a href="/studio/#/wings">3D wings</a>\n      <a href="/studio/#/studies">Design studies</a>\n      <a href="benchmark.html">Benchmark validation · AirfRANS</a>\n      <a href="https://github.com/Jokeiz/neuraflow" target="_blank" rel="noopener">Code on GitHub ↗</a>\n    </nav>\n    <details class="nf-landing-more">\n      <summary>How the lab works</summary>\n      <div class="math">∂u/∂t + (u·∇)u = −∇p + ν ∇²u,&nbsp;&nbsp;∇·u = 0</div>\n      <div class="pillars">\n        <div class="pillar"><h3>Solver</h3><p>Stam-style operator splitting, Jacobi pressure projection and semi-Lagrangian advection, running entirely on GPU storage buffers.</p></div>\n        <div class="pillar"><h3>Surrogate</h3><p>FNO trained at 64² on solver-generated trajectories; deployed as ONNX and run by ONNX Runtime Web on WebAssembly.</p></div>\n        <div class="pillar"><h3>Validation</h3><p>Solvers checked against exact solutions; the heat and wave networks within 0.05% of their solvers on held out fields; the fluid design on the public FNO benchmark.</p></div>\n      </div>\n      <p class="cite">Refs: Stam (SIGGRAPH 1999) · Harris (GPU Gems 2004) · Li et al., Fourier Neural Operator (2020) · Kovachki et al., Neural Operator survey (2023). WebGPU via W3C draft spec, ONNX Runtime Web 1.19.</p>\n    </details>\n  </div>\n</div>'
@@ -87,8 +87,10 @@ LAB_UI_EDITS = [
     ("  $('#sEq').textContent = eq;\n",
      "  $('#sEq').textContent = eq === 'ns' ? 'fluid' : eq;\n"),
     ("  const eqName = { heat: 'HEAT EQUATION', wave: 'WAVE EQUATION', ns: 'NAVIER–STOKES (DYE)' }[App.eq];\n",
-     "  const eqName = { heat: 'HEAT EQUATION', wave: 'WAVE EQUATION',\n"
-     "    ns: 'NAVIER–STOKES (' + ({ vort: 'VORTICITY', speed: 'SPEED' }[App.nsRender] || 'DYE') + ')' }[App.eq];\n"),
+     "  const eqName = { heat: 'Heat equation', wave: 'Wave equation',\n"
+     "    ns: 'Navier–Stokes, ' + ({ vort: 'vorticity', speed: 'speed' }[App.nsRender] || 'dye') }[App.eq];\n"),
+    ("  const modeName = { solver: 'CLASSICAL', surrogate: 'SPECTRAL SURROGATE', split: 'CLASSICAL  |  SURROGATE' }[App.mode];\n",
+     "  const modeName = { solver: 'Solver', surrogate: 'Neural surrogate', split: 'Solver  |  surrogate' }[App.mode];\n"),
     ("    App.nsRender = b.dataset.nsr;\n    console.log('[lab] ns render mode:', App.nsRender);\n",
      "    App.nsRender = b.dataset.nsr;\n    refreshLabel();\n    console.log('[lab] ns render mode:', App.nsRender);\n"),
     # the readout was labelled an error, but it compares the forecast with the field now (the change of the field
@@ -107,6 +109,39 @@ LAB_UI_EDITS = [
      "  }\n"),
 ]
 
+# ---- 15 December 2026, second edition of the design: the controls in sentence case, like the Studio
+LAB_LABELS = [
+    ('<button data-eq="heat" class="on">HEAT</button>', '<button data-eq="heat" class="on">Heat</button>'),
+    ('<button data-eq="wave">WAVE</button>', '<button data-eq="wave">Wave</button>'),
+    ('<button data-eq="ns">FLUID</button>', '<button data-eq="ns">Fluid</button>'),
+    ('<button data-mode="solver" class="on">SOLVER</button>', '<button data-mode="solver" class="on">Solver</button>'),
+    ('<button data-mode="surrogate">SURROGATE</button>', '<button data-mode="surrogate">Surrogate</button>'),
+    ('<button data-nsr="dye" class="on">DYE</button>', '<button data-nsr="dye" class="on">Dye</button>'),
+    ('<button data-nsr="vort">VORTICITY</button>', '<button data-nsr="vort">Vorticity</button>'),
+    ('<button data-nsr="speed">SPEED</button>', '<button data-nsr="speed">Speed</button>'),
+    ('<button data-tool="source" class="on">SOURCE</button>', '<button data-tool="source" class="on">Source</button>'),
+    ('<button data-tool="wall">WALL</button>', '<button data-tool="wall">Wall</button>'),
+    ('<button data-tool="erase">ERASE</button>', '<button data-tool="erase">Erase</button>'),
+    ('id="btnReset">RESET FIELD</button>', 'id="btnReset">Reset field</button>'),
+    ('id="btnClearWalls">CLEAR WALLS</button>', 'id="btnClearWalls">Clear walls</button>'),
+    ('id="btnPause">PAUSE</button>', 'id="btnPause">Pause</button>'),
+    ("e.target.textContent = App.paused ? 'RESUME' : 'PAUSE';", "e.target.textContent = App.paused ? 'Resume' : 'Pause';"),
+    ('id="btnBench">BENCHMARK</button>', 'id="btnBench">Benchmark</button>'),
+    ('data-preset="gaussian">HEAT · GAUSSIAN</button>', 'data-preset="gaussian">Heat · Gaussian</button>'),
+    ('data-preset="hotspot">HEAT · HOT SPOT</button>', 'data-preset="hotspot">Heat · hot spot</button>'),
+    ('data-preset="pulse">WAVE · PULSE</button>', 'data-preset="pulse">Wave · pulse</button>'),
+    ('data-preset="cavity">FLUID · LID-DRIVEN CAVITY</button>', 'data-preset="cavity">Fluid · lid driven cavity</button>'),
+    ('data-preset="cylinder">FLUID · FLOW PAST CYLINDER</button>', 'data-preset="cylinder">Fluid · flow past a cylinder</button>'),
+    ('data-preset="taylorgreen">FLUID · TAYLOR–GREEN</button>', 'data-preset="taylorgreen">Fluid · Taylor–Green</button>'),
+    ('data-scenario="chip">CHIP · HEAT DISPERSION</button>', 'data-scenario="chip">Chip · heat dispersion</button>'),
+    ('data-scenario="wing">F1 WING · WAKE</button>', 'data-scenario="wing">F1 wing · wake</button>'),
+    ('data-scenario="turbine">TURBINE BLADE · CASCADE</button>', 'data-scenario="turbine">Turbine blade · cascade</button>'),
+    ('data-scenario="hull">SHIP HULL · STREAMLINES</button>', 'data-scenario="hull">Ship hull · streamlines</button>'),
+    ('id="btnPng">SNAPSHOT PNG</button>', 'id="btnPng">Snapshot PNG</button>'),
+    ('id="btnJson">STATE JSON</button>', 'id="btnJson">State JSON</button>'),
+    ('id="btnRecord">REC 200 FRAMES</button>', 'id="btnRecord">Rec 200 frames</button>'),
+]
+
 EDITS = [
     ("<title>WebGPU Physics Lab — Solver × Neural Surrogate</title>",
      "<title>NeuraFlow · Real-Time Neural PDE Simulation in the Browser</title>"),
@@ -122,7 +157,7 @@ EDITS = [
      '      <a class="btn" href="/studio/" style="text-decoration:none;'
      'margin-left:10px;display:inline-block">NEURAFLOW STUDIO · 3D CARS AND WINGS →</a>'),
     ('<div class="brand">WEBGPU<span class="dot">·</span>PHYSICS<span class="dot">·</span>LAB</div>',
-     '<div class="brand">NEURAFLOW<span class="dot">·</span>LIVE<span class="dot">·</span>LAB</div>'),
+     '<div class="brand"><span class="brand-name">NeuraFlow</span><span class="brand-sub">Live lab</span></div>'),
     ('    <div class="grow"></div>\n    <div class="badge" id="hwBadge">',
      '    <div class="grow"></div>\n'
      '    <a class="badge" href="benchmark.html" style="text-decoration:none;margin-right:10px" '
@@ -215,6 +250,7 @@ EDITS = [
     *LAB_WAVE2_EDITS,
     *LAB_DEBUG_EDITS,
     *LAB_UI_EDITS,
+    *LAB_LABELS,
     # ---- NeuraFlow design system (October 2026): look only, loaded after the lab's styles ----
     ("</style>\n</head>",
      "</style>\n<link rel=\"stylesheet\" href=\"nf-lab.css\" />\n</head>"),

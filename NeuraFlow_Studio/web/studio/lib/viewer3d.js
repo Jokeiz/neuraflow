@@ -147,11 +147,11 @@
   out vec4 o;
   void main() {
     float r = length(vQ);
-    vec3 horizon = vec3(0.028, 0.034, 0.046);   /* the background at eye level, so the floor melts into it */
+    vec3 horizon = vec3(0.030, 0.033, 0.040);   /* the background at eye level, so the floor melts into it */
     vec3 c = vec3(0.020, 0.022, 0.027) * (1.0 + 1.2 * exp(-r * r / (uR * uR * 1.6)));
     float a = 0.80;
     if (r < uR) { c = vec3(0.014, 0.015, 0.019) * (1.0 + 1.4 * exp(-r * r / (uR * uR * 0.7))); a = 0.84; }
-    c += vec3(0.25, 0.85, 0.95) * 2.2 * smoothstep(uR * 0.012, 0.0, abs(r - uR));
+    c += vec3(0.30, 0.31, 0.33) * 0.55 * smoothstep(uR * 0.010, 0.0, abs(r - uR));   /* a thin neutral turntable line */
     vec2 d = max(abs(vQ - uOff) - uHalf, 0.0);
     float sd = length(d), sc = max(uHalf.x, uHalf.y);
     c *= 1.0 - 0.78 * exp(-sd * 9.0 / sc);
@@ -170,10 +170,10 @@
   in vec2 vS; uniform float uStudio;
   out vec4 o;
   void main() {
-    if (uStudio < 0.5) { o = vec4(0.031, 0.043, 0.063, 1.0); return; }
-    vec3 top = vec3(0.006, 0.008, 0.012), mid = vec3(0.028, 0.034, 0.046);
+    if (uStudio < 0.5) { o = vec4(0.066, 0.075, 0.090, 1.0); return; }
+    vec3 top = vec3(0.007, 0.008, 0.010), mid = vec3(0.030, 0.033, 0.040);
     vec3 c = mix(mid, top, smoothstep(-0.1, 1.0, vS.y));
-    c += vec3(0.020, 0.032, 0.048) * exp(-dot(vS * vec2(0.9, 1.6), vS * vec2(0.9, 1.6)) * 1.6);
+    c += vec3(0.016, 0.019, 0.024) * exp(-dot(vS * vec2(0.9, 1.6), vS * vec2(0.9, 1.6)) * 1.6);
     o = vec4(pow(c, vec3(1.0 / 2.2)), 1.0);
   }`;
 
@@ -372,7 +372,7 @@
       const w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr);
       if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
       gl.viewport(0, 0, w, h);
-      gl.clearColor(0.031, 0.043, 0.063, 1);
+      gl.clearColor(0.066, 0.075, 0.090, 1);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       const e = eye(), V = M.lookAt(e, cam.target, cam.up), P = M.persp(0.62, w / h, cam.radius * 0.02, cam.radius * 40);
       gl.disable(gl.DEPTH_TEST);

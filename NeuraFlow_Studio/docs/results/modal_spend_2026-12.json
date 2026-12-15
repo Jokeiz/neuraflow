@@ -1,26 +1,26 @@
 {
  "since": "2026-12-01",
- "until": "2026-12-14T15:26+00:00",
+ "until": "2026-12-14T16:42+00:00",
  "cycle": {
   "start": "2026-12-01",
   "end": "2027-01-01",
-  "metered_usd": 18.18,
+  "metered_usd": 18.26,
   "breakdown": {
    "Network Egress": 0.01,
-   "Deployed Apps": 0.03,
+   "Deployed Apps": 0.11,
    "LLM Tokens": 0.0,
    "Volumes": 0.9,
-   "Ephemeral Apps": 17.23
+   "Ephemeral Apps": 17.24
   },
   "adjustments": {
    "Plan Cost": 0.0,
-   "Credits": -17.27,
+   "Credits": -17.35,
    "Reservation Adjustment": -0.0,
    "Network Egress Allowance": -0.01,
    "Free Storage": -0.9
   }
  },
- "total_usd": 18.18,
+ "total_usd": 18.26,
  "report_total_usd": 16.08,
  "by_day": {
   "2026-12-01": 16.03,
