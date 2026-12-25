@@ -1,0 +1,14 @@
+{
+ "about": "Which field model the Studio screens with, and the promotion decisions behind it. Every decision listed here is recomputed from the committed evaluation files on every push (scripts/gate_candidate.py --check, in CI); a decision that the files no longer support, or a production model that did not pass the gates, fails the build. Promotions before v5 were decided with the matched pass and earlier rules (see docs/results notes of 6 October, 12 and 16 November) and are not rechecked here.",
+ "field_model": {
+  "production": "v5",
+  "models": {
+   "v4": {"run": "ft-mix-e200", "checkpoint": "last", "name": "transolver-noslip-v4", "since": "2026-11-16"},
+   "v5": {"run": "ft-v5-corner-e40", "checkpoint": "last", "name": "transolver-noslip-v5", "since": "2026-12-01"}
+  },
+  "decisions": [
+   {"candidate": "v5", "against": "v4", "edge_label": "corner", "date": "2026-12-01", "decision": "promote",
+    "how": "scripts/v5_gates.py on 1 December 2026; the same four gates now run in CI"}
+  ]
+ }
+}
