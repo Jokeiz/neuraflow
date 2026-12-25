@@ -14,8 +14,9 @@ the lab. A server is needed because the browser will not fetch the .onnx files
 from a file:// page.
 
 The lab source lives in 7_Code/original_webgpu_lab/index.html and is not edited.
-This script copies it and changes branding and navigation only, so every line of
-solver and surrogate code in the app is the code that was built and tested.
+This script copies it and applies the edits below and in lab_loading.py and
+lab_motion.py: branding, navigation, the trained networks and, since 26 December
+2026, the pace of heat and waves, the colour maps and the Speed view.
 
 Run:  python 7_Code/app/build_app.py
 """
@@ -24,6 +25,7 @@ import io, os, shutil, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from lab_loading import LAB_LOADING_EDITS  # noqa: E402
+from lab_motion import LAB_MOTION_EDITS  # noqa: E402
 
 
 def project_root(start):
@@ -258,6 +260,8 @@ EDITS = [
      "</style>\n<link rel=\"stylesheet\" href=\"nf-lab.css\" />\n</head>"),
     # ---- December 2026: link previews, tied labels, one network at a time in a worker (lab_loading.py) ----
     *LAB_LOADING_EDITS,
+    # ---- 26 December 2026: heat spreads, waves travel, the colours and the Speed view are right (lab_motion.py) ----
+    *LAB_MOTION_EDITS,
 ]
 
 # Design system files copied next to the lab: its stylesheet and the two fonts (SIL OFL)

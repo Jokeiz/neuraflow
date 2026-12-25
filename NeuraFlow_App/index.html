@@ -490,8 +490,8 @@
       </div>
       <div class="row" data-show="wave">
         <label for="p_damp">damping</label>
-        <input id="p_damp" type="range" min="0.0" max="0.02" step="0.0005" value="0.001" />
-        <span class="num" id="p_damp_v">0.0010</span>
+        <input id="p_damp" type="range" min="0.0" max="0.02" step="0.0005" value="0" />
+        <span class="num" id="p_damp_v">0.0000</span>
       </div>
       <div class="row" data-show="ns">
         <label for="p_visc">viscosity ν</label>
@@ -512,6 +512,10 @@
         <label for="p_res">resolution</label>
         <input id="p_res" type="range" min="128" max="512" step="64" value="256" />
         <span class="num" id="p_res_v">256</span>
+      </div>
+      <div class="note" data-show="heat,wave" style="margin-top:8px">
+        One frame covers many dt (250 for heat, 139 for waves on the 256 grid), in steps
+        inside the stability limits, so you can watch the field move.
       </div>
     </section>
 
@@ -1110,6 +1114,23 @@ fn main(@builtin(global_invocation_id) gid : vec3<u32>) {
 }
 `;
 
+// The Speed view: how fast the fluid moves, whatever its direction.
+const WGSL_SPEED = `
+${WGSL_COMMON}
+@group(0) @binding(0) var<uniform> P    : SimParams;
+@group(0) @binding(1) var<storage, read>        vel : array<vec2<f32>>;
+@group(0) @binding(2) var<storage, read_write>  spd : array<f32>;
+
+@compute @workgroup_size(8, 8)
+fn main(@builtin(global_invocation_id) gid : vec3<u32>) {
+  let W = i32(P.width); let H = i32(P.height);
+  let x = i32(gid.x); let y = i32(gid.y);
+  if (x >= W || y >= H) { return; }
+  let i = y * W + x;
+  spd[i] = length(vel[i]);
+}
+`;
+
 // brush stamp for walls (works on a separate pass shared by every equation).
 const WGSL_BRUSH = `
 ${WGSL_COMMON}
@@ -1187,18 +1208,19 @@ fn inferno(t: f32) -> vec3<f32> {
   let c3 = vec3<f32>(-41.7039, 17.4366, 44.3540);
   let c4 = vec3<f32>(77.1629, -33.4023, -81.8073);
   let c5 = vec3<f32>(-71.3194, 32.6261, 73.2095);
-  let c6 = vec3<f32>(25.1311, -13.6402, -22.0357);
+  let c6 = vec3<f32>(25.1311, -12.2427, -23.0703);
   return c0 + t*(c1 + t*(c2 + t*(c3 + t*(c4 + t*(c5 + t*c6)))));
 }
 
-// Cool-warm diverging (for wave displacement which goes ±)
+// For the signed fields, wave displacement and vorticity: t runs from -1 to 1, dark at zero, blue below and
+// orange above, the colours of the Studio's pressure maps
 fn diverging(t: f32) -> vec3<f32> {
-  let s = clamp((t + 1.0) * 0.5, 0.0, 1.0);
-  let cool = vec3<f32>(0.23, 0.30, 0.75);
-  let mid  = vec3<f32>(0.95, 0.95, 0.95);
-  let warm = vec3<f32>(0.71, 0.02, 0.15);
-  if (s < 0.5) { return mix(cool, mid, s * 2.0); }
-  return mix(mid, warm, (s - 0.5) * 2.0);
+  let a  = clamp(abs(t), 0.0, 1.0);
+  let c0 = vec3<f32>(0.070, 0.085, 0.110);
+  let c1 = select(vec3<f32>(0.16, 0.50, 0.82), vec3<f32>(0.82, 0.33, 0.13), t > 0.0);
+  let c2 = select(vec3<f32>(0.66, 0.90, 1.00), vec3<f32>(1.00, 0.86, 0.60), t > 0.0);
+  if (a < 0.5) { return mix(c0, c1, a * 2.0); }
+  return mix(c1, c2, a * 2.0 - 1.0);
 }
 
 @fragment
@@ -1224,11 +1246,11 @@ fn fs(in: VOut) -> @location(0) vec4<f32> {
   var col: vec3<f32>;
   if (R.cmap == 0u)      { col = viridis(t); }
   else if (R.cmap == 1u) { col = inferno(t); }
-  else                   { col = diverging(t); }
+  else                   { col = diverging(t * 2.0 - 1.0); }
 
   // wall overlay
   if (wall[i] > 0.5) {
-    col = vec3<f32>(0.07, 0.09, 0.12);
+    col = select(vec3<f32>(0.07, 0.09, 0.12), vec3<f32>(0.36, 0.39, 0.44), R.cmap == 2u);   // lighter where zero is dark
   }
 
   // a faint scanline-style grid every 64 cells for orientation
@@ -1263,6 +1285,24 @@ async function bootWebGPU() {
    of the solver" — the WGSL files are the muscles.
    ============================================================================= */
 
+/* How far one frame moves heat and waves. In grid units a step of dt moves them a few thousandths of a cell, so at one
+   step a frame heat kept its shape on screen and a wave only rose and sank where it was. A frame now covers many dt: on
+   the 256 grid the default sliders give alpha dt = 0.2 for heat and c dt = 0.5 for waves, the settings of our checks
+   against exact solutions, taken in as many steps as the stability limits ask for. Other grids show the same motion. */
+const FRAME_DT = { heat: 250, wave: 139 };
+function frameSteps(eq, P, W) {
+  const s = W / 256, T = P.dt * FRAME_DT[eq] * (eq === 'heat' ? s * s : s);
+  const lim = eq === 'heat' ? 0.24 / Math.max(P.alpha, 1e-3) : 0.7 / Math.max(P.c, 1e-3);   // CFL
+  const n = Math.min(24, Math.max(1, Math.ceil(T / lim - 1e-9)));
+  return { n, dt: Math.min(T / n, lim) };
+}
+/* The solver steps one pass of a trained network stands for: the networks were trained on a 64 grid to jump 8 steps of
+   alpha dt = 0.025 (heat) or c dt = 0.036 (waves). */
+function networkSpan(eq, P, W) {
+  const k = W / 64, dt = frameSteps(eq, P, W).dt;
+  return eq === 'heat' ? 8 * 0.025 * k * k / Math.max(P.alpha * dt, 1e-9) : 8 * 0.036 * k / Math.max(P.c * dt, 1e-9);
+}
+
 class Solver {
   constructor(device, W, H) {
     this.device = device;
@@ -1271,7 +1311,7 @@ class Solver {
     this.params = {
       width: W, height: H,
       dt: 0.004,
-      alpha: 0.20, c: 0.9, damp: 0.001,
+      alpha: 0.20, c: 0.9, damp: 0,
       visc: 0.0002, diss: 0.004,
       brushX: -1, brushY: -1, brushR: 0,
       brushVX: 0, brushVY: 0,
@@ -1333,6 +1373,7 @@ class Solver {
     this.mGrad     = mk(WGSL_NS_GRAD);
     this.mBrush    = mk(WGSL_BRUSH);
     this.mVort     = mk(WGSL_VORT);
+    this.mSpeed    = mk(WGSL_SPEED);
 
     const cp = (mod) => d.createComputePipeline({ layout: 'auto', compute: { module: mod, entryPoint: 'main' } });
     this.pHeat    = cp(this.mHeat);
@@ -1345,6 +1386,7 @@ class Solver {
     this.pGrad    = cp(this.mGrad);
     this.pBrush   = cp(this.mBrush);
     this.pVort    = cp(this.mVort);
+    this.pSpeed   = cp(this.mSpeed);
   }
 
   /* The uniform layout MUST match WGSL SimParams exactly.
@@ -1399,9 +1441,10 @@ class Solver {
 
   /* ---------- HEAT ---------- */
   stepHeat(enc) {
-    // CFL clamp: alpha * dt <= 0.24 keeps the explicit scheme stable
-    const safeDt = Math.min(this.params.dt, 0.24 / Math.max(this.params.alpha, 1e-3));
-    const realDt = this.params.dt; this.params.dt = safeDt; this._writeUni();
+    // one of the frame's steps, alpha * dt <= 0.24; the brush adds the same heat a frame whatever the step
+    const { n, dt } = frameSteps('heat', this.params, this.W);
+    const realDt = this.params.dt, realStr = this.params.brushStr;
+    this.params.dt = dt; this.params.brushStr = realStr * realDt / (n * dt); this._writeUni();
     const bg = this._bg(this.pHeat, [
       { binding: 0, resource: { buffer: this.bUni } },
       { binding: 1, resource: { buffer: this.bHeatA } },
@@ -1410,15 +1453,16 @@ class Solver {
     ]);
     this._dispatch(enc, this.pHeat, bg);
     [this.bHeatA, this.bHeatB] = [this.bHeatB, this.bHeatA];
-    this.params.dt = realDt;
+    this.params.dt = realDt; this.params.brushStr = realStr;
   }
   fieldHeat() { return this.bHeatA; }
 
   /* ---------- WAVE ---------- */
   stepWave(enc) {
-    // CFL: c * dt <= 1/sqrt(2)  ≈ 0.707
-    const safeDt = Math.min(this.params.dt, 0.7 / Math.max(this.params.c, 1e-3));
-    const realDt = this.params.dt; this.params.dt = safeDt; this._writeUni();
+    // one of the frame's steps, c * dt <= 0.7 (the limit is 1/sqrt(2)); the brush is shared between them
+    const { n, dt } = frameSteps('wave', this.params, this.W);
+    const realDt = this.params.dt, realStr = this.params.brushStr;
+    this.params.dt = dt; this.params.brushStr = realStr / n; this._writeUni();
     const bg = this._bg(this.pWave, [
       { binding: 0, resource: { buffer: this.bUni } },
       { binding: 1, resource: { buffer: this.bWaveCurr } },
@@ -1430,7 +1474,7 @@ class Solver {
     // rotate: prev <= curr, curr <= next
     [this.bWavePrev, this.bWaveCurr, this.bWaveNext] =
       [this.bWaveCurr, this.bWaveNext, this.bWavePrev];
-    this.params.dt = realDt;
+    this.params.dt = realDt; this.params.brushStr = realStr;
   }
   fieldWave() { return this.bWaveCurr; }
 
@@ -1501,14 +1545,15 @@ class Solver {
   }
   fieldNS() { return this.bDyeA; }   // we visualize the dye (passive scalar)
 
-  /* Compute vorticity into bVort from current velocity bVelA. Call after stepNS. */
-  computeVort(enc) {
-    const bg = this._bg(this.pVort, [
+  /* What the Vorticity and Speed views draw, from the current velocity bVelA into bVort. Call after stepNS. */
+  computeVort(enc, speed = false) {
+    const pipe = speed ? this.pSpeed : this.pVort;
+    const bg = this._bg(pipe, [
       { binding: 0, resource: { buffer: this.bUni } },
       { binding: 1, resource: { buffer: this.bVelA } },
       { binding: 2, resource: { buffer: this.bVort } },
     ]);
-    this._dispatch(enc, this.pVort, bg);
+    this._dispatch(enc, pipe, bg);
   }
   fieldVort() { return this.bVort; }
 
@@ -1973,7 +2018,7 @@ class CpuSolver {
     this.jacobiIters = 20;
     this.params = {
       width: W, height: H, dt: 0.016,
-      alpha: 0.20, c: 0.60, damp: 0.0005, visc: 0.0, diss: 0.002,
+      alpha: 0.20, c: 0.60, damp: 0, visc: 0.0, diss: 0.002,
       brushX: -1, brushY: -1, brushR: 0,
       brushVX: 0, brushVY: 0,
       brushStr: 1.0, brushKind: 0,
@@ -2006,7 +2051,7 @@ class CpuSolver {
   stepHeat() {
     const P = this.params, W = this.W, H = this.H;
     const src = this.bHeatA, dst = this.bHeatB, wall = this.bWall;
-    const dt = Math.min(P.dt, 0.24 / Math.max(P.alpha, 1e-3));
+    const { n, dt } = frameSteps('heat', P, W), heat = P.brushStr * 60 * P.dt / n;
     const rr = P.brushR * P.brushR, brush = P.brushKind === 1;
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       const i = y * W + x;
@@ -2021,7 +2066,7 @@ class CpuSolver {
       let v = c0 + P.alpha * dt * (l + r + d + u - 4 * c0);
       if (brush) {
         const dx = x - P.brushX, dy = y - P.brushY, r2 = dx * dx + dy * dy;
-        if (r2 < rr) v += P.brushStr * (1 - r2 / rr) * dt * 60;
+        if (r2 < rr) v += heat * (1 - r2 / rr);
       }
       dst[i] = v;
     }
@@ -2033,7 +2078,7 @@ class CpuSolver {
   stepWave() {
     const P = this.params, W = this.W, H = this.H;
     const cur = this.bWaveCurr, prev = this.bWavePrev, next = this.bWaveNext, wall = this.bWall;
-    const dt = Math.min(P.dt, 0.7 / Math.max(P.c, 1e-3));
+    const { n, dt } = frameSteps('wave', P, W);
     const coef = P.c * P.c * dt * dt;
     const rr = P.brushR * P.brushR, brush = P.brushKind === 1;
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -2049,7 +2094,7 @@ class CpuSolver {
       let v = (2 * c0 - prev[i] + coef * (l + r + d + u - 4 * c0)) * (1 - P.damp);
       if (brush) {
         const dx = x - P.brushX, dy = y - P.brushY, r2 = dx * dx + dy * dy;
-        if (r2 < rr) v += P.brushStr * (1 - r2 / rr) * 0.5;
+        if (r2 < rr) v += P.brushStr / n * (1 - r2 / rr) * 0.5;
       }
       next[i] = v;
     }
@@ -2170,8 +2215,12 @@ class CpuSolver {
   }
   fieldNS() { return this.bDyeA; }
 
-  computeVort() {
+  computeVort(enc, speed = false) {
     const W = this.W, H = this.H;
+    if (speed) {
+      for (let i = 0; i < W * H; i++) this.bVort[i] = Math.hypot(this.bVelA[i * 2], this.bVelA[i * 2 + 1]);
+      return;
+    }
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       const il = this._i(x - 1, y) * 2, ir = this._i(x + 1, y) * 2;
       const id = this._i(x, y - 1) * 2, iu = this._i(x, y + 1) * 2;
@@ -2205,17 +2254,16 @@ class CpuRenderer {
   }
   _cmap(t, kind, out) {
     if (kind === 2) {
-      const s = Math.max(0, Math.min(1, (t + 1) * 0.5));
-      const A = [0.23, 0.30, 0.75], M = [0.95, 0.95, 0.95], B = [0.71, 0.02, 0.15];
-      const g = s < 0.5 ? s * 2 : (s - 0.5) * 2;
-      const p = s < 0.5 ? A : M, q = s < 0.5 ? M : B;
+      const a = Math.min(1, Math.abs(t)), c0 = [0.070, 0.085, 0.110];
+      const c1 = t > 0 ? [0.82, 0.33, 0.13] : [0.16, 0.50, 0.82], c2 = t > 0 ? [1.00, 0.86, 0.60] : [0.66, 0.90, 1.00];
+      const g = a < 0.5 ? a * 2 : a * 2 - 1, p = a < 0.5 ? c0 : c1, q = a < 0.5 ? c1 : c2;
       for (let k = 0; k < 3; k++) out[k] = p[k] + (q[k] - p[k]) * g;
       return;
     }
     const C = (kind === 1)
       ? [[0.00021, 0.00164, -0.01959], [0.10651, 0.56321, 3.93225], [11.6024, -3.97276, -15.9423],
          [-41.7039, 17.4366, 44.3540], [77.1629, -33.4023, -81.8073], [-71.3194, 32.6261, 73.2095],
-         [25.1311, -13.6402, -22.0357]]
+         [25.1311, -12.2427, -23.0703]]
       : [[0.2777, 0.0054, 0.3340], [0.1058, 1.4046, 1.3845], [-0.3308, 0.2148, 0.0950],
          [-4.6342, -5.7991, -19.3324], [6.2289, 14.179, 56.690], [4.7763, -13.745, -65.353],
          [-5.4354, 4.6458, 26.312]];
@@ -2240,7 +2288,7 @@ class CpuRenderer {
         const t = Math.max(0, Math.min(1, (src[i] - vmin) / span));
         this._cmap(cmap === 2 ? t * 2 - 1 : t, cmap, rgb);
         let r = rgb[0], g = rgb[1], b = rgb[2];
-        if (wall && wall[i] > 0.5) { r = 0.07; g = 0.09; b = 0.12; }
+        if (wall && wall[i] > 0.5) { if (cmap === 2) { r = 0.36; g = 0.39; b = 0.44; } else { r = 0.07; g = 0.09; b = 0.12; } }
         if (x === splitCol) { r = g = b = 1; }
         const o = i * 4;
         px[o] = Math.max(0, Math.min(255, r * 255));
@@ -2512,6 +2560,14 @@ function refreshLabel() {
     ns: 'Navier–Stokes, ' + ({ vort: 'vorticity', speed: 'speed' }[App.nsRender] || 'dye') }[App.eq];
   const modeName = { solver: 'Solver', surrogate: 'Neural surrogate', split: 'Solver  |  surrogate' }[App.mode];
   $('#stageLabel').textContent = `${modeName} · ${eqName}`;
+  // the bar shows the colours in use: viridis for heat, inferno for dye and speed, the signed map for waves and vorticity
+  const signed = App.eq === 'wave' || (App.eq === 'ns' && App.nsRender === 'vort');
+  const stops = signed ? '#a8e6ff, #2980d1, #12161c, #d15421, #ffdb99' : App.eq === 'heat' ? '#440154, #414487, #2a788e, #22a884, #7ad151, #fde725'
+    : '#000004, #420a68, #932667, #dd513a, #fca50a, #fcffa4';
+  const lg = document.querySelector('#legend');
+  lg.querySelector('.bar').style.background = `linear-gradient(to right, ${stops})`;
+  lg.firstElementChild.textContent = signed ? 'negative' : 'low';
+  lg.lastElementChild.textContent = signed ? 'positive' : 'high';
 }
 
 /* Canonical validation cases. Each preset sets the equation, fields, and
@@ -3284,7 +3340,11 @@ async function runFluidNet() {
   const out = await App.fluidSession.run({ [App.fluidMeta.inName]: new ort.Tensor('float32', x, [1, C, M, M]) });
   const y = out[App.fluidMeta.outName].data;
   const pu = y.subarray(0, mm), pv = y.subarray(mm, 2 * mm), pd = y.subarray(2 * mm, 3 * mm);
-  if (App.nsRender === 'vort' || App.nsRender === 'speed') {
+  if (App.nsRender === 'speed') {
+    const spd = new Float32Array(mm);
+    for (let i = 0; i < mm; i++) spd[i] = Math.hypot(pu[i], pv[i]);
+    biResample(spd, M, M, App.surrCpu, W, W);
+  } else if (App.nsRender === 'vort') {
     // the page's vorticity formula on the 64 grid (WGSL_VORT, with N = 64)
     const vort = new Float32Array(mm);
     const at = (arr, i, j) => arr[Math.min(M - 1, Math.max(0, j)) * M + Math.min(M - 1, Math.max(0, i))];
@@ -3324,9 +3384,10 @@ function biResample(src, sW, sH, dst, dW, dH) {
 async function runSurrogate(srcCpu, prevCpu = null) {
   if (!srcCpu) return;
   const W = App.res, H = App.res;
-  const dt = App.solver.params.dt;
+  const span = App.eq === 'ns' ? { n: 1, dt: App.solver.params.dt } : frameSteps(App.eq, App.solver.params, W);
+  const dt = span.dt;                          // between the two fields of a wave
   const steps = Math.max(1, App.surrogateSteps || 16);
-  const T = dt * steps;
+  const T = span.n * dt * steps;               // the analytic stand in looks this many frames ahead
 
   // === Trained FNO path: pick the per-equation session ===
   // App.useTrainedFNO is on by default; NFLab.useTrainedFNO = false in the console shows the analytic
@@ -3353,6 +3414,10 @@ async function runSurrogate(srcCpu, prevCpu = null) {
       const two = meta.in2 || (meta.in2 = new Float32Array(2 * N * N));
       biResample(srcCpu, W, H, two.subarray(0, N * N), N, N);
       biResample(prevCpu && prevCpu.length === W * H ? prevCpu : srcCpu, W, H, two.subarray(N * N), N, N);
+      // the pair is one step of this page apart; the network knows pairs one of its own steps apart (c dt = 0.036 of
+      // its cells), so the change between them is scaled to that and the speed of the wave stays the same
+      const r = 0.036 * (W / N) / Math.max(App.solver.params.c * dt, 1e-9);
+      for (let i = 0; i < N * N; i++) two[N * N + i] = two[i] + (two[N * N + i] - two[i]) * r;
       // a copy: with the network in a worker, ORT hands the input's memory over to it, which would empty the scratch
       tensor = new ort.Tensor('float32', two.slice(), [1, 2, N, N]);
     } else {
@@ -3363,6 +3428,13 @@ async function runSurrogate(srcCpu, prevCpu = null) {
       const out = await ses.run({ [meta.in]: tensor });
       const pred = out[meta.out].data;
       buf.out.set(pred);
+      if (meta.C === 2) {
+        // the network learned from this scheme with a damping of 0.001 a step; what those 8 steps take from the wave
+        // is put back, and the damping slider's share over the same stretch taken off (first order in both)
+        const two = meta.in2, q = N * N, h = networkSpan('wave', App.solver.params, W);
+        const back = 0.036 - App.solver.params.damp * h * (h + 1) / 2;
+        for (let i = 0; i < q; i++) buf.out[i] += back * two[i] + 0.12 * (two[i] - two[q + i]);
+      }
       biResample(buf.out, N, N, App.surrCpu, W, H);
       return;
     } catch (e) {
@@ -3458,22 +3530,18 @@ async function runBenchmark(K, R) {
     await dev.queue.onSubmittedWorkDone();
     const surrMs = (performance.now() - t0) / R;
 
-    // The horizon must be the number of SOLVER SUBSTEPS one surrogate pass
-    // replaces, not a guessed constant. Training forms targets HORIZON frames
-    // ahead, and each stored frame is SUB solver substeps, so one pass spans
-    // HORIZON * SUB substeps. Using 16 here understated the speedup by 20x to
-    // 50x and is why the surrogate appeared to lose to the solver.
-    //   heat  HORIZON 8 x HEAT_SUB 40 = 320
-    //   wave  HORIZON 8 x WAVE_SUB 24 = 192
-    //   ns    HORIZON 5 x NS_SUB 160  = 800
-    const SPAN = { heat: 8 * 40, wave: 8 * 24, ns: 5 * 160 };
+    // The horizon must be the number of solver steps one surrogate pass
+    // replaces, not a guessed constant. The trained heat and wave networks
+    // cover a fixed stretch of time (networkSpan); the solver crosses it in
+    // the largest steps it takes on this page.
     // the fluid network was trained to jump exactly FLUID_HORIZON steps, so the
     // horizon slider does not apply to it
     const fluidNet = App.eq === 'ns' && !!App.fluidSession && App.useTrainedFNO && !App.inflow;
-    const Hn = fluidNet ? FLUID_HORIZON : (App.surrogateSteps || SPAN[App.eq] || 16);
+    const meta = App.fnoMeta && App.fnoMeta[App.eq];
+    const Hn = fluidNet ? FLUID_HORIZON : meta && App.eq !== 'ns' ? +networkSpan(App.eq, s.params, App.res).toFixed(1)
+                        : (App.surrogateSteps || 16);
     const solverForHorizon = solverMs * Hn;
     const speedup = solverForHorizon / surrMs;
-    const meta = App.fnoMeta && App.fnoMeta[App.eq];
     const backend = fluidNet ? ('trained fluid FNO ' + FLUID_M + '×' + FLUID_M)
                   : meta ? ('trained FNO ' + meta.N + '×' + meta.N) : 'analytic operator';
 
@@ -3481,7 +3549,7 @@ async function runBenchmark(K, R) {
       equation: App.eq, grid: App.res + '×' + App.res, surrogate: backend,
       horizon_steps: Hn,
       horizon_source: fluidNet ? 'fluid network, trained 16 steps ahead'
-                    : App.surrogateSteps ? 'override' : 'HORIZON x SUB from training',
+                    : meta && App.eq !== 'ns' ? 'the time one pass of the network covers' : 'the steps ahead slider',
       solver_ms_per_step: +solverMs.toFixed(4),
       solver_ms_for_horizon: +solverForHorizon.toFixed(3),
       surrogate_ms_per_pass: +surrMs.toFixed(3),
@@ -3527,18 +3595,22 @@ function loop(ts) {
   App.solver.stampBrushWalls(enc);
 
   const t0 = performance.now();
-  if      (App.eq === 'heat') App.solver.stepHeat(enc);
-  else if (App.eq === 'wave') App.solver.stepWave(enc);
-  else                        App.solver.stepNS(enc);
+  const span = App.eq === 'ns' ? { n: 1, dt: App.solver.params.dt } : frameSteps(App.eq, App.solver.params, App.res);
+  for (let k = 0; k < span.n; k++) {
+    if      (App.eq === 'heat') App.solver.stepHeat(enc);
+    else if (App.eq === 'wave') App.solver.stepWave(enc);
+    else                        App.solver.stepNS(enc);
+  }
+  App.frameSteps = span.n;
   App.device.queue.submit([enc.finish()]);
-  if (App.analyticMode && App.eq === 'heat') App.analyticT += App.solver.params.dt;
+  if (App.analyticMode && App.eq === 'heat') App.analyticT += span.n * span.dt;
   if (recState) recordTick();
   App.lastSolverMs = (App.lastSolverMs * 0.9) + ((performance.now() - t0) * 0.1);
 
-  // Optional: compute vorticity if user requested it (cheap, one pass)
+  // Optional: compute vorticity or speed if user requested it (cheap, one pass)
   if (App.eq === 'ns' && (App.nsRender === 'vort' || App.nsRender === 'speed')) {
     const enc2 = App.device.createCommandEncoder();
-    App.solver.computeVort(enc2);
+    App.solver.computeVort(enc2, App.nsRender === 'speed');
     App.device.queue.submit([enc2.finish()]);
   }
 
@@ -3567,7 +3639,12 @@ function loop(ts) {
   }
   else if (App.eq === 'ns') {
     if (App.nsRender === 'vort')      { vmin = -3;  vmax = 3;  cmap = 2; }
-    else if (App.nsRender === 'speed'){ vmin = 0;   vmax = 1.5; cmap = 1; }
+    else if (App.nsRender === 'speed') {      // the scale follows the fastest fluid in view, as the wave's does
+      const f = App._cachedField; let m = 0;
+      if (f) for (let i = 0; i < f.length; i += 7) if (f[i] > m) m = f[i];
+      App._speedScale = 0.9 * (App._speedScale || 1) + 0.1 * Math.max(1.1 * m, 0.05);
+      vmin = 0; vmax = App._speedScale; cmap = 1;
+    }
     else                              { vmin = 0;   vmax = 1;  cmap = 1; }
   }
   else { vmin = 0; vmax = 1; cmap = 0; }
@@ -3624,10 +3701,12 @@ function loop(ts) {
           App.lastSurrMs = (App.lastSurrMs * 0.7) + (ms * 0.3);
           App.lastErr    = (App.lastErr    * 0.7) + (l2err(fld, App.surrCpu) * 0.3);
           App.device.queue.writeBuffer(App.surrField, 0, App.surrCpu);
-          // Keep the surrogate to roughly a quarter of wall time. A fast GPU
-          // stays at 10 Hz; a slow one backs off on its own rather than
-          // dragging the frame rate down with it.
-          App.sampleInterval = Math.min(0.50, Math.max(0.10, (ms / 1000) * 4));
+          // Keep the surrogate to roughly a quarter of wall time on the main
+          // thread, half of it in a worker, where it holds nothing up: up to 20
+          // forecasts a second, and a slow machine backs off on its own rather
+          // than dragging the frame rate down with it.
+          const worker = typeof ort !== 'undefined' && ort.env.wasm.proxy;
+          App.sampleInterval = Math.min(0.50, Math.max(worker ? 0.05 : 0.10, (ms / 1000) * (worker ? 2 : 4)));
         }
       } catch (e) {
         warnThrottled('sample', '[lab] sample skipped:', e.message);
@@ -3641,7 +3720,7 @@ function loop(ts) {
   if (fpsCount > 10) {
     const fps = fpsCount / fpsAccum;
     $('#sFps').textContent = fps.toFixed(0);
-    const cells = App.res * App.res * fps;
+    const cells = App.res * App.res * fps * (App.frameSteps || 1);
     $('#sThru').textContent = (cells / 1e6).toFixed(1);
     fpsAccum = 0; fpsCount = 0;
     // This is submit-side overhead, not GPU execution time. The BENCHMARK

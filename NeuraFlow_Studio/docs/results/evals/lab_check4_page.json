@@ -1,0 +1,122 @@
+{
+ "date": "2026-12-26",
+ "grid": 256,
+ "frame": {
+  "alpha_dt": 0.2,
+  "c_dt": 0.5004,
+  "damping": 0.0
+ },
+ "network_covers_frames": {
+  "heat": 16.0,
+  "wave": 2.302
+ },
+ "heat_gaussian_10_s": {
+  "width_before": 15.36,
+  "width_after": 21.815810598296412,
+  "width_exact": 21.815810780257515,
+  "error": 0.00010461510313220201
+ },
+ "wave_front": {
+  "cells_a_frame": 0.5,
+  "exact": 0.5004,
+  "cells_a_second_at_60_fps": 30.024000000000004
+ },
+ "old_wave_after_10_s": {
+  "furthest_cell_above_1_percent": 30,
+  "front_would_be_at": 2.16
+ },
+ "networks": {
+  "heat": {
+   "the page's pulse": {
+    "change": 0.0346450079931205,
+    "forecast": 0.0007368656125137673
+   },
+   "four bumps, 1": {
+    "change": 0.03220924820468927,
+    "forecast": 0.0006340413730460865
+   },
+   "four bumps, 2": {
+    "change": 0.029041428128350078,
+    "forecast": 0.0006642233099111244
+   },
+   "four bumps, 3": {
+    "change": 0.021208616337480536,
+    "forecast": 0.0003366098696626706
+   },
+   "a brush stroke": {
+    "change": 0.04817657584992764,
+    "forecast": 0.0015017578701882319
+   }
+  },
+  "wave_free": {
+   "the page's pulse": {
+    "change": 0.11484580028365574,
+    "forecast": 0.003843248814882899,
+    "forecast_uncorrected": 0.27649589625934745
+   },
+   "four bumps, 1": {
+    "change": 0.10651133864817307,
+    "forecast": 0.0034586106847990955,
+    "forecast_uncorrected": 0.25652939727670415
+   },
+   "four bumps, 2": {
+    "change": 0.1074537023090052,
+    "forecast": 0.005944141774117108,
+    "forecast_uncorrected": 0.25902025214665647
+   },
+   "four bumps, 3": {
+    "change": 0.10570506408703635,
+    "forecast": 0.004614024026419201,
+    "forecast_uncorrected": 0.2542498161452154
+   },
+   "a brush stroke": {
+    "change": 0.15692190927900349,
+    "forecast": 0.032558431958086366,
+    "forecast_uncorrected": 0.38318537595245616
+   }
+  },
+  "wave_at_walls": {
+   "the page's pulse": {
+    "change": 0.11383907089129915,
+    "forecast": 0.0038388202732324616,
+    "forecast_uncorrected": 0.2731344447054555
+   },
+   "four bumps, 1": {
+    "change": 0.10676276618268354,
+    "forecast": 0.02417054323250691,
+    "forecast_uncorrected": 0.26037823486629086
+   },
+   "four bumps, 2": {
+    "change": 0.10755831812665255,
+    "forecast": 0.023328047100633666,
+    "forecast_uncorrected": 0.266428388122301
+   },
+   "four bumps, 3": {
+    "change": 0.09132010193419103,
+    "forecast": 0.024239006386646625,
+    "forecast_uncorrected": 0.2272648165904786
+   },
+   "a brush stroke": {
+    "change": 0.14059242342626987,
+    "forecast": 0.033949570968960896,
+    "forecast_uncorrected": 0.341849460502868
+   }
+  }
+ },
+ "means": {
+  "heat": {
+   "change": 0.03305617530271361,
+   "forecast": 0.0007746996070643761
+  },
+  "wave_free": {
+   "change": 0.11828756292137477,
+   "forecast": 0.010083691451660933,
+   "forecast_uncorrected": 0.2858961475560759
+  },
+  "wave_at_walls": {
+   "change": 0.11201453611221923,
+   "forecast": 0.021905197592396113,
+   "forecast_uncorrected": 0.2738110689574788
+  }
+ }
+}
