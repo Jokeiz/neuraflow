@@ -32,6 +32,7 @@
 .explorer { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 16px; align-items: start; }
 @media (max-width: 1100px) { .explorer { grid-template-columns: 1fr; } }
 .controls { position: sticky; top: 0; }
+@media (max-width: 1100px) { .controls { position: static; } }   /* one column: the results follow the form, they don't slide over it */
 .presets { display: flex; flex-wrap: wrap; gap: 6px; }
 .presets button { appearance: none; border: 1px solid var(--nf-line-2); background: transparent; color: var(--nf-text-2);
   font: 500 12.5px/1 var(--nf-sans); padding: 8px 10px; border-radius: var(--nf-r-1); cursor: pointer; }
@@ -49,6 +50,14 @@
 .polar-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 @media (max-width: 1400px) { .polar-grid { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 1100px) { .polar-grid { grid-template-columns: 1fr; } }
+/* the New study and 3D wings pages: four numbers in a row and two charts side by side while there is room for them */
+.big-readout.is-four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.polar-grid.is-lead { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+.polar-grid.is-two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+@media (max-width: 700px) {
+  .big-readout.is-four { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .polar-grid.is-lead, .polar-grid.is-two { grid-template-columns: minmax(0, 1fr); }
+}
 
 /* studies */
 .study-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
@@ -167,7 +176,7 @@
 .footnote { font-size: 12px; color: var(--nf-text-3); }
 
 /* latest work, overview */
-.latest-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.latest-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .latest-grid a { display: grid; gap: 6px; align-content: start; padding: 14px 16px; border-radius: var(--nf-r-2); color: inherit;
   background: var(--nf-bg-1); border: 1px solid var(--nf-line); transition: border-color .12s var(--nf-ease), background .12s var(--nf-ease); }
 .latest-grid a:hover { border-color: var(--nf-line-3); background: var(--nf-bg-3); }
@@ -224,6 +233,12 @@
 .nf-srv > summary::before { content: ""; width: 6px; height: 6px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); transition: transform .15s; }
 .nf-srv[open] > summary::before { transform: rotate(45deg); }
 .nf-srv > summary:hover { color: var(--nf-text); }
+.nf-srv-list { display: grid; gap: 6px; }
+.nf-srv-list:not(:empty) { margin-top: 10px; }
+.nf-srv-list button { display: grid; gap: 3px; width: 100%; padding: 9px 11px; text-align: left; cursor: pointer; border-radius: var(--nf-r-1); border: 1px solid var(--nf-line);
+  background: var(--nf-bg-1); color: var(--nf-text-1); font: 500 12.5px/1.35 var(--nf-sans); overflow-wrap: anywhere; }
+.nf-srv-list button:hover { border-color: var(--nf-line-3); }
+.nf-srv-list button span + span { font-weight: 400; font-size: 12px; }
 
 /* the tour: one floating panel that walks a first visit through seven pages */
 .nf-tour { position: fixed; right: 24px; bottom: 24px; z-index: 45; width: 344px; max-width: calc(100vw - 32px); padding: 18px 18px 16px;
@@ -239,4 +254,15 @@
 @media (max-width: 720px) { .nf-tour { left: 12px; right: 12px; bottom: 12px; width: auto; } }
 
 /* the gates of a promotion: on a phone the tag column goes (the card's own tag says the decision) */
-@media (max-width: 720px) { .nf-gates th:last-child, .nf-gates td:last-child { display: none; } }
+@media (max-width: 720px) {
+  .nf-gates th:last-child, .nf-gates td:last-child { display: none; }
+  .nf-table.is-compact.nf-gates th { min-width: 0; }
+}
+
+/* the Flow fields page on a phone: the numbers over the picture would cover it, and they stand in the table below it */
+@media (max-width: 720px) {
+  #fNums { display: none; }
+  #fBar { width: 172px !important; right: 8px !important; bottom: 8px !important; padding: 6px 9px !important; }
+  .nf-seg { max-width: 100%; flex-wrap: wrap; }
+  .nf-seg button { white-space: nowrap; }
+}

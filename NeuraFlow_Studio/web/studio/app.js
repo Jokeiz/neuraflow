@@ -68,6 +68,7 @@
     const A = pair("A"), best = bestVerified(A.neu) || bestVerified(A.old);
     const ver = D.emulator.validation.verified, split = D.emulator.validation.split;
     const v1 = D.evals.v1, v2 = D.evals.v2;
+    const w3 = ((D.wings3d || {}).cfd || {}).cruise, WC = w3 && w3.convergence && w3.convergence.CD.kind === "monotone" ? w3 : null;
     const rows = ["A", "B", "C"].map(L => {
       const p = pair(L), o = bestVerified(p.old), n = bestVerified(p.neu);
       if (!o || !n) return "";
@@ -112,8 +113,10 @@
         <section class="nf-card nf-col-12 latest"><div class="nf-card-head"><div class="nf-card-title">Latest work, December 2026</div></div>
           <div class="nf-card-body latest-grid">
             <a href="#/models"><b class="nf-neural">Field model v5</b><span>40 CFD runs of our own where v4 was weakest: drag error on new held out cases from 11.4% to 3.5%, in production since 1 December.</span></a>
+            ${WC ? `<a href="#/wings"><b class="nf-cfd">The wing in 3D CFD</b><span>The wing our study chose, solved in OpenFOAM on three grids: lift within ${f.pct(Math.max(...Object.values(WC.grids).map(g => Math.abs(g.CL_vs_strip))), 0)} of our quick method, drag ${f.pct(WC.convergence.CD.extrapolated_vs_strip, 0)} higher on a perfect grid.</span></a>` : ""}
+            <a href="#/view3d/F_S_WWC_WM_541/split"><b class="nf-cfd">Cars, with a safe range</b><span>Total drag within 2.5% of CFD on average over 150 unseen cars${D.cars3d_bounds ? `, and a 90% range on every car that held for ${f.pct(D.cars3d_bounds.total.split_check.coverage_mean, 1)} of the cars kept aside` : ""}.</span></a>
+            <a href="#/run"><b class="nf-screen">Studies on our server</b><span>With a key from the team, a study runs on our server, stays there, and has its best designs solved with OpenFOAM.</span></a>
             <a href="/" target="_blank" rel="noopener"><b class="nf-screen">The lab, checked</b><span>Solvers against exact solutions, retrained heat and wave networks, and the fluid design on the public FNO benchmark.</span></a>
-            <a href="#/view3d/F_S_WWC_WM_541/split"><b class="nf-cfd">Total drag for the cars</b><span>A friction model on top of the predicted pressure: within 2.5% of CFD on average over 150 unseen cars.</span></a>
             <a href="https://github.com/Jokeiz/neuraflow" target="_blank" rel="noopener"><b>Open code</b><span>The whole project on GitHub, with the tests running on every push.</span></a>
           </div></section>
 
@@ -767,7 +770,8 @@
     if (st.cl_min != null) constraints.push({ quantity: "cl", kind: "min", bound: st.cl_min });
     if (st.cd_max != null) constraints.push({ quantity: "cd", kind: "max", bound: st.cd_max });
     return { space: { family: st.family, m: st.m.slice(), p4: st.p4.slice(), l: st.l.slice(), p5: st.p5.slice(), q_values: [0],
-                      xx: st.xx.slice(), reynolds: [st.re * 1e6, st.re * 1e6], aoa: st.aoa.slice(), constraints },
+                      xx: [Math.max(st.xx[0], st.t_min), st.xx[1]],    /* as in the browser: no trial spent on a section too thin */
+                      reynolds: [st.re * 1e6, st.re * 1e6], aoa: st.aoa.slice(), constraints },
              objective: st.objective, n_initial: 64, batch_size: 16, max_evaluations: st.n, shortlist_size: 5, diversity: 0.05,
              patience_batches: 1000, require_mesh_ok: false, seed: st.seed, robust: "calibrated", calibrator: "airfrans-emulator-v3" };
   }
@@ -789,7 +793,7 @@
   }
 
   function runStudy() {
-    setHead("Workspace", "New study", `${tag("is-screen", "runs in your browser")}<a class="nf-btn is-ghost is-small" href="#/studies">Verified studies</a>`);
+    setHead("Workspace", "New study", `<span class="nf-tag is-screen" id="rWhere">runs in your browser</span><a class="nf-btn is-ghost is-small" href="#/studies">Verified studies</a>`);
     const num = (k, v, step, w = 74) => `<input class="nf-num-in" style="width:${w}px" type="number" data-k="${k}" value="${v == null ? "" : v}" step="${step}">`;
     const field = (label, inner, hint) => `<div class="nf-field"><label>${label}</label><div class="nf-row" style="gap:6px;align-items:center">${inner}</div>${hint ? `<div class="nf-hint">${hint}</div>` : ""}</div>`;
     const range = (k, step, unit) => `${num(k + ".0", runState[k][0], step, 64)}<span class="nf-muted nf-small">to</span>${num(k + ".1", runState[k][1], step, 64)}${unit ? `<span class="nf-muted nf-small">${unit}</span>` : ""}`;
@@ -823,10 +827,11 @@
               <button class="nf-btn" id="rGo" style="width:100%">Run study</button>
               <details class="nf-srv" id="rSrvBox"${srv.last ? " open" : ""}>
                 <summary>Run it on our server</summary>
-                <div class="nf-small nf-muted" style="margin:8px 0 10px;line-height:1.5">The same study, kept on our server, and its shortlist can be checked with CFD: OpenFOAM, about 30 minutes and $0.44 a design. It needs a key from the NeuraFlow team, kept in this tab only.</div>
+                <div class="nf-small nf-muted" style="margin:8px 0 10px;line-height:1.5">The same study, kept on our server, and its shortlist can be checked with CFD: OpenFOAM, 20 to 30 minutes and $0.25 to $0.45 a design. It needs a key from the NeuraFlow team, kept in this tab only.</div>
                 <input class="nf-key-in" id="rKey" type="password" autocomplete="off" spellcheck="false" placeholder="API key, nfs_..." aria-label="API key" value="${esc(srv.key)}" style="width:100%">
-                <button class="nf-btn is-ghost" id="rGoServer" style="width:100%;margin-top:8px">Run on our server</button>
+                <div class="nf-row" style="gap:8px;margin-top:8px"><button class="nf-btn is-ghost" id="rGoServer" style="flex:1 1 auto">Run on our server</button><button class="nf-btn is-ghost" id="rMine" title="The studies kept under this key">My studies</button></div>
                 <div class="nf-small" id="rSrvMsg" role="status" style="margin-top:8px;line-height:1.5"></div>
+                <div class="nf-srv-list" id="rMineList"></div>
               </details>
             </div></section>
         </div>
@@ -834,13 +839,13 @@
           <section class="nf-card is-glow"><div class="nf-card-head"><div class="nf-card-title" id="rTitle">Ready</div><div class="nf-spacer"></div><span class="nf-small nf-muted" id="rTime"></span></div>
             <div class="nf-card-body">
               <div class="run-bar"><span id="rFill"></span></div>
-              <div class="big-readout" style="margin-top:14px;grid-template-columns:repeat(4,minmax(0,1fr))">
+              <div class="big-readout is-four" style="margin-top:14px">
                 <div class="cell"><div class="nf-kpi-label">Designs screened</div><div class="nf-kpi-value" id="kN">0</div></div>
                 <div class="cell"><div class="nf-kpi-label">Meet every requirement</div><div class="nf-kpi-value" id="kF">0</div></div>
                 <div class="cell"><div class="nf-kpi-label" id="kBl">Best so far</div><div class="nf-kpi-value nf-screen" id="kB">–</div></div>
                 <div class="cell"><div class="nf-kpi-label">Cost</div><div class="nf-kpi-value">$0</div></div>
               </div>
-              <div class="polar-grid" style="margin-top:16px;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)">
+              <div class="polar-grid is-lead" style="margin-top:16px">
                 <div><div class="nf-kpi-label">Every design screened, lift against drag</div><div id="rCloud"></div></div>
                 <div><div class="nf-kpi-label">Best design so far</div><div id="rFoil"></div><div class="nf-small nf-num" id="rBest" style="margin-top:8px;color:var(--nf-text-2);line-height:1.6"></div>
                   <div class="nf-kpi-label" style="margin-top:12px">Best value as the search goes</div><div id="rHist"></div></div>
@@ -890,7 +895,7 @@
       document.getElementById("rTime").textContent = `${seconds.toFixed(1)} s`;
       const markers = trials.map(t => ({ x: t.p.cd, y: t.p.cl, color: t.feasible ? C.screen : C.muted, r: 2.2, opacity: t.feasible ? 0.6 : 0.35 }));
       if (best) markers.push({ x: best.p.cd, y: best.p.cl, color: "#ffffff", r: 5.5, ring: true });
-      NFChart.plot(document.getElementById("rCloud"), { height: 270, markers, x: { label: "drag coefficient", fmt: v => v.toFixed(3) }, y: { label: "lift coefficient" }, margin: { l: 56 }, hlines: reqLine(runState) });
+      NFChart.plot(document.getElementById("rCloud"), { height: 270, markers, x: { label: "drag coefficient", fmt: v => v.toFixed(3) }, y: { label: "lift coefficient" }, margin: { l: 56 }, hlines: reqLine(spec.req || runState) });
       if (best) {
         NFChart.aerofoil(document.getElementById("rFoil"), NACA.coordinates(best.digits).loop, { height: 110, pad: 10, meanLine: NACA.meanLine(best.digits) });
         document.getElementById("rBest").innerHTML = `${esc(NFStudy.label(best.digits))} at ${f.deg(best.aoa)}<br>Cl ${f.cl(best.p.cl)} (≥ ${f.cl(best.p.cl_lo)}) · Cd ${f.cd(best.p.cd)} (≤ ${f.cd(best.p.cd_hi)}) · L/D ${f.ld(best.p.ld)}`;
@@ -920,7 +925,7 @@
         <div class="nf-row nf-wrap" style="margin-top:14px;gap:10px"><button class="nf-btn" id="rSave">Download study file</button>
           <span class="nf-small nf-muted">${f.int(res.trials.length)} designs in ${res.seconds.toFixed(1)} s · emulator ${esc(res.emulator)}</span></div>
         <div class="nf-callout is-cfd" style="margin-top:14px"><div><div class="nf-strong">Next: verify with CFD</div>
-          <div class="nf-small" style="margin-top:4px">Save the file in NeuraFlow_Studio/.runlogs, then solve the top two with OpenFOAM on Modal (about 30 minutes, about $0.40 each):</div>
+          <div class="nf-small" style="margin-top:4px">Save the file in NeuraFlow_Studio/.runlogs, then solve the top two with OpenFOAM on Modal (20 to 30 minutes, $0.25 to $0.45 each):</div>
           <code class="nf-small" style="display:block;margin-top:8px;white-space:pre-wrap;word-break:break-all">python -m modal run services/workers/studio_app.py::verify_trials --study-json .runlogs/${esc(file)} --trials ${trialsArg}</code>
           <div class="nf-small nf-muted" style="margin-top:8px">These are screening numbers. A design is recommended only after CFD verifies it.</div></div></div>`;
       document.getElementById("rSave").addEventListener("click", () => {
@@ -941,12 +946,14 @@
       if (m) { m.textContent = text; m.style.color = bad ? "var(--nf-bad)" : "var(--nf-text-2)"; }
     }
     function showServer(study, raw) {
-      const spec = { objective: study.spec.objective };
+      const lift = ((study.spec.space || {}).constraints || []).find(c => c.quantity === "cl" && c.kind === "min");
+      const spec = { objective: study.spec.objective, req: { cl_min: lift ? lift.bound : null } };
       const trials = raw.map(t => fromServer(t, spec.objective)).filter(t => t.value != null);
       const byNum = new Map(trials.map(t => [t.number, t]));
       const best = (study.best_trials || []).map(n => byNum.get(n)).find(Boolean)
         || trials.filter(t => t.feasible).reduce((a, t) => !a || t.value > a.value ? t : a, null);
       document.getElementById("rTitle").textContent = study.name + " · on our server";
+      document.getElementById("rWhere").textContent = "ran on our server";
       drawProgress({ trials, best, done: trials.length, total: trials.length, seconds: (study.summary || {}).seconds || 0 }, spec);
       renderChecks(study, byNum);
     }
@@ -963,10 +970,13 @@
         const c = checks.get(t.number), v = rows.get(t.number);
         if (v && v.verified && v.verified.cl != null) return { cell: `<span class="nf-cfd nf-small">done</span>`,
           note: `<span class="nf-cfd">CFD: Cl ${f.cl(v.verified.cl)}, Cd ${f.cd(v.verified.cd)}, L/D ${f.ld(v.verified.ld)}</span>` +
-            (v.error && v.error.cd != null ? `<span class="nf-muted">; screening drag ${f.spct(v.error.cd)} against CFD</span>` : "") };
-        if (c && (c.status === "queued" || c.status === "running"))
-          return { cell: `<span class="nf-muted nf-small">running</span>`, note: `<span class="nf-muted">CFD running on 16 cores, about 30 minutes; this table updates by itself.</span>` };
-        const btn = label => `<button class="nf-btn is-ghost is-small" data-check="${t.number}" title="Solve this design with OpenFOAM: about 30 minutes and $0.44">${label}</button>`;
+            (v.error && v.error.cd != null ? `<span class="nf-muted">; screening drag ${f.spct(v.error.cd)} against CFD</span>` : "") +
+            (v.reused && v.solved_at ? `<span class="nf-muted">. This design was solved on ${srvDate(v.solved_at)}; the stored result is shown.</span>` : "") };
+        if (c && (c.status === "queued" || c.status === "running")) {
+          const min = c.started_at ? Math.round((Date.now() - new Date(c.started_at)) / 60e3) : 0;
+          return { cell: `<span class="nf-muted nf-small">running</span>`, note: `<span class="nf-muted">CFD running on 16 cores${min > 0 ? `, started ${min} min ago` : ""}; it takes 20 to 30 minutes and this table updates by itself.</span>` };
+        }
+        const btn = label => `<button class="nf-btn is-ghost is-small" data-check="${t.number}" title="Solve this design with OpenFOAM: 20 to 30 minutes, $0.25 to $0.45">${label}</button>`;
         if (c && c.status === "failed") return { cell: btn("Retry"), note: `<span style="color:var(--nf-bad)">The CFD check failed (${esc(c.error_kind || "error")}).</span>` };
         return { cell: btn("Check"), note: "" };
       };
@@ -975,7 +985,7 @@
         ${list.map((t, i) => { const c = cellOf(t); return `<tr class="${i === 0 ? "is-best" : ""}"><td class="nf-num">${t.number}</td><td class="is-strong">${esc(NFStudy.label(t.digits))}</td>
           <td class="nf-num">${f.deg(t.aoa)}</td><td class="nf-num">${f.cl(t.p.cl)} <span class="nf-muted">(${f.cl(t.p.cl_lo)})</span></td>
           <td class="nf-num">${f.cd(t.p.cd)} <span class="nf-muted">(${f.cd(t.p.cd_hi)})</span></td><td class="nf-num nf-screen">${f.ld(t.p.ld)}</td>
-          <td>${c.cell}</td></tr>${c.note ? `<tr><td></td><td colspan="6" class="nf-small">${c.note}</td></tr>` : ""}`; }).join("")}</tbody></table></div>
+          <td>${c.cell}</td></tr>${c.note ? `<tr><td></td><td colspan="6" class="nf-small" style="white-space:normal">${c.note}</td></tr>` : ""}`; }).join("")}</tbody></table></div>
         <div class="nf-small" id="rCheckMsg" style="margin-top:10px;color:var(--nf-bad)"></div>
         <div class="nf-small nf-muted" id="rBudget" style="margin-top:12px;line-height:1.5">Kept on the server as ${esc(study.id)}. A CFD check solves one design with OpenFOAM on 16 cores and comes back here when it is done.</div>`;
       body.querySelectorAll("button[data-check]").forEach(b => b.addEventListener("click", async () => {
@@ -983,6 +993,7 @@
         b.disabled = true; b.textContent = "…";
         try {
           await apiCall(`/v1/studies/${study.id}/verify`, { method: "POST", body: { trials: [+b.dataset.check] } });
+          srv.checkedAt = Date.now();
           await refreshServer(study.id);
         } catch (e) {
           b.disabled = false; b.textContent = label;
@@ -1005,13 +1016,50 @@
       await renderChecks(study, byNum);
       clearTimeout(srv.poll);
       const running = (study.checks || []).some(c => c.status === "queued" || c.status === "running");
-      if (running && document.getElementById("rShort")) srv.poll = setTimeout(() => refreshServer(id).catch(e => srvSay(e.message, true)), 30000);
+      /* a design solved before is back within seconds, a new one after 20 to 30 minutes: ask often at first, then rarely */
+      const wait = Date.now() - (srv.checkedAt || 0) < 90e3 ? 4000 : 30000;
+      if (running && document.getElementById("rShort")) srv.poll = setTimeout(() => refreshServer(id).catch(e => srvSay(e.message, true)), wait);
     }
+    const srvDate = t => new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "long" });
+    function takeKey() {
+      const key = document.getElementById("rKey").value.trim();
+      if (!key) { srvSay("Paste your key first.", true); return false; }
+      if (key !== srv.key) srv.projectId = null;               /* another key has projects of its own */
+      srv.key = key;
+      try { sessionStorage.setItem("nf_api_key", key); } catch (e) { /* kept in memory only */ }
+      return true;
+    }
+    async function listServer() {
+      const btn = document.getElementById("rMine"), box = document.getElementById("rMineList");
+      if (!takeKey()) return;
+      btn.disabled = true;
+      srvSay("Connecting to the server…");
+      try {
+        const { items } = await apiCall("/v1/studies?limit=8");
+        srvSay(items.length ? "" : "No study is kept under this key yet.");
+        box.innerHTML = items.map(s => `<button data-id="${esc(s.id)}"><span>${esc(s.name)}</span><span class="nf-muted">${srvDate(s.created_at)} · ${f.int(s.designs)} designs${s.checked ? ` · ${s.checked} checked with CFD` : ""}</span></button>`).join("");
+        box.querySelectorAll("button").forEach(b => b.addEventListener("click", () => openServer(b.dataset.id)));
+      } catch (e) { srvSay(e.message, true); }
+      finally { btn.disabled = false; }
+    }
+    async function openServer(id) {
+      srvSay("Opening the study…");
+      try {
+        const study = await apiCall(`/v1/studies/${id}`);
+        if (study.status !== "succeeded") throw new Error(`That study is ${study.status}.`);
+        if (runner) runner.stop();
+        srv.last = { study, trials: await serverTrials(id) };
+        lastRun = null;
+        showServer(srv.last.study, srv.last.trials);
+        srvSay("Opened from the server.");
+        await refreshServer(id);
+      } catch (e) { srvSay(e.message, true); }
+    }
+    document.getElementById("rMine").addEventListener("click", listServer);
     async function runOnServer() {
       const btn = document.getElementById("rGoServer");
-      srv.key = document.getElementById("rKey").value.trim();
-      if (!srv.key) { srvSay("Paste your key first.", true); return; }
-      try { sessionStorage.setItem("nf_api_key", srv.key); } catch (e) { /* kept in memory only */ }
+      if (!takeKey()) return;
+      document.getElementById("rMineList").innerHTML = "";
       if (runner) runner.stop();
       btn.disabled = true; btn.textContent = "Starting…";
       srvSay("Connecting to the server…");
@@ -1050,6 +1098,9 @@
       emu.warm();
       const spec = runSpec(runState);
       document.getElementById("rShort").style.display = "none";
+      document.getElementById("rTitle").textContent = runName(runState);
+      document.getElementById("rWhere").textContent = "runs in your browser";
+      srvSay("");
       const go = document.getElementById("rGo");
       go.textContent = "Screening…"; go.disabled = true;
       let tick = 0;
@@ -1337,13 +1388,13 @@
               <div style="position:relative;height:400px;border-radius:10px;overflow:hidden;border:1px solid var(--nf-line)"><canvas id="wCanvas" style="width:100%;height:100%;display:block"></canvas>
                 <div style="position:absolute;left:12px;bottom:10px;padding:6px 10px;border-radius:8px;background:rgba(17,19,23,.88);border:1px solid var(--nf-line-2);font-size:12px;line-height:1.45">
                   <b>Colour: local loading c·cl / mean chord</b><br><span class="nf-muted">lines: the trailing vortex legs and streamlines wrapping round the tip vortices</span></div></div>
-              <div class="big-readout" style="margin-top:10px;grid-template-columns:repeat(4,1fr)">
+              <div class="big-readout is-four" style="margin-top:10px">
                 <div class="cell"><div class="nf-kpi-label">Incidence for this lift</div><div class="nf-kpi-value" id="o_a"></div></div>
                 <div class="cell"><div class="nf-kpi-label">Drag, induced + profile</div><div class="nf-kpi-value" id="o_cd3"></div><div class="nf-range" id="o_cdsplit"></div></div>
                 <div class="cell"><div class="nf-kpi-label">Lift to drag</div><div class="nf-kpi-value nf-screen" id="o_ld3"></div></div>
                 <div class="cell"><div class="nf-kpi-label">Span efficiency</div><div class="nf-kpi-value" id="o_e"></div><div class="nf-range" id="o_ar"></div></div>
               </div></div></section>
-          <div class="polar-grid" style="grid-template-columns:1fr 1fr">
+          <div class="polar-grid is-two">
             <section class="nf-card"><div class="nf-card-head"><div class="nf-card-title">Span loading</div></div><div class="nf-card-body"><div id="w_load"></div>
               <p class="nf-note">Solid: c·cl over the mean chord; dotted: the elliptic loading of the same lift, the least induced drag.</p></div></section>
             <section class="nf-card"><div class="nf-card-head"><div class="nf-card-title">Effective incidence along the span</div></div><div class="nf-card-body"><div id="w_aeff"></div>
