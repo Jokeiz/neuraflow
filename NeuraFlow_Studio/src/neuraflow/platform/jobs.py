@@ -51,16 +51,18 @@ class InlineBackend:
 
 
 class ModalBackend:
-    """Spawns deployed functions of the neuraflow-studio app; the call id is the job's backend ref."""
+    """Spawns deployed functions of a Modal app; the call id is the job's backend ref. The defaults are the
+    neuraflow-studio workers; the deployed API passes its own app and functions (services/api/modal_app.py)."""
 
     FUNCTIONS = {"study": "run_study_job", "verify": "solve_design", "screen": "screen_design"}
 
-    def __init__(self, app_name: str = "neuraflow-studio"):
+    def __init__(self, app_name: str = "neuraflow-studio", functions: dict[str, str] | None = None):
         self.app_name = app_name
+        self.functions = functions or self.FUNCTIONS
 
     def submit(self, kind: str, payload: dict) -> str:
         import modal
-        fn = modal.Function.from_name(self.app_name, self.FUNCTIONS[kind])
+        fn = modal.Function.from_name(self.app_name, self.functions[kind])
         return fn.spawn(payload).object_id
 
     def poll(self, ref: str) -> JobOutcome:

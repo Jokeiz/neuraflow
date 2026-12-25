@@ -37,9 +37,19 @@ VERIFY = OperationProfile(cores=16, memory_gib=16, seconds=30 * 60)
 GPU_IDLE_WINDOW = OperationProfile(cores=0, memory_gib=0, seconds=0, gpu="t4", gpu_seconds=120)
 
 
-def estimate_study(max_evaluations: int, verifications: int, batch_size: int = 8) -> dict:
-    screen = max_evaluations * SCREEN.cost()
-    gpu_windows = (max_evaluations / max(batch_size, 1)) * GPU_IDLE_WINDOW.cost() * 0.25
+def emulator_study(max_evaluations: int) -> OperationProfile:
+    """A study screened by the coefficient emulator: only the optimiser's own time on two cores (26 December
+    2026: 12 s for 1,000 designs and 62 s for 3,000), doubled for a slower host, and 20 s for the container."""
+    n = max_evaluations
+    return OperationProfile(cores=2, memory_gib=2, seconds=20 + 2 * (0.008 * n + 4.2e-6 * n * n))
+
+
+def estimate_study(max_evaluations: int, verifications: int, batch_size: int = 8, screening: str = "field") -> dict:
+    if screening == "emulator":
+        screen, gpu_windows, digits = emulator_study(max_evaluations).cost(), 0.0, 4
+    else:
+        screen, digits = max_evaluations * SCREEN.cost(), 3
+        gpu_windows = (max_evaluations / max(batch_size, 1)) * GPU_IDLE_WINDOW.cost() * 0.25
     verify = verifications * VERIFY.cost()
-    return {"screening_usd": round(screen + gpu_windows, 3), "verification_usd": round(verify, 3),
-            "total_usd": round(screen + gpu_windows + verify, 3)}
+    return {"screening_usd": round(screen + gpu_windows, digits), "verification_usd": round(verify, 3),
+            "total_usd": round(screen + gpu_windows + verify, digits)}

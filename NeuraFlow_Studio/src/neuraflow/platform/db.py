@@ -65,8 +65,8 @@ class Study(Base):
     budget_usd: Mapped[float] = mapped_column(Float, default=5.0)
     estimate_usd: Mapped[float] = mapped_column(Float, default=0.0)
     status: Mapped[str] = mapped_column(String(24), default="queued")
-    # the field model in production (v3 since 12 November 2026; v2 from 30 October)
-    model_version: Mapped[str] = mapped_column(String(64), default="transolver-noslip-v4")
+    # the model that screened it: the field model in production (v5 since 1 December 2026) or the emulator
+    model_version: Mapped[str] = mapped_column(String(64), default="transolver-noslip-v5")
     best_trials: Mapped[list] = mapped_column(JSON, default=list)
     shortlist: Mapped[list] = mapped_column(JSON, default=list)
     summary: Mapped[dict] = mapped_column(JSON, default=dict)

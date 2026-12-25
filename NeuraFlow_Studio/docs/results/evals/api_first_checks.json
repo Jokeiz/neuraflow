@@ -1,0 +1,95 @@
+{
+ "what": "The first designs verified through the public API (26 December 2026, India time): the New study page's own study of 1,000 designs, and the two best of its shortlist solved with OpenFOAM. From scripts/api_admin.py rehearse; the raw results are in api_checks/.",
+ "study": {
+  "designs": 1000,
+  "search_seconds": 17,
+  "total_seconds": 26,
+  "cost_usd": 0.0006,
+  "screening": "airfrans-emulator-v3",
+  "goal": "highest L/D, lift at least 0.5, thickness at least 12 percent, Reynolds number 3 million"
+ },
+ "checks": [
+  {
+   "trial": 980,
+   "case": "airFoil2D_SST_46.494_7.63_5.535_3.033_12.004",
+   "label": "NACA 5.535 3.033 12.004",
+   "aoa_deg": 7.63,
+   "reynolds": 2999971.29500415,
+   "predicted": {
+    "cl": 1.333780870216198,
+    "cd": 0.015035546017176585,
+    "ld": 88.70850906860906
+   },
+   "bounds": {
+    "cl_lo": 1.3326909479893168,
+    "cd_hi": 0.015064715201973698,
+    "ld_lo": 88.46439711085377
+   },
+   "verified": {
+    "cl": 1.3337276994864522,
+    "cd": 0.015043223529764931,
+    "ld": 88.65970095089675
+   },
+   "error": {
+    "cl": 3.986625588292547e-05,
+    "cd": -0.000510363525022095,
+    "ld": 0.0005505107415075816
+   },
+   "bounds_hold": {
+    "cl_lo": true,
+    "cd_hi": true,
+    "ld_lo": true
+   },
+   "converged": true,
+   "iterations": 20000,
+   "points": 181529,
+   "minutes": 17.8,
+   "cost_usd": 0.2618,
+   "solved_at": "2026-12-25T20:01:11+00:00"
+  },
+  {
+   "trial": 645,
+   "case": "airFoil2D_SST_46.494_7.328_5.331_3.136_12.02",
+   "label": "NACA 5.331 3.136 12.02",
+   "aoa_deg": 7.328,
+   "reynolds": 2999971.29500415,
+   "predicted": {
+    "cl": 1.2901699379255631,
+    "cd": 0.014545932451471873,
+    "ld": 88.69626902433563
+   },
+   "bounds": {
+    "cl_lo": 1.2890948415488572,
+    "cd_hi": 0.014583019400904937,
+    "ld_lo": 88.39697775269116
+   },
+   "verified": {
+    "cl": 1.2901763886094586,
+    "cd": 0.014530920806030748,
+    "ld": 88.78834354901986
+   },
+   "error": {
+    "cl": -4.99984649571239e-06,
+    "cd": 0.0010330828748921217,
+    "ld": -0.0010370114026666544
+   },
+   "bounds_hold": {
+    "cl_lo": true,
+    "cd_hi": true,
+    "ld_lo": true
+   },
+   "converged": true,
+   "iterations": 20000,
+   "points": 180015,
+   "minutes": 17.4,
+   "cost_usd": 0.257,
+   "solved_at": "2026-12-25T20:00:51+00:00"
+  }
+ ],
+ "again": {
+  "what": "the same two designs asked for in a new study after a new container had started: answered from the stored results",
+  "seconds": 7.0,
+  "cost_usd": 0.0
+ },
+ "restart": "users, studies and costs were still there after the container had stopped (no container running at 01:38 on 26 December) and a new one had started"
+}

@@ -1,0 +1,91 @@
+{
+ "name": "airFoil2D_SST_46.494_7.63_5.535_3.033_12.004",
+ "expected_cells": 282746,
+ "mesh": {
+  "cells": 282746,
+  "points": 568248,
+  "faces": 1132362,
+  "mesh_ok": false,
+  "max_non_orthogonality": 87.9512,
+  "max_skewness": 0.861873,
+  "max_aspect_ratio": null,
+  "seconds": 10.239477382,
+  "failed_checks": [
+   "***High aspect ratio cells found, Max aspect ratio: 1185.6, number of cells 4"
+  ]
+ },
+ "solve": {
+  "iterations": 20000,
+  "seconds": 1046.594807134,
+  "n_proc": 16,
+  "final_residuals": {
+   "Ux": 2.65238e-09,
+   "Uy": 7.18269e-10,
+   "p": 3.57656e-09,
+   "omega": 5.98249e-13,
+   "k": 4.49903e-08
+  },
+  "execution_time_s": 1014.91,
+  "resumed_from": 0
+ },
+ "openfoam_coefficients": {
+  "iterations": 20000,
+  "Cd": 0.01498008,
+  "Cd_range_last_1000_rel": 8.678191304725696e-05,
+  "Cl": 1.33374,
+  "Cl_range_last_1000_rel": 2.5492224871481336e-05,
+  "CmPitch": -0.4281425,
+  "CmPitch_range_last_1000_rel": 3.5035064260246896e-05
+ },
+ "yplus_aerofoil": {
+  "min": 0.002345704,
+  "max": 0.2951035,
+  "mean": 0.148003
+ },
+ "timings": {
+  "mesh": 10.277985395,
+  "solve": 1046.594807134,
+  "export": 7.380164980000018
+ },
+ "coefficients": {
+  "cl": 1.3337276994864522,
+  "cd": 0.015043223529764931,
+  "cl_pressure": 1.3334793248713646,
+  "cl_viscous": 0.00024837461508766997,
+  "cd_pressure": 0.007419330730723383,
+  "cd_viscous": 0.007623892799041549,
+  "ld": 88.65970095089675
+ },
+ "cl": 1.3337276994864522,
+ "cd": 0.015043223529764931,
+ "ld": 88.65970095089675,
+ "n_points": 181529,
+ "converged": true,
+ "design": {
+  "name": "airFoil2D_SST_46.494_7.63_5.535_3.033_12.004",
+  "digits": [
+   5.535,
+   3.033,
+   12.004
+  ],
+  "inlet_speed": 46.494,
+  "aoa_deg": 7.63,
+  "reynolds": 2999971.29500415,
+  "turbulence": "SST",
+  "iterations": 20000,
+  "n_proc": 16,
+  "mesh": {
+   "L": 200,
+   "y_h": 2e-06,
+   "y_hd": 0.0001,
+   "x_h": 1e-05,
+   "y_exp": 1.075,
+   "x_exp": 1.025,
+   "x_expd": 1.075
+  }
+ },
+ "wall_seconds": 1065.123562112,
+ "reused": false,
+ "solved_at": "2026-12-25T20:01:11+00:00",
+ "cost_usd": 0.2618
+}
