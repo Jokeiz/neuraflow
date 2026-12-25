@@ -5,7 +5,9 @@
 
 The container has torch (CPU build), so the model tests that skip on a laptop without torch run here too,
 and the byte parity test of the case builder runs on Linux, where the golden hashes were made. The car
-preprocessing tests (7_Code/cars3d/test_prep_core.py) run in the same container. Lint runs last.
+preprocessing tests (7_Code/cars3d/test_prep_core.py) run in the same container. Lint runs last. Since 19 December
+2026 the result files are in the image too, so the promotion gates and the car results are rechecked here as on
+GitHub.
 
 The summary, every test with its outcome and time, and the coverage per file are written to
 docs/results/evals/test_suite_<date>.json; the JUnit files go next to it.
@@ -26,7 +28,7 @@ image = (modal.Image.debian_slim(python_version="3.11")
          .apt_install("libgl1", "libxrender1", "libglib2.0-0")
          .pip_install("numpy<2.3", "scipy", "optuna==4.1.0", "fastapi>=0.110", "pydantic>=2.6", "sqlalchemy>=2.0",
                       "uvicorn>=0.29", "httpx>=0.27", "pytest>=8", "pytest-cov", "scikit-learn",
-                      "pyvista==0.44.2", "vtk==9.3.1", "airfrans==0.1.5.1", "ruff")
+                      "pyvista==0.44.2", "vtk==9.3.1", "airfrans==0.1.5.1", "ruff", "pandas<2.3")
          .pip_install("torch==2.5.1", index_url="https://download.pytorch.org/whl/cpu")
          .add_local_dir(os.path.join(STUDIO, "src"), "/repo/src", ignore=IGNORE)
          .add_local_dir(os.path.join(STUDIO, "services"), "/repo/services", ignore=IGNORE)
@@ -34,6 +36,11 @@ image = (modal.Image.debian_slim(python_version="3.11")
          .add_local_dir(os.path.join(STUDIO, "scripts"), "/repo/scripts", ignore=IGNORE)
          .add_local_dir(os.path.join(STUDIO, "examples"), "/repo/examples", ignore=IGNORE)
          .add_local_file(os.path.join(STUDIO, "pyproject.toml"), "/repo/pyproject.toml")
+         # the result files and the Studio bundle: the promotion registry and the car results are checked against
+         # them (19 December 2026); total_drag.py sits where the tests look for it, beside the Studio folder
+         .add_local_dir(os.path.join(STUDIO, "docs", "results"), "/repo/docs/results", ignore=IGNORE + ["**/*.md"])
+         .add_local_file(os.path.join(STUDIO, "web", "studio", "data", "data.js"), "/repo/web/studio/data/data.js")
+         .add_local_file(os.path.join(CARS, "total_drag.py"), "/7_Code/cars3d/total_drag.py")
          .add_local_file(os.path.join(CARS, "prep_core.py"), "/repo/cars3d/prep_core.py")
          .add_local_file(os.path.join(CARS, "test_prep_core.py"), "/repo/cars3d/test_prep_core.py"))
 app = modal.App("neuraflow-ci", image=image)

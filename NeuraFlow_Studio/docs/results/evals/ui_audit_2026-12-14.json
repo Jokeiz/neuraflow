@@ -293,5 +293,23 @@
    "text_nodes_below_11px": 0,
    "overflow_x": false
   }
+ },
+ "design_second_edition": {
+  "date": "2026-12-15",
+  "why": "the first look (navy surfaces, neon teal and violet, gradient text, glows, coloured pills with dots, monospaced capitals on every label) read as generated rather than designed",
+  "changes": [
+   "neutral graphite surfaces (#0c0e11 page, #15181c cards) with hairline borders, no gradients or glows on the interface",
+   "one teal accent for actions and links; colour otherwise kept for meaning: teal screening numbers, violet the field model, amber CFD",
+   "Inter for all text with tabular figures, monospaced type only for code; labels, card titles, table headers and the lab's controls in sentence case",
+   "flat buttons, tags with a small colour key, quiet sliders, charts without glow and with flat bands",
+   "the same tokens in the lab, the benchmark page and the Studio; the 3D floor ring and the wing's streamlines in grey"
+  ],
+  "after": {
+   "pages": 13,
+   "console_and_network_entries_desktop": 1,
+   "console_and_network_entries_phone": 1,
+   "text_nodes_below_11px": 0,
+   "overflow_x": false
+  }
  }
 }
