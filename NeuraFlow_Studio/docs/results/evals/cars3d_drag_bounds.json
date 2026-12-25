@@ -1,0 +1,102 @@
+{
+ "what": "split conformal 90 percent bounds, relative to the AI's value: CFD within AI x (1 +/- q)",
+ "alpha": 0.1,
+ "n_test_cars": 1154,
+ "calibration_note": "test cars split at random into halves (the validation cars need a Kaggle GPU session to predict; planned for January 2027)",
+ "total": {
+  "q": 0.07242792951005728,
+  "q_pct": 7.242792951005727,
+  "split_check": {
+   "splits": 2000,
+   "n_calibrate": 577,
+   "n_check": 577,
+   "q_mean": 0.07294305927873591,
+   "q_sd": 0.0018901163159932147,
+   "coverage_mean": 0.9013968804159446,
+   "coverage_sd": 0.017576661658276153,
+   "coverage_p05": 0.8717504332755632,
+   "coverage_p95": 0.92894280762565,
+   "share_of_splits_in_88_92": 0.7375
+  },
+  "mean_abs_pct": 3.5496103361885565,
+  "full_resolution": {
+   "n": 150,
+   "q_from_other_cars": 0.0718609474649532,
+   "coverage": 0.9866666666666667,
+   "mean_abs_pct": 2.4554605158489893
+  }
+ },
+ "pressure": {
+  "q": 0.09542693717601858,
+  "q_pct": 9.542693717601857,
+  "split_check": {
+   "splits": 2000,
+   "n_calibrate": 577,
+   "n_check": 577,
+   "q_mean": 0.09550865545871608,
+   "q_sd": 0.0030204745102487226,
+   "coverage_mean": 0.9011178509532063,
+   "coverage_sd": 0.017342628263152752,
+   "coverage_p05": 0.8717504332755632,
+   "coverage_p95": 0.9272097053726169,
+   "share_of_splits_in_88_92": 0.742
+  },
+  "mean_abs_pct": 4.424890306359595,
+  "full_resolution": {
+   "n": 150,
+   "q_from_other_cars": 0.0943832239887521,
+   "coverage": 0.9666666666666667,
+   "mean_abs_pct": 3.661113486412605
+  }
+ },
+ "viewer_cars": {
+  "E_S_WWC_WM_550": {
+   "ai_total": 0.27161021415275266,
+   "lo": 0.25193804870788555,
+   "hi": 0.29128237959761977,
+   "cfd_total": 0.2700312481694352,
+   "inside": true,
+   "full_resolution": true
+  },
+  "E_S_WW_WM_615": {
+   "ai_total": 0.2713622961511713,
+   "lo": 0.251708086893847,
+   "hi": 0.2910165054084956,
+   "cfd_total": 0.268358644295681,
+   "inside": true,
+   "full_resolution": true
+  },
+  "F_D_WM_WW_1877": {
+   "ai_total": 0.26761925357673744,
+   "lo": 0.24823614514314735,
+   "hi": 0.28700236201032747,
+   "cfd_total": 0.2787793774438074,
+   "inside": true,
+   "full_resolution": false
+  },
+  "F_S_WWC_WM_541": {
+   "ai_total": 0.23990245165955665,
+   "lo": 0.22252681380146835,
+   "hi": 0.2572780895176449,
+   "cfd_total": 0.2417641707607973,
+   "inside": true,
+   "full_resolution": true
+  },
+  "N_S_WWC_WM_444": {
+   "ai_total": 0.2681406079736881,
+   "lo": 0.2487197389205859,
+   "hi": 0.28756147702679025,
+   "cfd_total": 0.2646799516245847,
+   "inside": true,
+   "full_resolution": true
+  },
+  "N_S_WW_WM_256": {
+   "ai_total": 0.24395771566105975,
+   "lo": 0.22628836342772593,
+   "hi": 0.26162706789439355,
+   "cfd_total": 0.235355063461794,
+   "inside": true,
+   "full_resolution": true
+  }
+ }
+}
