@@ -11,6 +11,7 @@ from pathlib import Path
 import numpy as np
 import pyvista as pv
 from matplotlib.colors import LinearSegmentedColormap
+from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "NeuraFlow_Studio" / ".runlogs" / "wing3d_winner_fine" / "wing.vtp"
@@ -27,6 +28,24 @@ def wing():
     return half, other
 
 
+def colour_bar(img, text, x=220, y=940, w=880, h=40):
+    """The legend, drawn here because the one of VTK sets its title on top of the numbers."""
+    def font(size):
+        for f in ("C:/Windows/Fonts/arial.ttf", "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf"):
+            if Path(f).exists():
+                return ImageFont.truetype(f, size)
+        return ImageFont.load_default()
+    d = ImageDraw.Draw(img)
+    for i in range(w):
+        d.line([(x + i, y), (x + i, y + h)], fill=tuple(round(255 * c) for c in CP(i / (w - 1))[:3]))
+    d.rectangle([x, y, x + w, y + h], outline=text)
+    d.text((x, y - 22), "Pressure coefficient", font=font(42), fill=text, anchor="ls")
+    for k in range(5):
+        v, px = -1.2 + 0.5 * k, x + w * k / 4
+        d.line([(px, y + h), (px, y + h + 10)], fill=text, width=2)
+        d.text((px, y + h + 18), f"{v:.1f}".replace("-", "\u2212"), font=font(38), fill=text, anchor="mt")
+
+
 def shot(name: str, light: bool, bar: bool = True, size=(2400, 1100)):
     p = pv.Plotter(off_screen=True, window_size=size, lighting="none")
     p.set_background("white" if light else "#14123a")
@@ -38,16 +57,15 @@ def shot(name: str, light: bool, bar: bool = True, size=(2400, 1100)):
     p.add_light(pv.Light(position=(-14, -8, 18), focal_point=(0, 0, 0), intensity=0.85))
     p.add_light(pv.Light(position=(-10, 14, 6), focal_point=(0, 0, 0), intensity=0.35))
     p.add_light(pv.Light(position=(16, 0, 10), focal_point=(0, 0, 0), intensity=0.25))
-    if bar:
-        p.add_scalar_bar("pressure coefficient", vertical=False, position_x=0.1, position_y=0.06, width=0.36,
-                         height=0.09, n_labels=5, fmt="%.1f", color=text, title_font_size=44, label_font_size=40,
-                         font_family="arial")
     p.camera_position = [(-9.4, -7.6, 6.6), (0.3, -0.3, -0.15), (0, 0, 1)]
     p.camera.view_angle = 24
     p.enable_anti_aliasing("ssaa")
     OUT.mkdir(parents=True, exist_ok=True)
-    p.screenshot(str(OUT / name))
+    img = Image.fromarray(np.asarray(p.screenshot(None, return_img=True))[:, :, :3])
     p.close()
+    if bar:
+        colour_bar(img, text)
+    img.save(OUT / name)
     print("wrote", OUT / name)
 
 

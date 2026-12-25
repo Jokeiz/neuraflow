@@ -408,8 +408,8 @@
           <div class="runs">${run(p.old, o, "", "2 Oct · field model")}${run(p.neu, n, "nf-cfd", "6 Oct · emulator")}</div></div></section>`;
     }).join("");
     const runLabel = { D: "30 Oct · emulator, new region", E: "30 Oct · emulator, new region", F: "14 Nov · field model v3",
-      G: "14 Nov · field model v3", H: "14 Nov · v3, refitted calibrator" };
-    const more = ["D", "E", "F", "G", "H"].map(L => {
+      G: "14 Nov · field model v3", H: "14 Nov · v3, refitted calibrator", I: "21 Nov · emulator, for our wing" };
+    const more = ["D", "E", "F", "G", "H", "I"].map(L => {
       const s = D.studies.find(x => x.letter === L);
       if (!s) return "";
       const b = bestVerified(s);
