@@ -1,0 +1,15 @@
+{
+  "name": "NeuraFlow Studio",
+  "short_name": "NeuraFlow",
+  "description": "Aerodynamic design search: AI screens the designs, CFD confirms the answers.",
+  "start_url": "/studio/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0c0e11",
+  "theme_color": "#0c0e11",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

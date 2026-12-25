@@ -114,6 +114,49 @@ def field_models() -> dict:
         out["pipeline_check"] = {"n": len(ok),
                                  "max_abs_dcl": max(abs(r["cl_pred_studio"] - r["cl_pred_phase3"]) for r in ok),
                                  "max_rel_dcd": max(abs(r["cd_pred_studio"] / r["cd_pred_phase3"] - 1) for r in ok)}
+    gates = gates_export()
+    if gates:
+        out["gates"] = gates
+    return out
+
+
+def gates_export() -> dict | None:
+    """The latest promotion as the Surrogates page shows it: the four gates recomputed from the committed
+    evaluation files by the same function CI uses (neuraflow.surrogate.promotion), before and after."""
+    from neuraflow.surrogate.promotion import Evidence, decide
+    registry = read("docs/results/model_registry.json")
+    if not registry:
+        return None
+    fm = registry["field_model"]
+    d = fm["decisions"][-1]
+    ev = {}
+    for role in ("candidate", "against"):
+        m = fm["models"][d[role]]
+        ev[role] = Evidence.load(ROOT / EV, m["run"], m.get("checkpoint", "last"), d.get("edge_label"))
+    dec = decide(ev["candidate"], ev["against"])
+    c, a, num = ev["candidate"].evaluation, ev["against"].evaluation, dec["numbers"]
+    rows = [{"gate": "Fields", "rule": "mean field error no more than 0.2 points worse; air at rest on the wall",
+             "before": a["field_mean"], "after": c["field_mean"], "unit": "pct", "pass": dec["checks"]["fields"]},
+            {"gate": "Ranking", "rule": "drag and lift ranked no worse on the 200 test meshes (drag shown)",
+             "before": a["cd"]["spearman"], "after": c["cd"]["spearman"], "unit": "rho",
+             "pass": dec["checks"]["ranking"]}]
+    v = num["verified"]
+    rows.append({"gate": "Verified designs",
+                 "rule": f"drag error on the {v['n_common']} designs both were scored on no worse",
+                 "before": v["production"]["mean_abs"], "after": v["candidate"]["mean_abs"], "unit": "pct",
+                 "pass": dec["checks"]["verified designs"]})
+    out = {"candidate": d["candidate"], "against": d["against"], "date": d["date"], "decision": dec["decision"],
+           "rechecked": __import__("datetime").date.today().isoformat(), "rows": rows}
+    if "edge" in num:
+        e = num["edge"]
+        rows.append({"gate": "Edge of the data",
+                     "rule": f"drag error on the {len(e['names'])} held out cases where the old model was weakest "
+                             "must fall",
+                     "before": e["production"]["mean_abs"], "after": e["candidate"]["mean_abs"], "unit": "pct",
+                     "pass": dec["checks"]["edge of the data"]})
+        cases = read("docs/results/v5_corner_cases.json")
+        if d["candidate"] == "v5" and cases:
+            out["corner"] = {"train": len(cases["train"]), "held_out": len(cases["test"])}
     return out
 
 
@@ -166,6 +209,17 @@ def cars_total_export() -> dict | None:
     return {"friction_share": t["friction_share_of_total_mean"],
             "ai_total": {k: full["ai_total"][k] for k in keep},
             "pressure_only": {k: full["pressure_only_vs_total"][k] for k in keep}}
+
+
+def cars_bounds_export() -> dict | None:
+    """90 percent bounds on the cars' total drag (19 December 2026, 7_Code/cars3d/drag_bounds.py): split conformal,
+    relative to the model's value, checked on held out halves of the test cars."""
+    b = read(EV + "cars3d_drag_bounds.json")
+    if not b:
+        return None
+    keep = ("q", "q_pct", "mean_abs_pct", "split_check", "full_resolution")
+    return {"n_test_cars": b["n_test_cars"], "alpha": b["alpha"], "total": {k: b["total"][k] for k in keep},
+            "pressure": {k: b["pressure"][k] for k in keep}}
 
 
 def wings3d_export() -> dict | None:
@@ -221,10 +275,43 @@ def wings3d_export() -> dict | None:
             checks.append({"what": "Coupling with the emulator's sections",
                            "result": f"lift slope within {100 * d:.1f} percent of the lifting line relation on three "
                                      f"wings; with thin aerofoil sections it gives back the lattice exactly"})
+    cfd = cfd_check_export()
+    if cfd and "cruise" in cfd:
+        grids = cfd["cruise"]["grids"]
+        name = next(n for n in ("fine", "medium", "coarse") if n in grids)
+        g = grids[name]
+        cv = (cfd["cruise"].get("convergence") or {}).get("CD") or {}
+        text = (f"lift within {100 * abs(g['CL_vs_strip']):.1f} percent of the strip method at the cruise incidence; "
+                f"drag {100 * g['CD_vs_strip']:.1f} percent higher on the {name} grid")
+        if cv.get("asymptotic"):
+            text += (f", {100 * cv['extrapolated_vs_strip']:.1f} percent on a perfect grid (observed order "
+                     f"{cv['order']:.1f}, grid uncertainty {100 * cv['gci_fine']:.1f} percent)")
+        n = {1: "one grid", 2: "two grids", 3: "three grids"}[len(grids)]
+        checks.append({"what": f"3D CFD of the winning wing (OpenFOAM, k omega SST, {n})", "result": text})
     return {"sections": secs, "winner": {"section": w, "taper": wb["taper"], "washout": wb["washout"]},
             "study": {"n_wings": len(ds["rows"]), "ranking": rank, "summary": summary, "span": sc["span"],
                       "area": sc["area"], "speed": sc["speed"], "cl_cruise": sc["cl_cruise"]},
-            "validation": checks}
+            "validation": checks, "cfd": cfd}
+
+
+def cfd_check_export() -> dict | None:
+    """D1, the winning wing in 3D CFD (19 December 2026, scripts/wing3d_cfd_compare.py): totals and span loading
+    on each grid against the strip method, at the cruise lift and, when it ran, the climb lift."""
+    out = None
+    for point, name in (("cruise", "cfd_check.json"), ("climb", "cfd_check_climb.json")):
+        c = read(f"docs/results/wings3d/{name}")
+        if not c:
+            continue
+        keep = ("cells", "CL", "CD", "CD_pressure", "CD_viscous", "CL_vs_strip", "CD_vs_strip", "iterations",
+                "CL_band_rel", "CD_band_rel", "y_plus", "layers", "wall_seconds")
+        rnd = lambda v: [round(float(x), 5) for x in v]  # noqa: E731
+        rec = {"alpha_deg": c["flight"]["alpha_deg"], "strip": c["strip_method"],
+               "grids": {g: {k: s.get(k) for k in keep} for g, s in c["grids"].items()},
+               "trend": c.get("trend"), "convergence": c.get("convergence"),
+               "loading": {g: {"y": rnd(v["y"]), "c_cl": rnd(v["c_cl"])} for g, v in c["span_loading"].items()}}
+        out = out or {}
+        out[point] = rec
+    return out
 
 
 def main():
@@ -297,19 +384,45 @@ def main():
         "speed": speed_export(),
         "cars3d": read(EV + "cars3d_transolver.json"),
         "cars3d_total": cars_total_export(),
+        "cars3d_bounds": cars_bounds_export(),
         "wings3d": wings3d_export(),
         "kpi": {"verified_designs": len(verified_all),
                 "designs_screened": sum(s["n_trials"] for s in studies),
                 "best": {k: {"study": v[1], **v[2]} for k, v in best.items()}},
     }
+    write(data)
+
+
+PARTS = {"cars3d_bounds": lambda: cars_bounds_export(), "cars3d_total": lambda: cars_total_export(),
+         "wings3d": lambda: wings3d_export(), "speed": lambda: speed_export(), "field_models": lambda: field_models()}
+
+
+def refresh(keys: list[str]) -> None:
+    """Rebuild only some parts of the bundle and keep the rest as built (19 December 2026). A full build also
+    recomputes the emulator export, whose coefficients come out with a last digit of floating point noise that
+    differs between machines; a partial build leaves every untouched number as it was."""
+    import re
+    out = ROOT / "web" / "studio" / "data" / "data.js"
+    text = out.read_text(encoding="utf-8")
+    data = json.loads(re.search(r"=\s*(\{.*\})\s*;?\s*$", text, re.S).group(1))
+    for k in keys:
+        if k not in PARTS:
+            raise SystemExit(f"--only knows {sorted(PARTS)}, not {k}")
+        data[k] = PARTS[k]()
+    data["built"] = __import__("datetime").date.today().isoformat()
+    write(data)
+
+
+def write(data: dict) -> None:
     out = ROOT / "web" / "studio" / "data" / "data.js"
     out.parent.mkdir(parents=True, exist_ok=True)
     stamp = __import__("datetime").datetime.now().strftime("%Y%m%d%H%M")
     data["stamp"] = stamp            # the lazily loaded data files (flow fields, 3D) are asked for by this stamp too
     txt = json.dumps(data, separators=(",", ":"), default=float)
     out.write_text("window.NF_DATA = " + txt + ";\n")
-    print(f"wrote {out} ({len(txt) / 1e6:.2f} MB): {len(studies)} studies, {len(verified_all)} verified designs, "
-          f"evals {list(evals)}, histories {list(hist)}")
+    print(f"wrote {out} ({len(txt) / 1e6:.2f} MB): {len(data.get('studies', []))} studies, "
+          f"{data.get('kpi', {}).get('verified_designs')} verified designs, evals {list(data.get('evals', {}))}, "
+          f"histories {list(data.get('history', {}))}")
     # browsers keep the scripts of an earlier visit, so the page asks for this build's data and scripts by a stamp
     # (on 13 November the deployed Studio kept showing version 2 from the cache until this was added; on
     # 16 November two builds of the same day shared a date stamp, so the stamp now carries the time as well)
@@ -326,4 +439,8 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    if len(sys.argv) > 2 and sys.argv[1] == "--only":
+        refresh(sys.argv[2].split(","))
+    else:
+        main()

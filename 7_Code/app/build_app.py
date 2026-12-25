@@ -22,6 +22,8 @@ Run:  python 7_Code/app/build_app.py
 import io, os, shutil, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from lab_loading import LAB_LOADING_EDITS  # noqa: E402
 
 
 def project_root(start):
@@ -254,6 +256,8 @@ EDITS = [
     # ---- NeuraFlow design system (October 2026): look only, loaded after the lab's styles ----
     ("</style>\n</head>",
      "</style>\n<link rel=\"stylesheet\" href=\"nf-lab.css\" />\n</head>"),
+    # ---- December 2026: link previews, tied labels, one network at a time in a worker (lab_loading.py) ----
+    *LAB_LOADING_EDITS,
 ]
 
 # Design system files copied next to the lab: its stylesheet and the two fonts (SIL OFL)

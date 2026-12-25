@@ -70,10 +70,10 @@
 .footnote { margin-top: 28px; font-size: 12px; color: var(--nf-text-3); }
 
 /* new study (runs in the browser) */
-.nf-num-in { height: 32px; padding: 0 9px; border-radius: var(--nf-r-1); border: 1px solid var(--nf-line-2); background: var(--nf-bg-1);
+.nf-num-in, .nf-key-in { height: 32px; padding: 0 9px; border-radius: var(--nf-r-1); border: 1px solid var(--nf-line-2); background: var(--nf-bg-1);
   color: var(--nf-text-1); font: 500 13px/1 var(--nf-sans); font-variant-numeric: tabular-nums; outline: none; }
-.nf-num-in:focus { border-color: var(--nf-screen); box-shadow: 0 0 0 3px rgba(62, 198, 178, .15); }
-.nf-num-in::placeholder { color: var(--nf-text-4); }
+.nf-num-in:focus, .nf-key-in:focus { border-color: var(--nf-screen); box-shadow: 0 0 0 3px rgba(62, 198, 178, .15); }
+.nf-num-in::placeholder, .nf-key-in::placeholder { color: var(--nf-text-4); }
 .runner { grid-template-columns: 340px minmax(0, 1fr); }
 .runner .nf-field { grid-template-columns: 1fr; }
 .run-bar { height: 4px; border-radius: 4px; background: var(--nf-bg-4); overflow: hidden; }
@@ -119,7 +119,7 @@
 .v3d-split-handle { position: absolute; top: 50%; left: -18px; width: 36px; height: 36px; margin-top: -18px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center; pointer-events: auto; cursor: ew-resize; user-select: none;
   background: #f4f5f6; border: 0; color: #15181c; font-size: 16px; box-shadow: 0 2px 10px rgba(0, 0, 0, .45); touch-action: none; }
-.v3d-split-l, .v3d-split-r { position: absolute; top: 104px; padding: 5px 9px; border-radius: var(--nf-r-1); white-space: nowrap;
+.v3d-split-l, .v3d-split-r { position: absolute; top: 126px; padding: 5px 9px; border-radius: var(--nf-r-1); white-space: nowrap;
   background: rgba(17, 19, 23, .88); border: 1px solid var(--nf-line-2); font: 600 12px/1 var(--nf-sans); }
 .v3d-split-l { right: 14px; color: var(--nf-text-1); }
 .v3d-split-r { left: 14px; color: var(--nf-text-1); }
@@ -141,6 +141,24 @@
 .nf-table.is-compact th:first-child { min-width: 200px; }
 .nf-table.is-compact td { white-space: normal; padding: 9px 10px; }
 .nf-table.is-compact th { padding: 10px 10px; }
+/* narrow cards: closer cells and headings on two lines, so the last column stays on screen */
+.nf-table.is-tight th, .nf-table.is-tight td { padding-left: 7px; padding-right: 7px; }
+.nf-table.is-tight th { white-space: normal; vertical-align: bottom; }
+.nf-table.is-tight th:first-child, .nf-table.is-tight td:first-child { padding-left: 11px; }
+.nf-table.is-tight th:last-child, .nf-table.is-tight td:last-child { padding-right: 11px; }
+@media (max-width: 1300px) { .nf-table:not(.is-compact) th, .nf-table:not(.is-compact) td { padding-left: 8px; padding-right: 8px; } }
+/* the 3D CFD card: the loading beside the table, one above the other only where the card is really narrow */
+.w3-cfd { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+.w3-cfd > :first-child { flex: 1 1 210px; min-width: 0; }
+.w3-cfd > :last-child { flex: 1.35 1 384px; min-width: 0; }
+@media (max-width: 600px) {
+  .nf-table.is-tight { font-size: 12px; }
+  .nf-table.is-tight th, .nf-table.is-tight td { padding-left: 4px; padding-right: 4px; }
+  .nf-table.is-tight th { font-size: 11px; }
+  .nf-table.is-tight th:first-child, .nf-table.is-tight td:first-child { padding-left: 8px; white-space: normal; }
+  .nf-table.is-tight th:last-child, .nf-table.is-tight td:last-child { padding-right: 8px; }
+  .v3d-hint { display: none; }                 /* the colour bar needs that corner, and a phone has no wheel */
+}
 .nf-notes { margin: 16px 0 0; padding: 0; list-style: none; display: grid; gap: 0; border-top: 1px solid var(--nf-line); }
 .nf-notes li { position: relative; padding: 11px 0 11px 16px; border-bottom: 1px solid var(--nf-line); font-size: 13px; line-height: 1.6;
   color: var(--nf-text-2); }
@@ -194,3 +212,31 @@
 
 /* the cars page: the influence chart spans two rows beside the blend and the total drag (14 December 2026) */
 @media (min-width: 1281px) { .nf-row-2 { grid-row: span 2; } }
+
+/* the page region takes focus on every page change so screen readers start there; a frame round the whole
+   page helps no one, so it shows none (controls inside keep their focus ring) */
+#page:focus, #page:focus-visible { outline: none; }
+
+/* the New study page: running the study on the API, folded away until someone with a key opens it */
+.nf-srv { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--nf-line); }
+.nf-srv > summary { cursor: pointer; color: var(--nf-text-2); font-size: 13px; list-style: none; display: flex; align-items: center; gap: 8px; }
+.nf-srv > summary::-webkit-details-marker { display: none; }
+.nf-srv > summary::before { content: ""; width: 6px; height: 6px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); transition: transform .15s; }
+.nf-srv[open] > summary::before { transform: rotate(45deg); }
+.nf-srv > summary:hover { color: var(--nf-text); }
+
+/* the tour: one floating panel that walks a first visit through seven pages */
+.nf-tour { position: fixed; right: 24px; bottom: 24px; z-index: 45; width: 344px; max-width: calc(100vw - 32px); padding: 18px 18px 16px;
+  background: var(--nf-bg-2); border: 1px solid var(--nf-line-3); border-radius: 12px; box-shadow: 0 18px 50px rgba(0, 0, 0, .5); }
+.nf-tour-step { color: var(--nf-screen); font-size: 12px; font-weight: 600; }
+.nf-tour-title { font-size: 16px; font-weight: 650; line-height: 1.3; margin: 6px 30px 6px 0; color: var(--nf-text-1); }
+.nf-tour p { margin: 0 0 14px; color: var(--nf-text-2); font-size: 13.5px; line-height: 1.55; }
+.nf-tour-actions { display: flex; gap: 8px; justify-content: flex-end; }
+.nf-tour-actions .nf-btn[disabled] { opacity: .4; cursor: default; }
+.nf-tour-x { position: absolute; top: 10px; right: 10px; width: 28px; height: 28px; border: 0; border-radius: 6px;
+  background: transparent; color: var(--nf-text-3); font-size: 18px; line-height: 1; cursor: pointer; }
+.nf-tour-x:hover { background: var(--nf-bg-4); color: var(--nf-text-1); }
+@media (max-width: 720px) { .nf-tour { left: 12px; right: 12px; bottom: 12px; width: auto; } }
+
+/* the gates of a promotion: on a phone the tag column goes (the card's own tag says the decision) */
+@media (max-width: 720px) { .nf-gates th:last-child, .nf-gates td:last-child { display: none; } }

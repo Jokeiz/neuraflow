@@ -28,6 +28,7 @@
     spct: (v, d = 1) => v == null ? "–" : (v >= 0 ? "+" : "−") + Math.abs(100 * v).toFixed(d) + "%",
     int: v => v.toLocaleString("en-GB"),
     deg: v => v.toFixed(2) + "°",
+    date: iso => { const d = new Date(iso + "T00:00:00Z"); return isNaN(d) ? String(iso) : `${d.getUTCDate()} ${["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][d.getUTCMonth()]}`; },
   };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const reqText = c => c.filter(x => x.quantity !== "thickness").map(x => `${x.quantity === "cl" ? "Cl" : x.quantity.toUpperCase()} ${x.kind === "min" ? "≥" : "≤"} ${x.bound}`).join(", ");
@@ -89,7 +90,7 @@
               <div class="hero-meta"><span><i class="dot dot-screen"></i>Emulator ${esc(emuVer)}, in the browser</span><span><i class="dot dot-neural"></i>Field model ${esc(PROD)}</span><span><i class="dot dot-cfd"></i>OpenFOAM v2112 verifies</span></div>
               <h2 style="margin-top:16px">Search thousands of aerofoils in seconds.<br><em>Recommend only what CFD confirms.</em></h2>
               <p>A Gaussian process emulator scores each design in about a millisecond, an optimiser steers the search, the neural field model shows the flow, and OpenFOAM verifies the shortlist with the benchmark's own setup.</p>
-              <div class="nf-row"><a class="nf-btn" href="#/explore">Explore designs</a><a class="nf-btn is-ghost" href="#/studies/${A.neu ? A.neu.id : ""}">See the latest study</a></div>
+              <div class="nf-row"><a class="nf-btn" href="#/explore">Explore designs</a><button class="nf-btn is-ghost" type="button" data-tour-start>Take the tour</button><a class="nf-btn is-ghost" href="#/studies/${A.neu ? A.neu.id : ""}">See the latest study</a></div>
             </div>
             <div class="hero-art"><div id="heroFoil"></div>
               <div class="cap">Best verified · <b>${best ? esc(best.label) : ""}</b> at ${best ? f.deg(best.aoa) : ""} · L/D <b>${best ? f.ld(best.ld) : ""}</b></div></div>
@@ -571,11 +572,12 @@
         NFChart.plot(document.getElementById("fCp"), { height: 260, markers, x: { label: "x / chord", min: -0.02, max: 1.02 }, y: { label: "−Cp" }, margin: { l: 56 } });
         const fr = document.getElementById("fForces");
         if (cfd) {
-          const line = (label, k) => `<tr><td>${label}</td><td class="nf-num nf-cfd">${k === "field" ? "–" : f.cd(cfd[k + "_cfd"] ?? cfd[k])}</td>${VERSIONS.filter(r => row(r)).map(r => `<td class="nf-num">${k === "field" ? f.pct(row(r).field, 2) : f.cd(row(r)[k])}</td>`).join("")}</tr>`;
-          fr.innerHTML = `<div class="nf-table-wrap"><table class="nf-table"><thead><tr><th></th><th class="nf-num nf-cfd">CFD</th>${VERSIONS.filter(r => row(r)).map(r => `<th class="nf-num">${r}</th>`).join("")}</tr></thead><tbody>
-            <tr><td>Lift Cl</td><td class="nf-num nf-cfd">${f.cl(cfd.cl_cfd)}</td>${VERSIONS.filter(r => row(r)).map(r => `<td class="nf-num">${f.cl(row(r).cl)}</td>`).join("")}</tr>
-            ${line("Drag Cd", "cd")}${line("pressure part", "cd_pressure")}${line("friction part", "cd_viscous")}${line("field error", "field")}</tbody></table></div>
-            <p class="nf-note" style="margin-top:10px">Forces from the benchmark's own routine on each field. v2 and v3 take the section pressure from point sets mixed like their training batches (the matched surface pass); all of them get the friction part nearly right. v3 was trained on point sets with a random share of surface nodes, and v4, which screened in the Studio from 16 November, is the same recipe trained twice as long, so it takes its forces from one pass over the whole mesh. v5, screening since 1 December, is v4 fine tuned with 32 CFD cases of our own in the corner where v4 was weak; the pressure plots show v1 to v4, the table v5 as well.</p>`;
+          /* one row per field, the newest version first, so the one in use is on screen on every laptop */
+          const vline = (label, r, isCfd) => `<tr class="${label === PROD ? "is-best" : ""}"><td class="is-strong">${label}</td><td class="nf-num">${f.cl(isCfd ? r.cl_cfd : r.cl)}</td>
+              ${["cd", "cd_pressure", "cd_viscous"].map(k => `<td class="nf-num">${f.cd(isCfd ? r[k + "_cfd"] ?? r[k] : r[k])}</td>`).join("")}<td class="nf-num">${isCfd ? "–" : f.pct(r.field, 2)}</td></tr>`;
+          fr.innerHTML = `<div class="nf-table-wrap"><table class="nf-table is-tight"><thead><tr><th></th><th class="nf-num">Lift Cl</th><th class="nf-num">Drag Cd</th><th class="nf-num">Pressure part</th><th class="nf-num">Friction part</th><th class="nf-num">Field error</th></tr></thead><tbody>
+            ${vline("CFD", cfd, true)}${VERSIONS.filter(r => row(r)).reverse().map(r => vline(r, row(r))).join("")}</tbody></table></div>
+            <p class="nf-note" style="margin-top:10px">Forces from the benchmark's own routine on each field. v2 and v3 take the section pressure from point sets mixed like their training batches (the matched surface pass); all of them get the friction part nearly right. v3 was trained on point sets with a random share of surface nodes, and v4, which screened in the Studio from 16 November, is the same recipe trained twice as long, so it takes its forces from one pass over the whole mesh. v5, screening since 1 December, is v4 fine tuned with 32 CFD cases of our own in the corner where v4 was weak.</p>`;
         }
       }
       function digitsLabel(P) { return NACA.label(P.digits); }
@@ -617,7 +619,17 @@
       ${row("Time per design", ["1 ms"].concat(fm.map(m => m.e === v2sp || m.e === v3sp || m.e === v4sp ? "28 s mesh + about 1 s" : "28 s mesh + 0.6 s")))}
       </tbody></table>`;
     const nw = v1.near_wall_rel_error_median;
+    /* the four gates of the latest promotion, recomputed from the evaluation files as CI does (22 December 2026) */
+    const G = D.field_models && D.field_models.gates;
+    const gv = (r, v) => r.unit === "pct" ? f.pct(v, 2) : v.toFixed(3);
+    const gatesCard = G ? `<section class="nf-card nf-col-12"><div class="nf-card-head"><div class="nf-card-title">How field model ${esc(G.candidate)} replaced ${esc(G.against)}: four gates</div><div class="nf-spacer"></div>${tag(G.decision === "promote" ? "is-good" : "is-bad", G.decision === "promote" ? "promoted " + f.date(G.date) : "rejected")}${tag("is-plain", "rechecked on every push")}</div>
+        <div class="nf-card-body">
+          ${G.corner ? `<p class="nf-note" style="margin-top:0">${esc(G.candidate)} was trained with ${G.corner.train + G.corner.held_out} CFD cases of our own in the corner where ${esc(G.against)} was weakest: ${G.corner.train} to learn from and ${G.corner.held_out} kept aside. It could replace ${esc(G.against)} only by passing every gate below, set before it was trained.</p>` : ""}
+          <table class="nf-table is-compact nf-gates"><thead><tr><th>Gate and its rule</th><th class="nf-num">${esc(G.against)}</th><th class="nf-num nf-neural">${esc(G.candidate)}</th><th></th></tr></thead><tbody>
+          ${G.rows.map(r => `<tr><td><div style="font-weight:600;color:var(--nf-text-1)">${esc(r.gate)}</div><div class="nf-small nf-muted" style="margin-top:3px;line-height:1.45">${esc(r.rule)}</div></td><td class="nf-num">${gv(r, r.before)}</td><td class="nf-num is-strong">${gv(r, r.after)}</td><td>${tag(r.pass ? "is-good" : "is-bad", r.pass ? "passed" : "failed")}</td></tr>`).join("")}
+          </tbody></table></div></section>` : "";
     mount(`<div class="nf-grid">
+      ${gatesCard}
       <section class="nf-card nf-col-12"><div class="nf-card-head"><div class="nf-card-title">Two screening models, each where it is right</div></div>
         <div class="nf-card-body"><div class="nf-table-wrap">${table}</div>
         <ul class="nf-notes">
@@ -670,6 +682,7 @@
     const t = c.test.blend;
     const T = D.cars3d;      /* the car Transolver on surface pressure, when its Kaggle run is in the build */
     const TT = D.cars3d_total;   /* its pressure drag plus a friction model (27 November 2026) */
+    const CB = D.cars3d_bounds;  /* 90 percent conformal bounds on that total (19 December 2026, 7_Code/cars3d/drag_bounds.py) */
     const tr = T ? `<section class="nf-card nf-col-12"><div class="nf-card-head"><div class="nf-card-title">Car Transolver: the pressure on every point of the car</div><div class="nf-spacer"></div>${tag("is-neural", `${(T.params / 1e6).toFixed(1)} M parameters`)}${tag("is-plain", "official split")}<a class="nf-btn is-small" href="#/view3d/E_S_WW_WM_615/split" style="margin-left:8px">Each car in 3D, with its drag</a></div>
         <div class="nf-card-body"><div class="nf-grid">
           <div class="nf-col-3 nf-kpi"><div class="nf-kpi-label">Pressure error, test cars</div><div class="nf-kpi-value">${f.pct(T.test_rel_l2_percentiles["50"] / 100, 1)}</div><div class="nf-kpi-note">median relative L2 over ${f.int(T.test.n)} cars it never saw</div></div>
@@ -688,7 +701,8 @@
       <section class="nf-card nf-col-5"><div class="nf-card-head"><div class="nf-card-title">The blend</div></div><div class="nf-card-body"><div id="blend"></div>
         <p class="nf-note">Weights fitted on the official val split; the model was refitted on train plus val and the test split used once. ${c.n.train} train, ${c.n.val} val, ${c.n.test} test cars. Data CC BY-NC 4.0: research and teaching only.</p></div></section>
       ${TT ? `<section class="nf-card nf-col-5"><div class="nf-card-head"><div class="nf-card-title">Total drag of each car</div><div class="nf-spacer"></div>${tag("is-cfd", `${TT.ai_total.n} test cars`)}</div><div class="nf-card-body"><div id="totalDrag"></div>
-        <p class="nf-note">Mean error against the CFD total drag at full resolution. The car Transolver predicts the pressure; the friction, about ${f.pct(TT.friction_share, 0)} of the drag, comes from a small model on the body, the wheels and the frontal area. The total reaches R² ${TT.ai_total.r2.toFixed(3)}.</p></div></section>` : ""}
+        <p class="nf-note">Mean error against the CFD total drag at full resolution. The car Transolver predicts the pressure; the friction, about ${f.pct(TT.friction_share, 0)} of the drag, comes from a small model on the body, the wheels and the frontal area. The total reaches R² ${TT.ai_total.r2.toFixed(3)}.</p>
+        ${CB ? `<p class="nf-note"><b>90% bounds:</b> the CFD total lies within ±${CB.total.q_pct.toFixed(1)}% of the model's value. Set on half of the ${f.int(CB.n_test_cars)} test cars and checked on the other half, 2,000 times over, they held for ${f.pct(CB.total.split_check.coverage_mean, 1)} of the unseen cars (${f.pct(CB.total.split_check.coverage_p05, 0)} to ${f.pct(CB.total.split_check.coverage_p95, 0)}); on the ${CB.total.full_resolution.n} cars at full resolution, where the model is more accurate, for ${f.pct(CB.total.full_resolution.coverage, 1)}.</p>` : ""}</div></section>` : ""}
     </div>`);
     keep(() => {
       const names = { body_E: "estateback body", body_F: "fastback body", body_N: "notchback body" };
@@ -728,6 +742,52 @@
   }
   const valueText = (obj, v) => v == null ? "–" : obj === "max_ld" ? f.ld(v) : obj === "min_cd" ? f.cd(-v) : f.cl(v);
 
+  /* ------------------------------------------------------------ the API on our server (goal D2) */
+  const API_BASE = window.NF_API_BASE || "https://shlokrikki--neuraflow-api.modal.run";
+  const srv = { key: "", projectId: null, last: null, poll: null };
+  try { srv.key = sessionStorage.getItem("nf_api_key") || ""; } catch (e) { /* storage can be off */ }
+  async function apiCall(path, opts = {}) {
+    let r;
+    try {
+      r = await fetch(API_BASE + path, { method: opts.method || "GET", body: opts.body ? JSON.stringify(opts.body) : undefined,
+        headers: { Authorization: "Bearer " + srv.key, ...(opts.body ? { "Content-Type": "application/json" } : {}) } });
+    } catch (e) { throw Object.assign(new Error("The server can't be reached right now."), { status: 0 }); }
+    let body = null;
+    try { body = await r.json(); } catch (e) { /* no body */ }
+    if (!r.ok) {
+      const d = body && body.detail;
+      const text = r.status === 401 ? "That key was not accepted." : typeof d === "string" ? d : d ? JSON.stringify(d) : `The server answered ${r.status}.`;
+      throw Object.assign(new Error(text), { status: r.status });
+    }
+    return body;
+  }
+  /* the page's study as the API's StudySpec: the same emulator, screened on the server and kept there */
+  function serverSpec(st) {
+    const constraints = [{ quantity: "thickness", kind: "min", bound: st.t_min / 100 }];
+    if (st.cl_min != null) constraints.push({ quantity: "cl", kind: "min", bound: st.cl_min });
+    if (st.cd_max != null) constraints.push({ quantity: "cd", kind: "max", bound: st.cd_max });
+    return { space: { family: st.family, m: st.m.slice(), p4: st.p4.slice(), l: st.l.slice(), p5: st.p5.slice(), q_values: [0],
+                      xx: st.xx.slice(), reynolds: [st.re * 1e6, st.re * 1e6], aoa: st.aoa.slice(), constraints },
+             objective: st.objective, n_initial: 64, batch_size: 16, max_evaluations: st.n, shortlist_size: 5, diversity: 0.05,
+             patience_batches: 1000, require_mesh_ok: false, seed: st.seed, robust: "calibrated", calibrator: "airfrans-emulator-v3" };
+  }
+  function fromServer(t, objective) {
+    const u = t.uq || {};
+    const p = { cl: u.cl ?? t.cl, cd: u.cd ?? t.cd, ld: u.ld ?? t.ld, cl_lo: u.cl_lo ?? t.cl, cd_hi: u.cd_hi ?? t.cd };
+    const ok = t.status === "complete" && p.cl != null && p.cd != null;
+    return { number: t.number, digits: t.design.digits, aoa: t.design.aoa_deg, re: t.design.reynolds, p,
+      feasible: ok && !(t.violation > 0), value: !ok ? null : objective === "max_ld" ? p.ld : objective === "min_cd" ? -p.cd : p.cl };
+  }
+  async function serverTrials(id) {
+    const out = [];
+    for (let off = 0; off < 10000; off += 500) {
+      const page = await apiCall(`/v1/studies/${id}/trials?offset=${off}&limit=500`);
+      out.push(...page.items);
+      if (page.items.length < 500) break;
+    }
+    return out;
+  }
+
   function runStudy() {
     setHead("Workspace", "New study", `${tag("is-screen", "runs in your browser")}<a class="nf-btn is-ghost is-small" href="#/studies">Verified studies</a>`);
     const num = (k, v, step, w = 74) => `<input class="nf-num-in" style="width:${w}px" type="number" data-k="${k}" value="${v == null ? "" : v}" step="${step}">`;
@@ -761,6 +821,13 @@
               ${field("Seed", num("seed", runState.seed, 1))}
               <div class="presets" style="margin:10px 0 14px">${runPresets.map((p, i) => `<button data-i="${i}">${esc(p.name)}</button>`).join("")}</div>
               <button class="nf-btn" id="rGo" style="width:100%">Run study</button>
+              <details class="nf-srv" id="rSrvBox"${srv.last ? " open" : ""}>
+                <summary>Run it on our server</summary>
+                <div class="nf-small nf-muted" style="margin:8px 0 10px;line-height:1.5">The same study, kept on our server, and its shortlist can be checked with CFD: OpenFOAM, about 30 minutes and $0.44 a design. It needs a key from the NeuraFlow team, kept in this tab only.</div>
+                <input class="nf-key-in" id="rKey" type="password" autocomplete="off" spellcheck="false" placeholder="API key, nfs_..." aria-label="API key" value="${esc(srv.key)}" style="width:100%">
+                <button class="nf-btn is-ghost" id="rGoServer" style="width:100%;margin-top:8px">Run on our server</button>
+                <div class="nf-small" id="rSrvMsg" role="status" style="margin-top:8px;line-height:1.5"></div>
+              </details>
             </div></section>
         </div>
         <div class="nf-stack">
@@ -837,6 +904,7 @@
     }
     function showShortlist(res) {
       lastRun = res;
+      srv.last = null;
       const sp = res.spec, list = res.shortlist;
       const card = document.getElementById("rShort");
       card.style.display = "";
@@ -868,6 +936,115 @@
         Object.assign(state, { aoa: t.aoa, re: t.re });
       }));
     }
+    function srvSay(text, bad) {
+      const m = document.getElementById("rSrvMsg");
+      if (m) { m.textContent = text; m.style.color = bad ? "var(--nf-bad)" : "var(--nf-text-2)"; }
+    }
+    function showServer(study, raw) {
+      const spec = { objective: study.spec.objective };
+      const trials = raw.map(t => fromServer(t, spec.objective)).filter(t => t.value != null);
+      const byNum = new Map(trials.map(t => [t.number, t]));
+      const best = (study.best_trials || []).map(n => byNum.get(n)).find(Boolean)
+        || trials.filter(t => t.feasible).reduce((a, t) => !a || t.value > a.value ? t : a, null);
+      document.getElementById("rTitle").textContent = study.name + " · on our server";
+      drawProgress({ trials, best, done: trials.length, total: trials.length, seconds: (study.summary || {}).seconds || 0 }, spec);
+      renderChecks(study, byNum);
+    }
+    async function renderChecks(study, byNum) {
+      const card = document.getElementById("rShort");
+      if (!card) return;
+      card.style.display = "";
+      const body = document.getElementById("rShortBody");
+      const list = (study.shortlist || []).map(n => byNum.get(n)).filter(Boolean);
+      if (!list.length) { body.innerHTML = `<p>No design met every requirement at its bound. Loosen a requirement or widen the design space.</p>`; return; }
+      const checks = new Map((study.checks || []).map(c => [c.trial, c]));
+      const rows = new Map(((study.summary || {}).verifications || []).map(v => [v.trial, v]));
+      const cellOf = t => {
+        const c = checks.get(t.number), v = rows.get(t.number);
+        if (v && v.verified && v.verified.cl != null) return { cell: `<span class="nf-cfd nf-small">done</span>`,
+          note: `<span class="nf-cfd">CFD: Cl ${f.cl(v.verified.cl)}, Cd ${f.cd(v.verified.cd)}, L/D ${f.ld(v.verified.ld)}</span>` +
+            (v.error && v.error.cd != null ? `<span class="nf-muted">; screening drag ${f.spct(v.error.cd)} against CFD</span>` : "") };
+        if (c && (c.status === "queued" || c.status === "running"))
+          return { cell: `<span class="nf-muted nf-small">running</span>`, note: `<span class="nf-muted">CFD running on 16 cores, about 30 minutes; this table updates by itself.</span>` };
+        const btn = label => `<button class="nf-btn is-ghost is-small" data-check="${t.number}" title="Solve this design with OpenFOAM: about 30 minutes and $0.44">${label}</button>`;
+        if (c && c.status === "failed") return { cell: btn("Retry"), note: `<span style="color:var(--nf-bad)">The CFD check failed (${esc(c.error_kind || "error")}).</span>` };
+        return { cell: btn("Check"), note: "" };
+      };
+      body.innerHTML = `<div class="nf-table-wrap"><table class="nf-table"><thead><tr><th>Trial</th><th>Design</th><th class="nf-num">Incidence</th>
+        <th class="nf-num">Cl (lower bound)</th><th class="nf-num">Cd (upper bound)</th><th class="nf-num">L/D</th><th>CFD</th></tr></thead><tbody>
+        ${list.map((t, i) => { const c = cellOf(t); return `<tr class="${i === 0 ? "is-best" : ""}"><td class="nf-num">${t.number}</td><td class="is-strong">${esc(NFStudy.label(t.digits))}</td>
+          <td class="nf-num">${f.deg(t.aoa)}</td><td class="nf-num">${f.cl(t.p.cl)} <span class="nf-muted">(${f.cl(t.p.cl_lo)})</span></td>
+          <td class="nf-num">${f.cd(t.p.cd)} <span class="nf-muted">(${f.cd(t.p.cd_hi)})</span></td><td class="nf-num nf-screen">${f.ld(t.p.ld)}</td>
+          <td>${c.cell}</td></tr>${c.note ? `<tr><td></td><td colspan="6" class="nf-small">${c.note}</td></tr>` : ""}`; }).join("")}</tbody></table></div>
+        <div class="nf-small" id="rCheckMsg" style="margin-top:10px;color:var(--nf-bad)"></div>
+        <div class="nf-small nf-muted" id="rBudget" style="margin-top:12px;line-height:1.5">Kept on the server as ${esc(study.id)}. A CFD check solves one design with OpenFOAM on 16 cores and comes back here when it is done.</div>`;
+      body.querySelectorAll("button[data-check]").forEach(b => b.addEventListener("click", async () => {
+        const label = b.textContent;
+        b.disabled = true; b.textContent = "…";
+        try {
+          await apiCall(`/v1/studies/${study.id}/verify`, { method: "POST", body: { trials: [+b.dataset.check] } });
+          await refreshServer(study.id);
+        } catch (e) {
+          b.disabled = false; b.textContent = label;
+          const m = document.getElementById("rCheckMsg");
+          if (m) m.textContent = e.message;
+        }
+      }));
+      try {
+        const u = await apiCall("/v1/usage");
+        const left = u.monthly_budget_usd - u.month_spend_usd - u.committed_usd;
+        const el = document.getElementById("rBudget");
+        if (el) el.textContent += ` Your budget left this month: $${Math.max(0, left).toFixed(2)}.`;
+      } catch (e) { /* the table stands without it */ }
+    }
+    async function refreshServer(id) {
+      const study = await apiCall(`/v1/studies/${id}`);
+      if (!srv.last || srv.last.study.id !== id) return;
+      srv.last.study = study;
+      const byNum = new Map(srv.last.trials.map(t => fromServer(t, study.spec.objective)).map(t => [t.number, t]));
+      await renderChecks(study, byNum);
+      clearTimeout(srv.poll);
+      const running = (study.checks || []).some(c => c.status === "queued" || c.status === "running");
+      if (running && document.getElementById("rShort")) srv.poll = setTimeout(() => refreshServer(id).catch(e => srvSay(e.message, true)), 30000);
+    }
+    async function runOnServer() {
+      const btn = document.getElementById("rGoServer");
+      srv.key = document.getElementById("rKey").value.trim();
+      if (!srv.key) { srvSay("Paste your key first.", true); return; }
+      try { sessionStorage.setItem("nf_api_key", srv.key); } catch (e) { /* kept in memory only */ }
+      if (runner) runner.stop();
+      btn.disabled = true; btn.textContent = "Starting…";
+      srvSay("Connecting to the server…");
+      try {
+        await apiCall("/v1/me");
+        if (!srv.projectId) {
+          const found = (await apiCall("/v1/projects")).find(p => p.name === "Studio");
+          srv.projectId = found ? found.id : (await apiCall("/v1/projects", { method: "POST",
+            body: { name: "Studio", description: "Studies started from the Studio's New study page" } })).id;
+        }
+        const st = JSON.parse(JSON.stringify(runState));
+        const made = await apiCall(`/v1/projects/${srv.projectId}/studies`, { method: "POST",
+          body: { name: runName(st), spec: serverSpec(st), budget_usd: 1, screening: "emulator" } });
+        document.getElementById("rShort").style.display = "none";
+        document.getElementById("rTitle").textContent = runName(st) + " · on our server";
+        srvSay("Screening on the server…");
+        const t0 = Date.now();
+        let study = made.study;
+        while (study.status === "queued" || study.status === "running") {
+          if (Date.now() - t0 > 10 * 60e3) throw new Error(`Still running after ten minutes; it is kept on the server as ${study.id}.`);
+          document.getElementById("rTime").textContent = `${((Date.now() - t0) / 1000).toFixed(0)} s`;
+          await new Promise(r => setTimeout(r, 2000));
+          study = await apiCall(`/v1/studies/${made.study.id}`);
+        }
+        if (study.status !== "succeeded") throw new Error(`The study ended as ${study.status} on the server.`);
+        srv.last = { study, trials: await serverTrials(study.id) };
+        lastRun = null;
+        showServer(srv.last.study, srv.last.trials);
+        srvSay(`Done in ${((Date.now() - t0) / 1000).toFixed(0)} s. Pick a design below to check it with CFD.`);
+      } catch (e) { srvSay(e.message, true); }
+      finally { btn.disabled = false; btn.textContent = "Run on our server"; }
+    }
+    document.getElementById("rGoServer").addEventListener("click", runOnServer);
     document.getElementById("rGo").addEventListener("click", () => {
       if (runner) runner.stop();
       emu.warm();
@@ -883,6 +1060,7 @@
     });
     sync();
     if (location.hash === "#/run/auto") setTimeout(() => document.getElementById("rGo").click(), 60);    /* for demos and checks */
+    else if (srv.last) { showServer(srv.last.study, srv.last.trials); refreshServer(srv.last.study.id).catch(() => {}); }
     else if (lastRun) { drawProgress({ ...lastRun, done: lastRun.trials.length, total: lastRun.trials.length }, lastRun.spec); showShortlist(lastRun); }
     else keep(() => NFChart.plot(document.getElementById("rCloud"), { height: 270, markers: [], x: { label: "drag coefficient", fmt: v => v.toFixed(3), min: 0.006, max: 0.03 }, y: { label: "lift coefficient", min: -0.5, max: 2 }, margin: { l: 56 } }));
   }
@@ -1026,13 +1204,20 @@
         const who = v3State.field === "cfd" ? "OpenFOAM CFD" : v3State.field === "ai" ? model
           : split ? `OpenFOAM CFD on the left, ${model} on the right` : "difference";
         const s = it.stats || {};
-        /* a car's drag, in the caption so it is seen at once: from the CFD pressure and from the model's */
+        /* a car's drag and the model's 90 percent bounds on it, in the caption so they are seen at once */
+        const q90 = s.cd_ai != null && D.cars3d_bounds ? D.cars3d_bounds.total.q : null;
+        const bounds = q90 == null ? "" : `${(s.cd_ai * (1 - q90)).toFixed(3)} to ${(s.cd_ai * (1 + q90)).toFixed(3)}${
+          s.cd_cfd != null ? (Math.abs(s.cd_cfd / s.cd_ai - 1) <= q90 ? " · CFD inside" : " · CFD outside") : ""}`;
         const dragCap = it.kind === "car" && s.cd_cfd != null && s.cd_ai != null
-          ? `<span class="v3d-cap-drag">Total drag coefficient: CFD ${s.cd_cfd.toFixed(3)} · model ${s.cd_ai.toFixed(3)} (${f.spct(s.cd_ai / s.cd_cfd - 1)})</span>`
+          ? `<span class="v3d-cap-drag">Total drag coefficient: CFD ${s.cd_cfd.toFixed(3)} · model ${s.cd_ai.toFixed(3)} (${f.spct(s.cd_ai / s.cd_cfd - 1)})</span>${
+            bounds ? `<span class="v3d-cap-drag">Model's 90% bounds: ${bounds}</span>` : ""}`
           : it.kind === "car" && s.cdp_cfd != null
           ? `<span class="v3d-cap-drag">Pressure drag coefficient: CFD ${s.cdp_cfd.toFixed(3)}${s.cdp_ai != null
             ? ` · model ${s.cdp_ai.toFixed(3)} (${f.spct(s.cdp_ai / s.cdp_cfd - 1)})` : ""}</span>` : "";
-        document.getElementById("vCap").innerHTML = `<b>${esc(it.label)}</b><span>${esc(who)}</span>${dragCap}`;
+        const cap = document.getElementById("vCap");
+        cap.innerHTML = `<b>${esc(it.label)}</b><span>${esc(who)}</span>${dragCap}`;
+        /* the two tags beside the divider sit under the caption, however many lines it needs on this screen */
+        document.querySelectorAll(".v3d-split-l, .v3d-split-r").forEach(e => { e.style.top = (cap.offsetTop + cap.offsetHeight + 10) + "px"; });
         document.getElementById("vStats").innerHTML = it.kind === "wing"
           ? `<div><span>Incidence</span><b>${s.aoa.toFixed(2)}°</b></div><div><span>Free stream</span><b>${s.u_inf.toFixed(1)} m/s</b></div>
              <div><span>Surface Cp, mean |model − CFD|</span><b>${s.surface_cp_mae.toFixed(4)}</b></div>`
@@ -1042,6 +1227,7 @@
              <div><span>Triangles shown</span><b>${f.int(s.n_tri)}</b></div><div><span>CFD surface</span><b>${f.int(s.n_tri_full)}</b></div>
              ${s.cd_cfd != null ? `<div><span>Total drag coefficient, CFD</span><b>${s.cd_cfd.toFixed(3)}</b></div>` : ""}
              ${s.cd_ai != null ? `<div><span>Total drag coefficient, model</span><b>${s.cd_ai.toFixed(3)} (${f.spct(s.cd_ai / s.cd_cfd - 1)})</b></div>` : ""}
+             ${bounds ? `<div><span>Model's 90% bounds</span><b>${bounds}</b></div>` : ""}
              ${s.cdp_cfd != null ? `<p class="nf-note" style="margin:2px 0 0">Pressure drag from the pressure on every triangle of the CFD surface, frontal area ${s.area.toFixed(2)} m², 30 m/s.${s.cd_ai != null ? ` Total drag adds an estimate of skin friction (${s.friction.toFixed(3)} for this car, about a tenth of the total) from a friction model tested on cars it never saw; the CFD total is the dataset's own value.` : " Skin friction, about a tenth of a car's total drag, is not included."}</p>` : ""}`;
       }
       document.querySelectorAll(".v3d-item").forEach(b => b.addEventListener("click", () => { v3State.id = b.dataset.id; build(); }));
@@ -1077,8 +1263,53 @@
   const wState = { sec: (W3.winner && W3.winner.section) || W3SECTIONS[0].label, span: 12, area: 14.4, taper: 0.5, sweep: 0, washout: 2,
     dihedral: 0, speed: 51, cl: 0.5, auto: true };
   if (W3.winner) Object.assign(wState, { taper: W3.winner.taper, washout: W3.winner.washout });
+  /* D1: the study's winner flown in OpenFOAM (half wing, k omega SST, two grids) against the strip method that chose it */
+  /* what the 3D CFD check says, in words, from the numbers it carries */
+  function cfdNote(CF) {
+    const c = CF.cruise, k = CF.climb, finest = r => r.grids.fine || r.grids.medium || r.grids.coarse;
+    const best = finest(c), kb = k ? finest(k) : null, gname = r => r.grids.fine ? "fine" : r.grids.medium ? "medium" : "coarse";
+    const ex = c.trend && c.trend.CD_extrapolated_vs_strip;
+    const yp = best.y_plus ? Math.round(best.y_plus.p50) : 65;
+    let s = `The lift agrees to ${f.pct(Math.abs(best.CL_vs_strip), 1)} at cruise`;
+    s += kb ? ` and ${f.pct(Math.abs(kb.CL_vs_strip), 1)} at climb.` : ".";
+    s += ` The CFD drag is higher: ${f.pct(best.CD_vs_strip, 1)} at cruise on the ${gname(c)} grid`;
+    s += kb ? ` and ${f.pct(kb.CD_vs_strip, 1)} at climb on the ${gname(k)} grid.` : ".";
+    const cv = c.convergence && c.convergence.CD;
+    if (cv && cv.kind === "monotone" && cv.asymptotic) {
+      s += ` On three grids the cruise drag converges at an observed order of ${cv.order.toFixed(1)}; the converged value is ${f.pct(cv.extrapolated_vs_strip, 1)} above the strip method, with a grid uncertainty of ${f.pct(cv.gci_fine, 1)} on the fine grid.`;
+    } else if (c.trend) {
+      s += ` From the coarse to the medium grid the cruise drag fell ${f.pct(Math.abs(c.trend.CD_change), 1)}`;
+      s += ex ? `, and the trend points to ${f.pct(Math.min(ex.order_1, ex.order_2), 0)} to ${f.pct(Math.max(ex.order_1, ex.order_2), 0)} above the strip method on a finer grid.` : ".";
+    }
+    s += ` Wall functions on the 3D grids (y+ near ${yp}) against the wall resolved CFD behind the section data are a likely part of what remains.`;
+    return s + " Read the 3D wing drag as screening, good to about 10 percent; the lift and the loading as checked.";
+  }
+
+  function cfdCard(CF) {
+    const pts = [["cruise", CF.cruise], ["climb", CF.climb]].filter(([, r]) => r);
+    const row = (lab, cl, cd, dcl, dcd, cls) => `<tr class="${cls || ""}"><td class="is-strong">${lab}</td><td class="nf-num">${cl.toFixed(3)}</td><td class="nf-num">${(cd * 1e4).toFixed(1)}</td>
+      <td class="nf-num">${dcl == null ? "–" : f.spct(dcl)}</td><td class="nf-num">${dcd == null ? "–" : f.spct(dcd)}</td></tr>`;
+    const rows = pts.map(([pt, r]) => {
+      const head = `<tr><td colspan="5" class="nf-muted nf-small" style="padding-top:8px">${pt === "cruise" ? "Cruise" : "Climb"}: lift coefficient ${r.strip.CL.toFixed(2)} at ${r.alpha_deg.toFixed(2)}°</td></tr>`;
+      const strip = row("strip method", r.strip.CL, r.strip.CD, null, null);
+      const fin = r.grids.fine ? "fine" : r.grids.medium ? "medium" : "coarse";
+      const g = ["coarse", "medium", "fine"].filter(k => r.grids[k]).map(k => row(`CFD, ${k} (${(r.grids[k].cells / 1e6).toFixed(1)} M)`, r.grids[k].CL, r.grids[k].CD,
+        r.grids[k].CL_vs_strip, r.grids[k].CD_vs_strip, k === fin ? "is-best" : "")).join("");
+      return head + strip + g;
+    }).join("");
+    const c = CF.cruise, Lf = c.loading.fine || c.loading.medium || c.loading.coarse, gf = c.grids.fine || c.grids.medium || c.grids.coarse;
+    return `<section class="nf-card"><div class="nf-card-head"><div class="nf-card-title">The winning wing in 3D CFD</div><div class="nf-spacer"></div>${tag("is-cfd", "OpenFOAM v2112")}${tag("is-plain", "k omega SST, half wing")}</div>
+      <div class="nf-card-body"><div class="w3-cfd">
+        <div><div id="w_cfdload"></div>
+          <p class="nf-note">Span loading at the cruise incidence. Line: the strip method that picked this wing; points: the CFD wall pressure ${c.loading.fine ? `on the fine grid (${(gf.cells / 1e6).toFixed(1)} M cells)` : "on the coarse (grey) and medium grids"}, integrated in strips of ${(Lf.y[1] - Lf.y[0]).toFixed(2)} m.</p></div>
+        <div><div class="nf-table-wrap"><table class="nf-table is-tight"><thead><tr><th></th><th class="nf-num">CL</th><th class="nf-num">CD ×10⁴</th><th class="nf-num">ΔCL</th><th class="nf-num">ΔCD</th></tr></thead><tbody>${rows}</tbody></table></div>
+          <p class="nf-note" style="margin-top:8px">${cfdNote(CF)}</p></div>
+      </div></div></section>`;
+  }
+
   function wings() {
-    setHead("Models", "3D wings", `${tag("is-screen", "lattice and emulator in your browser")}${tag("is-plain", "no CFD in 3D yet")}`);
+    const CF = W3.cfd || null;   /* the winning wing in 3D CFD (D1, 19 December 2026) */
+    setHead("Models", "3D wings", `${tag("is-screen", "lattice and emulator in your browser")}${CF ? tag("is-cfd", "winner checked in 3D CFD") : tag("is-plain", "no CFD in 3D yet")}`);
     const slider = (id, label, min, max, step, hint) => `<div class="nf-field"><label for="${id}">${label}</label><span class="nf-val" id="${id}_v"></span>
       <input class="nf-slider" type="range" id="${id}" min="${min}" max="${max}" step="${step}">${hint ? `<div class="nf-hint">${hint}</div>` : ""}</div>`;
     const st = W3.study, val = W3.validation;
@@ -1124,11 +1355,21 @@
                 <td class="nf-num">${r.cruise_ld.toFixed(1)}</td><td class="nf-num">${r.climb_ld.toFixed(1)}</td><td class="nf-num nf-screen">${r.mission_ld.toFixed(1)}</td>
                 <td><button class="nf-btn is-ghost is-small" data-load="${i}">Load</button></td></tr>`).join("")}</tbody></table></div>
               <p class="nf-note" style="margin-top:10px">${esc(st.summary)}</p></div></section>` : ""}
+          ${CF && CF.cruise ? cfdCard(CF) : ""}
           ${val ? `<section class="nf-card"><div class="nf-card-head"><div class="nf-card-title">How the method was checked</div></div><div class="nf-card-body"><ul class="nf-list">
             ${val.map(v => `<li><span class="dot dot-screen"></span><div style="flex:1"><div class="nf-strong">${esc(v.what)}</div><div class="nf-small nf-muted">${esc(v.result)}</div></div></li>`).join("")}</ul></div></section>` : ""}
         </div>
       </div>`);
 
+    if (CF && CF.cruise && document.getElementById("w_cfdload")) {
+      const L = CF.cruise.loading, cm = W3.study ? W3.study.area / W3.study.span : 1.2;
+      const ser = [{ points: L.strip.y.map((y, i) => [y, L.strip.c_cl[i] / cm]), color: C.screen, width: 2 }];
+      const mk = [];
+      const gMark = L.fine ? [["fine", C.cfd, 3.5]] : [["coarse", C.grey, 3], ["medium", C.cfd, 3.5]];   /* the finest grid alone once there are three */
+      gMark.forEach(([g, col, r]) => { if (L[g]) L[g].y.forEach((y, i) => mk.push({ x: y, y: L[g].c_cl[i] / cm, color: col, r, tip: `${g} grid: ${(L[g].c_cl[i] / cm).toFixed(3)}` })); });
+      NFChart.plot(document.getElementById("w_cfdload"), { height: 220, series: ser, markers: mk,
+        x: { label: "distance from the root, m", min: 0 }, y: { label: "c·cl / mean chord", min: 0 } });
+    }
     const inputs = { w_span: "span", w_area: "area", w_taper: "taper", w_sweep: "sweep", w_wash: "washout", w_dih: "dihedral", w_cl: "cl", w_u: "speed" };
     const fmt = { span: v => v.toFixed(1) + " m", area: v => v.toFixed(1) + " m²", taper: v => v.toFixed(2), sweep: v => v.toFixed(1) + "°",
       washout: v => v.toFixed(1) + "°", dihedral: v => v.toFixed(1) + "°", cl: v => v.toFixed(2), speed: v => v.toFixed(1) + " m/s" };
@@ -1226,6 +1467,55 @@
     onResize.push(() => { if (lastL) charts(lastL, lastR); });
   }
 
+  /* ------------------------------------------------------------ the tour: seven stops in one floating panel */
+  const TOUR = [
+    { hash: "#/overview", title: "NeuraFlow in one screen",
+      text: "Fast models screen thousands of designs, and OpenFOAM checks every design we recommend. These cards count what the Studio has done so far." },
+    { hash: "#/run", title: "Design a section in your browser",
+      text: "Choose a goal and the requirements, then press Run study. The emulator screens a thousand designs in seconds, and each requirement is checked at a safe bound, not at its best guess." },
+    { hash: "#/studies/min_cd_re6e6_cl10_v3", title: "CFD catches the AI's mistakes",
+      text: "In study G the field model was 19 to 30 percent too optimistic about drag, and its bound missed. CFD caught it before anything was recommended, and study H learned from it." },
+    { hash: "#/flow", title: "The whole flow, not two numbers",
+      text: "The field model predicts the pressure and the velocity all around a section. Here it sits beside CFD on test cases it never saw." },
+    { hash: "#/models", title: "Every new model passes four gates",
+      text: "Version 5 replaced version 4 on 1 December, after passing four gates written down before it was trained. The same gates run with every test." },
+    { hash: "#/wings", title: "From a section to a wing",
+      text: "A wing built from a checked section, solved in your browser. Move the taper or the washout and watch the lift to drag ratio change; the winning wing was then checked in 3D CFD." },
+    { hash: "#/view3d/F_S_WWC_WM_541/split", title: "Cars too",
+      text: "CFD on the left, our model on the right: drag the divider. The box above the car gives the total drag from both and the model's 90 percent bounds." },
+  ];
+  let tourAt = -1;
+  function tourShow() {
+    let el = document.getElementById("nfTour");
+    if (tourAt < 0) { if (el) el.remove(); return; }
+    const st = TOUR[tourAt], last = tourAt === TOUR.length - 1;
+    if (!el) {
+      el = document.createElement("aside");
+      el.id = "nfTour"; el.className = "nf-tour"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Tour of the Studio");
+      document.body.appendChild(el);
+    }
+    el.innerHTML = `<div class="nf-tour-step">Step ${tourAt + 1} of ${TOUR.length}</div>
+      <h2 class="nf-tour-title">${esc(st.title)}</h2><p>${esc(st.text)}</p>
+      <div class="nf-tour-actions"><button class="nf-btn is-ghost is-small" type="button" data-t="back"${tourAt === 0 ? " disabled" : ""}>Back</button>
+        <button class="nf-btn is-small" type="button" data-t="next">${last ? "Finish" : "Next"}</button></div>
+      <button class="nf-tour-x" type="button" data-t="end" aria-label="End the tour">\u00d7</button>`;
+    el.querySelector('[data-t="back"]').addEventListener("click", () => tourGo(tourAt - 1));
+    el.querySelector('[data-t="next"]').addEventListener("click", () => tourGo(last ? -1 : tourAt + 1));
+    el.querySelector('[data-t="end"]').addEventListener("click", () => tourGo(-1));
+  }
+  function tourGo(i) {
+    tourAt = i >= 0 && i < TOUR.length ? i : -1;
+    tourShow();
+    if (tourAt >= 0 && location.hash !== TOUR[tourAt].hash) location.hash = TOUR[tourAt].hash;     /* route() follows */
+    else tourFocus();
+  }
+  function tourFocus() {
+    const n = document.querySelector('#nfTour [data-t="next"]');
+    if (n) n.focus({ preventScroll: true });
+  }
+  document.addEventListener("click", e => { if (e.target.closest("[data-tour-start]")) tourGo(0); });
+  window.addEventListener("keydown", e => { if (e.key === "Escape" && tourAt >= 0) tourGo(-1); });
+
   /* ------------------------------------------------------------ router */
   function route() {
     onResize.length = 0;
@@ -1246,7 +1536,8 @@
     else if (pageName === "view3d") view3d(h[1], h[2]);
     else if (pageName === "wings") wings();
     else overview();
-    page.focus({ preventScroll: true });
+    if (tourAt >= 0) tourFocus();               /* during the tour, keyboard users stay on its Next button */
+    else page.focus({ preventScroll: true });
   }
   document.getElementById("emuTag").textContent = `Emulator ${emuVer}`;
   if (D.field_models && D.field_models.production) document.getElementById("surrogateTag").textContent = D.field_models.production + " in production";
