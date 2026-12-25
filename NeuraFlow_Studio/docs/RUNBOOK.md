@@ -100,6 +100,30 @@ Training runs in TF32: the v1 weights lose accuracy under bfloat16 (validation e
 percent) and float16 (6.3 percent). A run checkpoints every epoch to runs/<name>/ck.pt and resumes
 if Modal restarts it.
 
+## The online API (services/api/modal_app.py)
+
+https://shlokrikki--neuraflow-api.modal.run, online since 26 December 2026. `/docs` lists its routes. It screens with
+the emulator only, and nothing runs (or costs anything) while nobody uses it.
+
+| Task | Command | Cost |
+|---|---|---|
+| Put a new version online | `python -m modal deploy services/api/modal_app.py`, then `python scripts/api_admin.py smoke` | under $0.01 |
+| A key for a person | `python scripts/api_admin.py user <name> --budget 2`; the key goes into `~/.neuraflow/api_key_<name>.txt` | free |
+| Users, budgets, spend, key prefixes | `python scripts/api_admin.py list`, `python scripts/api_admin.py usage` | free |
+| Another key, a new budget, a key switched off | `api_admin.py key <name>`, `api_admin.py budget <name> 1.5`, `api_admin.py revoke <prefix>` | free |
+| Before a demo | `python scripts/api_admin.py rehearse --checks 2`: the New study page's own study, its two best designs solved with CFD and kept, so the page's check of them comes back within seconds | $0.52 the first time, then under $0.01 |
+| Take it offline | `python -m modal app stop neuraflow-api`; the database stays on the volume neuraflow-api-state | free |
+
+* Limits, all at the top of modal_app.py: $3 a month for the whole server, 50 studies a day for a user, 5,000 designs a
+  study, 240 requests a minute from one address, two CFD solves at a time. A user's own monthly budget is set with the
+  key. A check reserves $0.44 and is charged what it took ($0.26 for the first two).
+* `api_admin.py init` made the server's two secrets once (the Modal secret neuraflow-api). It refuses to run again: a
+  new pepper would switch off every key.
+* The database is SQLite on the container's disk, copied to the volume after every request that changed it and read
+  back at the start (ADR 0009). Never raise max_containers above 1.
+* A person pastes their key on the New study page under "Run it on our server". Keys are never typed or stored by a
+  script, and never go into the repository.
+
 ## 3D wing CFD (the check of the wing study's winner)
 
 | Task | Command | Cost |

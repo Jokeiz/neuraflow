@@ -27,6 +27,7 @@ passes four gates, and the decision is recomputed from the result files by a scr
 | Part | Where | Notes |
 |---|---|---|
 | Lab and Studio pages | Vercel | static files, rebuilt from this repository on every push (vercel.json, vercel_build.sh) |
+| Studies API | Modal | NeuraFlow_Studio/services/api, https://shlokrikki--neuraflow-api.modal.run/docs; needs a key from the team |
 | CFD, training and scoring | Modal | jobs in NeuraFlow_Studio/services/workers, started with the Modal CLI |
 | GPU inference endpoint of the benchmark page | Modal | 7_Code/modal/neuraflow_service.py |
 | Heavy training runs | Kaggle | notebooks in 4_Notebooks |
@@ -40,6 +41,18 @@ passes four gates, and the decision is recomputed from the result files by a scr
 | 7_Code | lab sources and checks (original_webgpu_lab, app, fluid, lab_validation), the Modal web app and endpoint (modal), 3D cars (cars3d), Blender renders (render3d), speed study (speed) |
 | 4_Notebooks | Kaggle and Colab notebooks used for training and checks |
 | 6_Models | weights of the current field model (transolver_noslip_v5) |
+
+## The API
+
+With a key, the Studio's New study page runs a study on our server and has its best designs solved with OpenFOAM. The
+same routes are open to any program:
+
+```
+curl -H "Authorization: Bearer nfs_..." https://shlokrikki--neuraflow-api.modal.run/v1/me
+```
+
+Keys are given out by the team; there is no sign up. Every user has a monthly budget and the whole server stops at $3 a
+month. The routes are listed at `/docs`, and `NeuraFlow_Studio/docs/RUNBOOK.md` shows how to run a server of your own.
 
 ## Run it locally
 
@@ -71,6 +84,7 @@ Cloud jobs need a Modal account; the commands are in NeuraFlow_Studio/docs/RUNBO
 | Field model v5, 200 AirfRANS test meshes | field error 1.21 percent, drag rank correlation 0.971 |
 | Field model v5, 39 designs checked with our own CFD | mean drag error 2.96 percent |
 | The wing our study chose, in 3D CFD on three grids (1.2, 2.3 and 4.6 million cells) | lift within 1 percent of the Studio's method; drag 15.4, 11.6 and 9.4 percent higher, 6.8 percent on a perfect grid (uncertainty 3 percent) |
+| First designs verified through the online API (two) | the emulator's drag within 0.1 percent of CFD, all bounds held; 17 and 18 minutes and $0.26 each |
 | Car total drag, 150 unseen DrivAerNet++ cars | within 2.5 percent on average |
 | 90 percent bounds on car total drag | 7.24 percent either side; held for 90.1 percent of the cars kept aside |
 | Lab heat and wave networks against their solvers, held out fields | within 0.001 and 0.05 percent |

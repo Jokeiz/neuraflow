@@ -33,6 +33,9 @@ def main():
     end = dt.datetime.fromisoformat(a.end).replace(tzinfo=dt.timezone.utc) if a.end else None
     summary = {"since": start.date().isoformat(),
                "until": end.date().isoformat() if end else today.isoformat(timespec="minutes")}
+    if not end:                 # the same moment on our clocks; Modal's days change at 5:30 in the morning here
+        summary["until_ist"] = (today + dt.timedelta(hours=5, minutes=30)).replace(tzinfo=None).isoformat(
+            timespec="minutes")
     try:
         if not end:                      # the current billing cycle only means something for the month in progress
             s = billing.summary()
