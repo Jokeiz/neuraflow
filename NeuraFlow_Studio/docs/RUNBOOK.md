@@ -79,7 +79,9 @@ after an interruption only pays for what is missing.
 | Calibrator inputs for any field model version | `python scripts/calibration_inputs.py --rows docs/results/evals/eval_<run>_last_rows.json --verified docs/results/evals/verified_<run>_last.json --tag <tag>` | free |
 | Fit that model's calibrator | `... studio_app.py::fit_calibrator --rows .runlogs/cal_rows_<tag>.json --extra .runlogs/cal_verified_<tag>.json --model transolver-noslip-<v>` | about $0.10, 4 min |
 | Check the Studio pipeline reproduces a model's evaluation (before promoting it) | `... studio_app.py::screen_validation --rows-json .runlogs/cal_rows_<tag>.json --n 12` | about $0.10 |
-| Promote a field model | set `FIELD_MODEL` in services/workers/studio_app.py (weights under neuraflow-weights/<model>/) | free |
+| Gate a candidate against the production model and record the decision | `python scripts/gate_candidate.py --candidate <run> --version <v> --edge-label <label> --write` | free |
+| Check every recorded promotion against the committed files | `python scripts/gate_candidate.py --check` | free |
+| Promote a field model that passed | set `FIELD_MODEL` in services/workers/studio_app.py (weights under neuraflow-weights/<model>/) and rebuild the web app's data | free |
 | Evaluate with the matched surface pass (the Studio's inference since 30 Oct) | `... train_app.py::evaluate --run <run> --ckpt <ckpt> --surf-points 32000` and `... ::evaluate_verified ... --surf-points 32000` | about $0.10 and $0.05 |
 | Change the inference | `SURFACE_PASS` in services/workers/studio_app.py (points and draws; empty for the plain full mesh pass) | free |
 
@@ -98,11 +100,20 @@ Training runs in TF32: the v1 weights lose accuracy under bfloat16 (validation e
 percent) and float16 (6.3 percent). A run checkpoints every epoch to runs/<name>/ck.pt and resumes
 if Modal restarts it.
 
+## 3D wing CFD (the check of the wing study's winner)
+
+| Task | Command | Cost |
+|---|---|---|
+| One grid of the winning wing | `python -m modal run --detach services/workers/wing3d_app.py::run --level coarse` (then `medium`, `fine`; `smoke` is a quick trial) | about $0.25, $0.45 and $1.10 |
+| Watch a run, or fetch a finished one | `python scripts/wing3d_status.py winner_fine --fetch`, then `--local .runlogs/wing3d_winner_fine` | free |
+| Compare the grids with the strip method (order, perfect grid, uncertainty) | `python scripts/wing3d_cfd_compare.py` | free |
+
 ## Cars
 
 | Task | Command | Cost |
 |---|---|---|
 | Parametric drag model v2 (needs the public GitHub files in .runlogs/drivaernet) | `python -m modal run services/workers/cars_app.py::parametric_v2` | about $0.10, 12 min |
+| Bounds on the cars' total drag (from the stored predictions) | `python ../7_Code/cars3d/drag_bounds.py` | free |
 
 ## Known behaviours
 
@@ -125,7 +136,7 @@ if Modal restarts it.
 * Kept for good: docs/results/ (write ups, studies, figures) and docs/results/evals/ (model
   evaluations, CFD verified evaluations, training histories, the AirfRANS truth table, smoke
   tests). When a run is worth keeping, copy its eval, verified and hist files into evals/.
-* Model weights we keep: ../6_Models/transolver_noslip_v2/ (v2 candidate: best.pt, norm.npy,
-  cfg.json) and ../7_Code/modal/best.pt (v1, production). Both are also on the Modal volume
-  neuraflow-weights.
+* Model weights we keep: ../6_Models/transolver_noslip_v5/ (production since 1 December 2026: best.pt,
+  norm.npy, train_config.json), with the earlier versions beside it, and ../7_Code/modal/best.pt (v1, used by the
+  benchmark page's endpoint). They are also on the Modal volume neuraflow-weights.
 * App screenshots: ../5_Figures/Studio_Figures/ (scripts/shoot_web.ps1 writes to .runlogs/shots).
