@@ -378,4 +378,40 @@ class Solver {
 ''',
      r'''    const cells = App.res * App.res * fps * (App.frameSteps || 1);
 '''),
+    # the pace no longer hangs on the screen: on a 165 Hz laptop the lab ran almost three times as fast as on a 60 Hz one,
+    # a wave crossed the field before the eye could follow it and the dye of the tour's last scene had faded to black
+    (r'''let lastTs = 0, fpsAccum = 0, fpsCount = 0;
+''',
+     r'''let lastTs = 0, frameDue = 0, fpsAccum = 0, fpsCount = 0;
+'''),
+    (r'''  if (App.paused) { return; }
+  const dt = ts ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
+''',
+     r'''  if (App.paused) { return; }
+  // One picture covers a fixed stretch of time, so there are at most 60 a second on every screen: one of 120 or
+  // 165 Hz asks for more, and the ones in between are skipped.
+  if (ts && ts - lastTs < 15 && ts < frameDue) { return; }
+  frameDue = Math.max(frameDue + 1000 / 60, ts || 0);
+  const dt = ts ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
+'''),
+    # the tour hands the page over with something that keeps moving
+    (r'''  if (_tourActive) return;
+  _tourActive = true;
+''',
+     r'''  if (_tourActive) return;
+  _tourActive = true;
+  let touched = false;
+  const onTouch = () => { touched = true; };
+  window.addEventListener('pointerdown', onTouch);
+'''),
+    (r'''  _tourActive = false;
+  console.log('[lab] tour finished');
+''',
+     r'''  // the dye of the last scene fades within seconds, so the lab is handed over with a wave, which keeps moving,
+  // unless somebody has started to use it already
+  window.removeEventListener('pointerdown', onTouch);
+  if (!touched) document.querySelector('#eqPicker button[data-eq="wave"]')?.click();
+  _tourActive = false;
+  console.log('[lab] tour finished');
+'''),
 ]

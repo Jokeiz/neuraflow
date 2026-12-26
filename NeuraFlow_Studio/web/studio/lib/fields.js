@@ -113,7 +113,11 @@
       canvas.width = Math.max(1, Math.round(r.width * dpr)); canvas.height = Math.max(1, Math.round(r.height * dpr));
     }
     resize();
-    function step() {
+    let last = 0, due = 0;
+    function step(ts) {
+      /* the same pace on every screen: at most 60 pictures a second, the extra ones of a 120 or 165 Hz screen are skipped */
+      if (ts - last < 15 && ts < due) { if (running) raf = requestAnimationFrame(step); return; }
+      due = Math.max(due + 1000 / 60, ts); last = ts;
       const sx = canvas.width / (W - 1), sy = canvas.height / (H - 1);
       ctx.globalCompositeOperation = "destination-out";
       ctx.fillStyle = "rgba(0,0,0,0.085)";
