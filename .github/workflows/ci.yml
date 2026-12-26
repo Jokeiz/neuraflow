@@ -13,6 +13,32 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: pip install -e ".[api,optimize,dev]"
-      - run: ruff check src tests services
+      - run: pip install -e ".[api,optimize,cars,dev]" "pyvista==0.44.2" "vtk==9.3.1"
+      - run: ruff check src tests services scripts/gate_candidate.py scripts/wing3d_status.py
       - run: pytest -q
+  # the learning loop's gates (December 2026): every recorded promotion is recomputed from the committed
+  # evaluation files, and the Studio must screen with the model that passed them
+  promotion-gates:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: NeuraFlow_Studio
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -e .
+      - run: python scripts/gate_candidate.py --check
+  car-prep-tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: 7_Code/cars3d
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install "numpy<2.3" pytest "vtk==9.3.1"
+      - run: pytest -q test_prep_core.py
