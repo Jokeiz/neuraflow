@@ -9,8 +9,8 @@ jobs:
       run:
         working-directory: NeuraFlow_Studio
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
       - run: pip install -e ".[api,optimize,cars,dev]" "pyvista==0.44.2" "vtk==9.3.1"
@@ -24,8 +24,8 @@ jobs:
       run:
         working-directory: NeuraFlow_Studio
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
       - run: pip install -e .
@@ -36,9 +36,10 @@ jobs:
       run:
         working-directory: 7_Code/cars3d
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
-      - run: pip install "numpy<2.3" pytest "vtk==9.3.1"
+      # scipy finds the separate parts of a car (body, wheels); without it the test of the wheels fails
+      - run: pip install "numpy<2.3" "scipy>=1.10" pytest "vtk==9.3.1"
       - run: pytest -q test_prep_core.py
