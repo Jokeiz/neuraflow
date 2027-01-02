@@ -99,15 +99,38 @@
       const fx = x - i, fy = y - j, k = j * W + i;
       return (arr[k] * (1 - fx) + arr[k + 1] * fx) * (1 - fy) + (arr[k + W] * (1 - fx) + arr[k + W + 1] * fx) * fy;
     }
-    function inside(x, y) { const i = Math.round(x), j = Math.round(y); return i < 0 || j < 0 || i >= W || j >= H || P.mask[j * W + i]; }
-    function spawn(i, anywhere) {
+    const LIFE = 240, dt = opts.speed || 0.9;      /* steps a particle lives; grid units it moves per step at speed 1 */
+    function outside(x, y) { return x < 0 || y < 0 || x > W - 1 || y > H - 1; }
+    function solid(x, y) { return P.mask[Math.round(y) * W + Math.round(x)]; }
+    /* One life covers less than half the picture, so old particles start again anywhere in it. Only the ones that
+       flow out of the picture come back in where air comes in, which at an angle of attack is the left side and the
+       lower one. As much comes in as goes out, so the picture stays evenly filled for as long as it runs. */
+    function spawn(i) {
       for (let t = 0; t < 20; t++) {
-        const x = anywhere ? Math.random() * (W - 1) : Math.random() * 6, y = Math.random() * (H - 1);
-        if (!inside(x, y)) { px[i] = x; py[i] = y; age[i] = Math.random() * 60; return; }
+        const x = Math.random() * (W - 1), y = Math.random() * (H - 1);
+        if (!solid(x, y)) { px[i] = x; py[i] = y; age[i] = Math.random() * 60; return; }
       }
       px[i] = 1; py[i] = 1; age[i] = 0;
     }
-    for (let i = 0; i < N; i++) spawn(i, true);
+    let inlet = [], inflow = 0;      /* edge points the air enters at: [x, y, air entering up to and including this point] */
+    function findInlet() {
+      inlet = []; inflow = 0;
+      const add = (x, y, q) => { if (q > 0) { inflow += q; inlet.push([x, y, inflow]); } };
+      for (let j = 0; j < H; j++) { add(0, j, field.u[j * W] * cellY); add(W - 1, j, -field.u[j * W + W - 1] * cellY); }
+      for (let i = 0; i < W; i++) { add(i, 0, -field.v[i] * cellX); add(i, H - 1, field.v[(H - 1) * W + i] * cellX); }
+    }
+    function enter(i) {
+      if (!inflow) return spawn(i);
+      const q = Math.random() * inflow;
+      let a = 0, b = inlet.length - 1;
+      while (a < b) { const m = (a + b) >> 1; if (inlet[m][2] < q) a = m + 1; else b = m; }
+      const x = inlet[a][0], y = inlet[a][1], part = Math.random() * dt;      /* part of a step in, so they do not enter in rows */
+      const nx = x + part * sample(field.u, x, y), ny = y - part * sample(field.v, x, y) * (cellX / cellY);
+      if (outside(nx, ny) || solid(nx, ny)) return spawn(i);
+      px[i] = nx; py[i] = ny;      /* it keeps its age: a fresh start here would make them all grow old at the same place */
+    }
+    findInlet();
+    for (let i = 0; i < N; i++) { spawn(i); age[i] = Math.random() * LIFE; }
     function resize() {
       const r = canvas.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
       canvas.width = Math.max(1, Math.round(r.width * dpr)); canvas.height = Math.max(1, Math.round(r.height * dpr));
@@ -126,11 +149,12 @@
       ctx.lineWidth = Math.max(1, canvas.width / 900);
       ctx.strokeStyle = opts.colour || "rgba(210,255,248,0.55)";
       ctx.beginPath();
-      const dt = opts.speed || 0.9;
       for (let i = 0; i < N; i++) {
         const u = sample(field.u, px[i], py[i]), v = sample(field.v, px[i], py[i]);
         const nx = px[i] + dt * u, ny = py[i] - dt * v * (cellX / cellY);   /* grid units; y grows downwards */
-        if (inside(nx, ny) || age[i] > 240 || !(u === u)) { spawn(i, false); continue; }
+        if (age[i] > LIFE || !(u === u)) { spawn(i); continue; }
+        if (outside(nx, ny)) { enter(i); continue; }
+        if (solid(nx, ny)) { spawn(i); continue; }
         ctx.moveTo(px[i] * sx, py[i] * sy); ctx.lineTo(nx * sx, ny * sy);
         px[i] = nx; py[i] = ny; age[i] += 1;
       }
@@ -140,7 +164,7 @@
     raf = requestAnimationFrame(step);
     return {
       stop() { running = false; if (raf) cancelAnimationFrame(raf); ctx.clearRect(0, 0, canvas.width, canvas.height); },
-      setField(s) { field = s; },
+      setField(s) { field = s; findInlet(); },
       resize,
     };
   }
